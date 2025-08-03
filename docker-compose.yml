@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16.9
+    container_name: chaufr_postgres
+    environment:
+      POSTGRES_DB: chaufr
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: WitnessMe23
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+    restart: unless-stopped

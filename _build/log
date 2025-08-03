@@ -1,0 +1,6 @@
+# dune init proj chaufr
+# OCAMLPARAM: unset
+# Shared cache: enabled-except-user-rules
+# Shared cache location: /home/aguluman/.cache/dune/db
+# Workspace root: /home/code/chaufr
+# Auto-detected concurrency: 8
