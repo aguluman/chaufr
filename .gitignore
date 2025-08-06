@@ -1,0 +1,21 @@
+# Dune build artifacts
+_build/
+*.install
+*.opam
+
+# Editor and OS files
+*.swp
+*.swo
+*.bak
+*.tmp
+.DS_Store
+
+# Logs
+*.log
+
+# Node modules (if using JS interop)
+node_modules/
+
+
+# Environment Variables
+.env
