@@ -5,9 +5,3 @@ let imports =
 ;;
 
 module AssetConfig = struct
-  let asset_map = RealityAssets.fingerprint ()
-  let importmaps = RealityAssets.generate_importmap imports
-  let js_entrypoint = "application"
-end
-
-include RealityAssets.Make (AssetConfig)
