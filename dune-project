@@ -27,7 +27,6 @@
   caqti-driver-postgresql
   tyxml
   lwt
-  containers
   reality_assets
   reality_tailwindcss
   simple_dotenv
