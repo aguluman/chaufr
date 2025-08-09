@@ -1,35 +1,80 @@
-name: Deploy to Azure
+name: Deploy Chaufr (OCaml) to Azure
 
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  WEBAPP_NAME: chaufr-app
+  IMAGE_NAME: chaufr
+  DB_NAME: chaufr
+  WEBSITES_PORT: 8080
+  DOCKER_BUILDKIT: 1
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Log in to Azure
-      uses: azure/login@v1
-      with:
-        creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Derive image tag
+        id: vars
+        run: echo "TAG=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
-    - name: Build and push Docker image
-      uses: azure/docker-login@v1
-      with:
-        login-server: chaufr.azurecr.io
-        username: ${{ secrets.REGISTRY_USERNAME }}
-        password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Azure Login (OIDC)
+        uses: azure/login@v1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-    - run: |
-        docker build -t chaufr.azurecr.io/chaufr:latest .
-        docker push chaufr.azurecr.io/chaufr:latest
+      - name: ACR Login
+        run: az acr login -n ${{ secrets.ACR_NAME }}
 
-    - name: Deploy to Azure App Service
-      uses: azure/webapps-deploy@v2
-      with:
-        app-name: chaufr-app
-        images: chaufr.azurecr.io/chaufr:latest
+      - name: Build & Push image
+        run: |
+          IMAGE_TAG=${{ steps.vars.outputs.TAG }}
+          docker build -t ${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG .
+          docker push ${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG
+          echo "FULL_IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG" >> $GITHUB_ENV
+
+      - name: Get Postgres FQDN
+        id: pg
+        run: |
+          FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
+          echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
+
+      - name: Update Web App to new container
+        run: |
+          az webapp config container set \
+            -g ${{ secrets.RESOURCE_GROUP }} \
+            -n $WEBAPP_NAME \
+            --docker-custom-image-name $FULL_IMAGE \
+            --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io
+
+      - name: Update App Settings
+        run: |
+          DATABASE_URL="postgresql://${{ secrets.PG_ADMIN_USER }}:${{ secrets.PG_ADMIN_PASSWORD }}@${{ steps.pg.outputs.FQDN }}:5432/$DB_NAME"
+          az webapp config appsettings set -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --settings \
+            WEBSITES_PORT=$WEBSITES_PORT \
+            DATABASE_URL=$DATABASE_URL \
+            OTEL_SERVICE_NAME=chaufr \
+            OTEL_SERVICE_VERSION=${{ steps.vars.outputs.TAG }} \
+            ENVIRONMENT=production
+
+      - name: Warm & Health Check
+        run: |
+          echo "Waiting 25s for container..."
+          sleep 25
+          set -o pipefail
+          curl -fsS https://${WEBAPP_NAME}.azurewebsites.net/health || curl -fsS https://${WEBAPP_NAME}.azurewebsites.net/health-check
+
+      - name: Tail logs (60s)
+        run: |
+          az webapp log tail -n $WEBAPP_NAME -g ${{ secrets.RESOURCE_GROUP }} --timeout 60 || true

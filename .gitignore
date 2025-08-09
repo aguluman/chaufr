@@ -1,21 +1,48 @@
-# Dune build artifacts
+# OCaml specific
+*.annot
+*.cmo
+*.cma
+*.cmi
+*.cmx
+*.cmxa
+*.o
+*.a
+
+# Build directory
 _build/
+
+# Dune generated files
 *.install
-*.opam
+*.merlin
 
-# Editor and OS files
-*.swp
-*.swo
-*.bak
-*.tmp
+# opam local switch
+_opam/
+
+# Editor specific
+.vscode/
+*~
+\#*#
+.#*
+.idea/
+
+# System specific
 .DS_Store
+Thumbs.db
 
-# Logs
-*.log
+# Environment/configuration files
+.env
+*.env
+.env.local
+.env.*
+!.env.example
 
-# Node modules (if using JS interop)
+# Node modules (if using any JavaScript tools)
 node_modules/
 
+# Log files
+*.log
 
-# Environment Variables
-.env
+# Database files
+*.db
+*.sqlite
+

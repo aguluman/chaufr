@@ -32,8 +32,8 @@
   simple_dotenv
   yojson
   ppx_deriving
-  alcotest))
+  alcotest)
  (tags
-  ("driver-hailing" "personal-driver" "luxury-transportation" "ocaml-web" "azure-deployment" "chauffeur" "peer-to-peer"))
+  ("driver-hailing" "personal-driver" "luxury-transportation" "ocaml-web" "azure-deployment" "chauffeur" "peer-to-peer")))
 
 ; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html
