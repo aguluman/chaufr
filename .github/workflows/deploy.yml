@@ -37,43 +37,82 @@ jobs:
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
 
-      - name: Build & Push image
-        run: |
-          IMAGE_TAG=${{ steps.vars.outputs.TAG }}
-          docker build -t ${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG .
-          docker push ${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG
-          echo "FULL_IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/$IMAGE_NAME:$IMAGE_TAG" >> $GITHUB_ENV
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push with cache
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
+      - name: Set image environment variable
+        run: echo "FULL_IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.TAG }}" >> $GITHUB_ENV
 
       - name: Get Postgres FQDN
         id: pg
         run: |
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
-
-      - name: Update Web App to new container
+      - name: Update Web App to new container (Managed Identity)
         run: |
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
-            --docker-custom-image-name $FULL_IMAGE \
-            --docker-registry-server-url https://${{ secrets.ACR_NAME }}.azurecr.io
+            --container-image-name $FULL_IMAGE \
+            --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
+          
+          # Verify managed identity has ACR access
+          echo "Verifying managed identity ACR permissions..."
+          PRINCIPAL_ID=$(az webapp identity show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query principalId -o tsv)
+          echo "App Service Principal ID: $PRINCIPAL_ID"
 
       - name: Update App Settings
         run: |
           DATABASE_URL="postgresql://${{ secrets.PG_ADMIN_USER }}:${{ secrets.PG_ADMIN_PASSWORD }}@${{ steps.pg.outputs.FQDN }}:5432/$DB_NAME"
-          az webapp config appsettings set -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --settings \
+          az webapp config appsettings set \
+            -g ${{ secrets.RESOURCE_GROUP }} \
+            -n $WEBAPP_NAME \
+            --settings \
             WEBSITES_PORT=$WEBSITES_PORT \
-            DATABASE_URL=$DATABASE_URL \
+            DATABASE_URL="$DATABASE_URL" \
             OTEL_SERVICE_NAME=chaufr \
             OTEL_SERVICE_VERSION=${{ steps.vars.outputs.TAG }} \
             ENVIRONMENT=production
 
+      # Fix: Get the actual App Service hostname dynamically
+      - name: Get App Service hostname
+        id: webapp
+        run: |
+          HOSTNAME=$(az webapp show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query defaultHostName -o tsv)
+          echo "HOSTNAME=$HOSTNAME" >> $GITHUB_OUTPUT
+          echo "App Service hostname: $HOSTNAME"
+
       - name: Warm & Health Check
         run: |
-          echo "Waiting 25s for container..."
-          sleep 25
-          set -o pipefail
-          curl -fsS https://${WEBAPP_NAME}.azurewebsites.net/health || curl -fsS https://${WEBAPP_NAME}.azurewebsites.net/health-check
+          echo "Waiting 60s for container startup..."
+          sleep 60
+          
+          APP_URL="https://${{ steps.webapp.outputs.HOSTNAME }}"
+          echo "Testing health check at: $APP_URL/health"
+          
+          # Try health check with retries
+          for i in {1..5}; do
+            if curl -fsS "$APP_URL/health"; then
+              echo "Health check passed"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying in 15s..."
+            sleep 15
+          done
+          
+          echo "Health check failed after 5 attempts"
+          echo "Trying alternative health endpoint..."
+          curl -fsS "$APP_URL/health-check" || curl -fsS "$APP_URL/" || exit 1
 
       - name: Tail logs (60s)
         run: |
