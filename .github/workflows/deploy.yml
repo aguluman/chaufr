@@ -34,6 +34,9 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Enable ACR admin access
+        run: az acr update -n ${{ secrets.ACR_NAME }} --admin-enabled true
+
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
 
@@ -58,7 +61,8 @@ jobs:
         run: |
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
-      - name: Update Web App to new container (Managed Identity)
+
+      - name: Update Web App to new container
         run: |
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
