@@ -109,26 +109,49 @@ jobs:
 
       - name: Warm & Health Check
         run: |
-          echo "Waiting 60s for container startup..."
-          sleep 60
+          echo "Waiting 150s for container startup..."
+          sleep 150
           
           APP_URL="https://${{ steps.webapp.outputs.HOSTNAME }}"
           echo "Testing health check at: $APP_URL/health"
           
-          # Try health check with retries
-          for i in {1..5}; do
-            if curl -fsS "$APP_URL/health"; then
-              echo "Health check passed"
+          # Retry with exponential backoff
+          BACKOFFS=(1 2 4 8 16)
+          for DELAY in "${BACKOFFS[@]}"; do
+            echo "Attempt with ${DELAY}s delay..."
+            
+            # Capture HTTP status + body
+            HTTP_STATUS=$(curl -s -o response.txt -w "%{http_code}" "$APP_URL/health" || true)
+            cat response.txt
+            
+            # If success (HTTP 200)
+            if [ "$HTTP_STATUS" -eq 200 ]; then
+              echo "✅ Health check passed with HTTP 200"
               exit 0
             fi
-            echo "Attempt $i failed, retrying in 15s..."
-            sleep 15
+            
+            # If 5xx, fail immediately
+            if [ "$HTTP_STATUS" -ge 500 ]; then
+              echo "❌ Server returned $HTTP_STATUS - container likely crashed or not listening on the correct port."
+              echo "Visit Azure portal → App Service → Diagnose and solve problems → Container logs."
+              exit 1
+            fi
+            
+            echo "Got HTTP $HTTP_STATUS, retrying in ${DELAY}s..."
+            sleep $DELAY
           done
           
-          echo "Health check failed after 5 attempts"
-          echo "Trying alternative health endpoint..."
-          curl -fsS "$APP_URL/health-check" || curl -fsS "$APP_URL/" || exit 1
-
-      - name: Tail logs (60s)
-        run: |
-          az webapp log tail -n $WEBAPP_NAME -g ${{ secrets.RESOURCE_GROUP }} --timeout 60 || true
+          echo "❌ Health check failed after retries."
+          echo "Trying alternative endpoints..."
+          for endpoint in "/health-check" "/"; do
+            echo "Testing $endpoint ..."
+            HTTP_STATUS=$(curl -s -o response.txt -w "%{http_code}" "$APP_URL$endpoint" || true)
+            cat response.txt
+            if [ "$HTTP_STATUS" -eq 200 ]; then
+              echo "✅ Alternative endpoint $endpoint passed."
+              exit 0
+            fi
+          done
+          
+          echo "❌ No healthy endpoint found. Check Azure logs."
+          exit 1
