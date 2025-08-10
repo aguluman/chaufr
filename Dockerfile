@@ -9,7 +9,8 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
     libcurl4-openssl-dev \
-    libgmp-dev && sudo rm -rf /var/lib/apt/lists/*
+    libgmp-dev \
+    libev-dev && sudo rm -rf /var/lib/apt/lists/*
 
 # Copy opam metadata early for caching
 COPY dune-project chaufr.opam ./
@@ -30,12 +31,13 @@ RUN dune build --profile=release ./bin/main.exe
 # --- Runtime stage ---
 FROM debian:bookworm-slim
 
-# Runtime dependencies - Corrected package names for Debian
+# Runtime dependencies - Include libev for runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ca-certificates \
     libcurl4 \
-    libgmp10 && rm -rf /var/lib/apt/lists/*
+    libgmp10 \
+    libev4 && rm -rf /var/lib/apt/lists/*
 
 # Non-root user for security
 RUN useradd -m -d /home/appuser appuser
