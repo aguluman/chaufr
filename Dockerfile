@@ -25,8 +25,8 @@ RUN opam install -y --deps-only .
 # Copy source
 COPY . .
 
-# Build (release profile)
-RUN dune build --profile=release ./bin/main.exe
+# Build (release profile) - Fixed: Activate opam environment first
+RUN eval $(opam env) && dune build --profile=release ./bin/main.exe
 
 # --- Runtime stage ---
 FROM debian:bookworm-slim
