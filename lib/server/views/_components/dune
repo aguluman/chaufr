@@ -1,5 +1,5 @@
 (library
+ (public_name chaufr.server.views.components)
  (name components)
- (libraries containers pure-html))
-
-(include_subdirs qualified)
+ (libraries dream tyxml)
+ (modules header footer navigation form_elements))

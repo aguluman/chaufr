@@ -1,4 +1,4 @@
 (executable
  (public_name chaufr)
  (name main)
- (libraries dream simple_dotenv caqti-driver-postgresql server))
+ (libraries dream simple_dotenv caqti-driver-postgresql lwt server))

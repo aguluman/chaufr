@@ -1,3 +1,5 @@
 (library
+ (public_name chaufr.client)
  (name client)
- (libraries ))
+ (libraries dream tyxml reality_assets reality_tailwindcss)
+ (modules assets))

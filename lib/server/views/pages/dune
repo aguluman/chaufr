@@ -1,0 +1,5 @@
+(library
+ (public_name chaufr.server.views.pages)
+ (name pages)
+ (libraries dream tyxml lwt)
+ (modules home drivers request dashboard))

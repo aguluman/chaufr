@@ -1,0 +1,5 @@
+(library
+ (public_name chaufr.server.database)
+ (name database)
+ (libraries lwt caqti caqti-driver-postgresql simple_dotenv)
+ (modules connection migrations queries))

@@ -27,11 +27,13 @@
   caqti-driver-postgresql
   tyxml
   lwt
-  reality_assets
-  reality_tailwindcss
   simple_dotenv
   yojson
   ppx_deriving
+  ppx_deriving_yojson
+  opentelemetry
+  opentelemetry-client-ocurl
+  opentelemetry-lwt
   alcotest)
  (tags
   ("driver-hailing" "personal-driver" "luxury-transportation" "ocaml-web" "azure-deployment" "chauffeur" "peer-to-peer")))

@@ -1,0 +1,5 @@
+(library
+ (public_name chaufr.server.views.layouts)
+ (name layouts)
+ (libraries dream tyxml)
+ (modules base main auth))
