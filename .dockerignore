@@ -1,0 +1,57 @@
+# Version control
+.git
+.github
+
+# Dependencies
+node_modules
+
+# Documentation
+*.md
+README*
+LICENSE*
+CHANGELOG*
+/docs/
+/examples/
+
+# Environment files
+.env*
+
+# Build artifacts
+_build
+target
+*.install
+*.opam.locked
+_coverage/
+
+# Logs and temporary files  
+logs
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker files (not needed in context)
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+
+# CI/CD files
+*.yml
+*.yaml
+/scripts/
+
+# Test files (if not needed for build)
+/tests/
+*.test
+*.spec
+
+# Azure specific
+.azure
