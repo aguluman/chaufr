@@ -9,8 +9,12 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
 # Copy opam metadata early for caching
 COPY dune-project chaufr.opam ./
 
+# Pin the simple_dotenv package with correct syntax from author
+RUN opam update && \
+    opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#main
+
 # Install dependencies (use opam file)
-RUN opam update && opam install -y --deps-only .
+RUN opam install -y --deps-only .
 
 # (Optional) explicit ppx helpers if you add them later
 RUN opam install -y lwt_ppx || true
