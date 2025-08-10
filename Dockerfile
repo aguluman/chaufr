@@ -2,13 +2,13 @@
 FROM ocaml/opam:debian-12-ocaml-5.3 AS builder
 WORKDIR /app
 
-# System dependencies - Added missing libcurl and libgmp
+# System dependencies - Build tools for Azure Container Registry
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     libpq-dev \
     pkg-config \
     ca-certificates \
     git \
-    libcurl4-gnutls-dev \
+    libcurl4-openssl-dev \
     libgmp-dev && sudo rm -rf /var/lib/apt/lists/*
 
 # Copy opam metadata early for caching
@@ -21,7 +21,7 @@ RUN opam update && \
 # Install dependencies (cached when dune-project unchanged)
 RUN opam install -y --deps-only .
 
-#Copy Source
+# Copy source
 COPY . .
 
 # Build (release profile)
@@ -29,18 +29,22 @@ RUN dune build --profile=release ./bin/main.exe
 
 # --- Runtime stage ---
 FROM debian:bookworm-slim
+
+# Runtime dependencies - Corrected package names for Debian
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ca-certificates \
-    libcurl4-gnutls \
+    libcurl4 \
     libgmp10 && rm -rf /var/lib/apt/lists/*
 
-# Non-root user
+# Non-root user for security
 RUN useradd -m -d /home/appuser appuser
 WORKDIR /home/appuser
 
+# Copy binary from builder stage
 COPY --from=builder /app/_build/default/bin/main.exe ./chaufr
 
+# Azure App Service configuration
 ENV PORT=8080
 EXPOSE 8080
 USER appuser
