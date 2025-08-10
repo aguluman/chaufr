@@ -23,10 +23,11 @@
   ocaml 
   dune
   dream
-  caqti
+  caqti-lwt
   caqti-driver-postgresql
   tyxml
   lwt
+  lwt_ppx
   simple_dotenv
   yojson
   ppx_deriving

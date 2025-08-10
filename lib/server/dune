@@ -1,5 +1,13 @@
 (library
  (public_name chaufr.server)
  (name server)
- (libraries dream handlers lwt caqti caqti-driver-postgresql tyxml yojson simple_dotenv)
+ (libraries
+  dream
+  handlers
+  lwt
+  caqti
+  caqti-driver-postgresql
+  tyxml
+  yojson
+  simple_dotenv)
  (modules router))

@@ -1,11 +1,11 @@
 (library
  (public_name chaufr.config)
  (name config)
- (libraries 
-  dream 
-  lwt 
-  caqti 
-  caqti-driver-postgresql 
+ (libraries
+  dream
+  lwt
+  caqti
+  caqti-driver-postgresql
   simple_dotenv
   opentelemetry-client-ocurl
   opentelemetry-lwt)

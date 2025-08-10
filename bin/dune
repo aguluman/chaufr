@@ -1,4 +1,13 @@
 (executable
  (public_name chaufr)
  (name main)
- (libraries dream simple_dotenv caqti-driver-postgresql lwt server))
+ (libraries
+  dream
+  lwt
+  caqti-lwt
+  caqti-driver-postgresql
+  simple_dotenv
+  opentelemetry
+  opentelemetry-client-ocurl)
+ (preprocess
+  (pps lwt_ppx)))
