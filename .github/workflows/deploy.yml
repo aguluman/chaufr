@@ -34,8 +34,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Enable ACR admin access
-        run: az acr update -n ${{ secrets.ACR_NAME }} --admin-enabled true
+      - name: Enable ACR admin access and get credentials
+        id: acr_creds
+        run: |
+          # Enable admin access
+          az acr update -n ${{ secrets.ACR_NAME }} --admin-enabled true
+          
+          # Get admin credentials
+          ACR_USERNAME=$(az acr credential show -n ${{ secrets.ACR_NAME }} --query username -o tsv)
+          ACR_PASSWORD=$(az acr credential show -n ${{ secrets.ACR_NAME }} --query passwords[0].value -o tsv)
+          
+          echo "ACR_USERNAME=$ACR_USERNAME" >> $GITHUB_OUTPUT
+          echo "::add-mask::$ACR_PASSWORD"
+          echo "ACR_PASSWORD=$ACR_PASSWORD" >> $GITHUB_OUTPUT
 
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
@@ -62,18 +73,18 @@ jobs:
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
 
-      - name: Update Web App to new container
+      # FIXED: Configure container with ACR admin credentials
+      - name: Update Web App container with ACR credentials
         run: |
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
             --container-image-name $FULL_IMAGE \
-            --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
+            --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io \
+            --container-registry-user ${{ steps.acr_creds.outputs.ACR_USERNAME }} \
+            --container-registry-password ${{ steps.acr_creds.outputs.ACR_PASSWORD }}
           
-          # Verify managed identity has ACR access
-          echo "Verifying managed identity ACR permissions..."
-          PRINCIPAL_ID=$(az webapp identity show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query principalId -o tsv)
-          echo "App Service Principal ID: $PRINCIPAL_ID"
+          echo "Container configuration updated with ACR credentials"
 
       - name: Update App Settings
         run: |
