@@ -21,7 +21,7 @@ depends: [
   "ocaml"
   "dune" {>= "3.19"}
   "dream"
-  "caqti"
+  "caqti-lwt"
   "caqti-driver-postgresql"
   "tyxml"
   "lwt"

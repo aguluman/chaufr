@@ -1,8 +1,8 @@
-# dune fmt
+# dune exec chaufr
 # OCAMLPARAM: unset
 # Shared cache: enabled-except-user-rules
-# Shared cache location: /home/aguluman/.cache/dune/db
-# Workspace root: /home/code/chaufr
+# Shared cache location: /home/chukwuma/.cache/dune/db
+# Workspace root: /home/chukwuma/code/chaufr
 # Auto-detected concurrency: 8
 # Dune context:
 #  { name = "default"
@@ -13,5 +13,4 @@
 #  ; build_dir = In_build_dir "default"
 #  ; instrument_with = []
 #  }
-$ /home/aguluman/.opam/default/bin/ocamlc.opt -config > /tmp/dune_ccb4dc_output
-$ (cd _build/default && /home/aguluman/.opam/default/bin/ocamlformat --impl bin/main.ml) > _build/default/bin/.formatted/main.ml
+$ /home/chukwuma/.opam/default/bin/ocamlc.opt -config > /tmp/dune_9ca8e5_output
