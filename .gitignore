@@ -3,38 +3,42 @@
 *.cmo
 *.cma
 *.cmi
-*.cmx
-*.cmxa
-*.o
 *.a
-
-# Build directory
+*.o
+*.cmx
+*.cmxs
+*.cmxa
 _build/
 
-# Dune generated files
+# Dream/Dune specific
+*.exe
+*.bc
+*.byte
+*.native
+.merlin
 *.install
-*.merlin
 
 # opam local switch
 _opam/
 
-# Editor specific
-.vscode/
-*~
-\#*#
-.#*
-.idea/
+# Environment files
+.env
+.env.*
 
-# System specific
+# System files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
-# Environment/configuration files
-.env
-*.env
-.env.local
-.env.*
-!.env.example
+# Editor/IDE specific
+.vscode/
+.idea/
+*.swp
+*~
 
 # Node modules (if using any JavaScript tools)
 node_modules/
@@ -46,3 +50,10 @@ node_modules/
 *.db
 *.sqlite
 
+# Guidelines 
+guidelines/
+
+# Content folders to ignore
+content/*
+
+docker-compose.yml
