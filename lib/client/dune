@@ -1,5 +1,4 @@
 (library
  (public_name chaufr.client)
  (name client)
- (libraries dream tyxml )
- (modules assets))
+ (libraries lwt tyxml yojson simple_dotenv))
