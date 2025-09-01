@@ -26,13 +26,13 @@
 - [x] 3. Implement graceful connection cleanup on shutdown
 
 ### Database Queries Implementation  
-- [ ] 7. Create `lib/server/database/queries.ml` base structure
-- [ ] 8. Implement prepared statements for `users` table CRUD operations
-- [ ] 9. Implement prepared statements for `drivers` table CRUD operations
-- [ ] 10. Implement prepared statements for `rides` table CRUD operations
-- [ ] 11. Add query parameter binding utilities
-- [ ] 12. Implement query result mapping functions
-- [ ] 13. Add query error handling and logging
+- [x] 4. Create `lib/server/database/queries.ml` base structure
+- [x] 5. Implement prepared statements for `users` table CRUD operations
+- [x] 6. Implement prepared statements for `drivers` table CRUD operations
+- [x] 7. Implement prepared statements for `rides` table CRUD operations
+- [x] 8. Add query parameter binding utilities
+- [x] 9. Implement query result mapping functions
+- [x] 10. Add query error handling and logging
 
 ### Database Migration System
 - [ ] 14. Create `lib/server/database/migrations.ml` framework
@@ -89,7 +89,7 @@
 - [ ] 49. Create request timeout and limits configuration
 
 ### Telemetry Configuration
-- [ ] 50. Complete `config/telemetry.ml` OpenTelemetry setup
+- [ ] 50. Complete `config/telemetry.ml` OpenTelemetry setup exported to a Grafana open source dashboard and Jaeger Tracing backend
 - [ ] 51. Configure distributed tracing
 - [ ] 52. Add metrics collection configuration
 - [ ] 53. Implement log level and format configuration

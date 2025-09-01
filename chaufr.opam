@@ -24,6 +24,7 @@ depends: [
   "caqti-lwt"
   "caqti-driver-postgresql"
   "tyxml"
+  "uuidm"
   "lwt"
   "lwt_ppx"
   "simple_dotenv"
@@ -34,6 +35,7 @@ depends: [
   "opentelemetry-client-ocurl"
   "opentelemetry-lwt"
   "alcotest"
+  "alcotest-lwt"
   "odoc" {with-doc}
 ]
 build: [
