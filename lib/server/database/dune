@@ -3,11 +3,13 @@
  (name database)
  (libraries
   uri
+  uuidm
   lwt
   containers
   caqti
   caqti-lwt
   caqti-lwt.unix
   caqti-driver-postgresql
-  simple_dotenv)
+  simple_dotenv
+  chaufr.server.models)
  (modules connection migrations queries))

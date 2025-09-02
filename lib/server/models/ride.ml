@@ -1,13 +1,16 @@
 type status =
+  | Not_Started
   | Requested
   | Accepted
+  | Cancelled
+  | In_Progress
   | Completed
 [@@deriving show, yojson]
 
 type t = {
-  id : int option;
-  user_id : int;
-  driver_id : int option;
+  id : string option;
+  user_id : string;
+  driver_id : string option;
   pickup_location : string;
   dropoff_location : string;
   requested_time : string;

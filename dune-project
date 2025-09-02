@@ -26,6 +26,7 @@
   caqti-lwt
   caqti-driver-postgresql
   tyxml
+  uuidm
   lwt
   lwt_ppx
   simple_dotenv
@@ -35,7 +36,8 @@
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
-  alcotest)
+  alcotest
+  alcotest-lwt)
  (tags
   ("driver-hailing" "personal-driver" "luxury-transportation" "ocaml-web" "azure-deployment" "chauffeur" "peer-to-peer")))
 

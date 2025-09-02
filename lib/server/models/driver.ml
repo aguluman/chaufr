@@ -1,5 +1,5 @@
 type t = {
-  id : int option;
+  id : string option;
   first_name : string;
   last_name : string;
   drivers_license_number : string;

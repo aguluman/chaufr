@@ -1,2 +1,18 @@
 (test
- (name test_chaufr))
+ (name test_database)
+ (libraries
+  chaufr.server.models
+  chaufr.server.database
+  chaufr.server.repository
+  chaufr.server.services
+  lwt
+  uuidm
+  caqti
+  caqti-lwt
+  yojson
+  ppx_deriving_yojson
+  ppx_deriving.show
+  alcotest
+  alcotest-lwt)
+ (preprocess
+  (pps ppx_deriving.show ppx_deriving_yojson lwt_ppx)))
