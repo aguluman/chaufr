@@ -5,11 +5,11 @@
 (generate_opam_files true)
 
 (source
- (github username/chaufr))
+ (github aguluman/chaufr))
 
-(authors "aguluman <chukwumaakunyili@gmail.com>")
+(authors "Chukwuma Akunyili")
 
-(maintainers "aguluman <chukwumaakunyili@gmail.com>")
+(maintainers "Chukwuma Akunyili")
 
 (license Proprietary)
 
