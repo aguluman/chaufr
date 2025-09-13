@@ -55,7 +55,7 @@ CREATE TABLE rides (
     pickup_location varchar(200) NOT NULL,
     dropoff_location varchar(200) NOT NULL,
     requested_time timestamptz NOT NULL,
-    status varchar(20) DEFAULT 'Not Started',
+    status varchar(20) DEFAULT 'Not_Started',
     reason text,
     created_at timestamptz DEFAULT now(),
     updated_at timestamptz DEFAULT now(),

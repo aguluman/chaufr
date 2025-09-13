@@ -7,7 +7,7 @@ let insert_ride_q =
     t7 uuid uuid (option uuid) string string string (option string) ->! uuid)
   @@ "INSERT INTO rides (id, user_id, driver_id, pickup_location, \
       dropoff_location, requested_time, reason, status) VALUES \
-      ($1,$2,$3,$4,$5,$6,$7,'Requested') RETURNING id"
+      ($1,$2,$3,$4,$5,$6,$7,'Not_Started') RETURNING id"
 
 let select_ride_by_id_q =
   Caqti_type.(
