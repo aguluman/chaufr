@@ -1,4 +1,4 @@
-.PHONY: run fmt build clean docs docs-build
+.PHONY: run fmt build clean docs docs-build trigger-docs
 
 run:
 	dune exec chaufr
@@ -17,5 +17,8 @@ docs:
 	cd _build/default/_doc/_html && python3 -m http.server 9191
 
 docs-build:
-    dune build @doc
-    @echo "Documentation built successfully in _build/default/_doc/_html"
+	dune build @doc
+	@echo "Documentation built successfully in _build/default/_doc/_html"
+
+trigger-docs:
+	@gh workflow run deploy.yml --ref main

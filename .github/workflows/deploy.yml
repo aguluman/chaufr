@@ -1,8 +1,13 @@
-name: Deploy Chaufr (OCaml) to Azure
+name: Deploy Chaufr (OCaml) to Azure and Generate Documentation on GitHub Pages
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - '**/*.ml'
+      - '**/*.mli'
+      - 'dune'
+      - 'dune-project'
   workflow_dispatch:
 
 permissions:
@@ -18,11 +23,13 @@ env:
 
 jobs:
   docs:
+
     runs-on: ubuntu-22.04
     permissions:
       contents: read
       pages: write
       id-token: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,12 +40,22 @@ jobs:
           ocaml-compiler: '5.3.0'
           dune-cache: true
 
+      - name: Cache opam packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.opam
+          key: ${{ runner.os }}-opam-${{ hashFiles('**/*.opam') }}-${{ hashFiles('**/*.opam.locked') }}
+          restore-keys: |
+            ${{ runner.os }}-opam-
+
       - name: Pin simple_dotenv package
         run: |
+          eval $(opam env)
           opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
 
       - name: Install dependencies
         run: |
+          eval $(opam env)
           opam install . --deps-only --with-doc
 
       - name: Build documentation
