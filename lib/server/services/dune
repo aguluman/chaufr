@@ -1,0 +1,19 @@
+(library
+ (public_name chaufr.server.services)
+ (name services)
+ (libraries
+  uri
+  uuidm
+  ptime
+  ptime.clock.os
+  lwt
+  containers
+  caqti
+  caqti-lwt
+  caqti-lwt.unix
+  caqti-driver-postgresql
+  simple_dotenv
+  chaufr.server.models
+  chaufr.server.database
+  chaufr.server.repository)
+ (modules driver_service ride_service user_service))

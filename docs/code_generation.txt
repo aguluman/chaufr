@@ -1,0 +1,18 @@
+code generation that
+
+1] Calls from the front end not matching up with calls from the back-end
+2] Write some code generation to generate you some api bindings for the front end(ocaml obviously) this could be workable
+3] For the backend, write some code generator, some handlers, wrapping the handlers from the backend web framework (dream in ocaml) in a way that is entirely typesafe.
+
+The goal is typesafety, yes, it is an extra step, it's more code to maintain, so I would want the "code gen" to be as simple as possible.
+This code generation should all be in ocaml.
+
+https://hypirion.com/musings/making-code-generators-pleasant-to-use
+
+1] Check out logs on here, https://erratique.ch/software/logs
+and 
+2] ppx wrapper to help with my sql bindings to postgres written in ocaml,
+https://github.com/roddyyaga/ppx_rapper
+
+Read this thread to help you with working on chaufr moving forward. 
+https://ceramichacker.com/blog/26-1x-full-stack-webdev-in-ocaml-intro

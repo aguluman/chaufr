@@ -17,6 +17,40 @@ env:
   DOCKER_BUILDKIT: 1
 
 jobs:
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up OCaml
+        uses: ocaml/setup-ocaml@v2
+        with:
+          ocaml-version: '5.3.x'
+
+      - name: Install dependencies
+        run: |
+          opam install dune
+
+      - name: Build documentation
+        run: dune build @doc
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './_build/default/_doc/_html'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:

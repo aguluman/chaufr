@@ -1,0 +1,4 @@
+(library
+ (public_name chaufr)
+ (name chaufr)
+ (libraries server client))

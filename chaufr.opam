@@ -2,8 +2,8 @@
 opam-version: "2.0"
 synopsis: "Peer-to-peer luxury ride-hailing platform"
 description: "MVP for connecting car owners with vetted drivers"
-maintainer: ["aguluman <chukwumaakunyili@gmail.com>"]
-authors: ["aguluman <chukwumaakunyili@gmail.com>"]
+maintainer: ["Chukwuma Akunyili"]
+authors: ["Chukwuma Akunyili"]
 license: "Proprietary"
 tags: [
   "driver-hailing"
@@ -14,16 +14,17 @@ tags: [
   "chauffeur"
   "peer-to-peer"
 ]
-homepage: "https://github.com/username/chaufr"
+homepage: "https://github.com/aguluman/chaufr"
 doc: "../chaufr/docs"
-bug-reports: "https://github.com/username/chaufr/issues"
+bug-reports: "https://github.com/aguluman/chaufr/issues"
 depends: [
   "ocaml"
   "dune" {>= "3.19"}
   "dream"
-  "caqti"
+  "caqti-lwt"
   "caqti-driver-postgresql"
   "tyxml"
+  "uuidm"
   "lwt"
   "lwt_ppx"
   "simple_dotenv"
@@ -34,6 +35,7 @@ depends: [
   "opentelemetry-client-ocurl"
   "opentelemetry-lwt"
   "alcotest"
+  "alcotest-lwt"
   "odoc" {with-doc}
 ]
 build: [
@@ -50,5 +52,5 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "git+https://github.com/username/chaufr.git"
+dev-repo: "git+https://github.com/aguluman/chaufr.git"
 x-maintenance-intent: ["(latest)"]

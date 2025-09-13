@@ -2,8 +2,13 @@
  (public_name chaufr)
  (name main)
  (libraries
+  server
+  client
+  database
+  unix
   dream
   lwt
+  lwt.unix
   caqti-lwt
   caqti-driver-postgresql
   simple_dotenv

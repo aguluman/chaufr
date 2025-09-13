@@ -1,5 +1,5 @@
 type t = {
-  id : int option;
+  id : string option;
   first_name : string;
   second_name : string;
   email : string;

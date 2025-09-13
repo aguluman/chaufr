@@ -1,0 +1,4 @@
+(library
+ (name repository)
+ (public_name chaufr.server.repository)
+ (libraries chaufr.server.database caqti caqti-lwt uuidm))

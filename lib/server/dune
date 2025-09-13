@@ -2,10 +2,12 @@
  (public_name chaufr.server)
  (name server)
  (libraries
+  database
   dream
   handlers
   lwt
   caqti
+  caqti-lwt
   caqti-driver-postgresql
   tyxml
   yojson
