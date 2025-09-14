@@ -3,11 +3,6 @@ name: Deploy Chaufr (OCaml) to Azure and Generate Documentation on GitHub Pages
 on:
   push:
     branches: [ main ]
-    paths:
-      - '**/*.ml'
-      - '**/*.mli'
-      - 'dune'
-      - 'dune-project'
   workflow_dispatch:
 
 permissions:
@@ -40,26 +35,42 @@ jobs:
           ocaml-compiler: '5.3.0'
           dune-cache: true
 
-      - name: Cache opam packages
+      - name: Cache opam (~/.opam + download/repo caches)
         uses: actions/cache@v3
         with:
-          path: ~/.opam
-          key: ${{ runner.os }}-opam-${{ hashFiles('**/*.opam') }}-${{ hashFiles('**/*.opam.locked') }}
+          path: |
+            ~/.opam
+            ~/.opam/download-cache
+            ~/.opam/repo
+          key: ${{ runner.os }}-opam-ocaml5.3-${{ hashFiles('**/*.opam','**/*.opam.locked') }}
           restore-keys: |
+            ${{ runner.os }}-opam-ocaml5.3-
             ${{ runner.os }}-opam-
 
-      - name: Pin simple_dotenv package
+      - name: Ensure opam env & update
         run: |
           eval $(opam env)
-          opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
+          opam update
 
-      - name: Install dependencies
+      - name: Pin simple_dotenv package (make it available to opam)
         run: |
           eval $(opam env)
-          opam install . --deps-only --with-doc
+          opam pin add -y simple_dotenv.1.0.0 \
+            git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
+
+      - name: Install system deps and project deps
+        run: |
+          eval $(opam env)
+          # install system packages for project (safe to re-run)
+          opam depext . || true
+          # then install OCaml deps (docs too)
+          opam install . --deps-only --with-doc --yes
 
       - name: Build documentation
         run: |
+          eval $(opam env)
+          # ensure dune is available (will be a no-op if already installed via opam deps)
+          opam install dune --yes || true
           dune build @doc
           echo "Documentation built successfully"
 
