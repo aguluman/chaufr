@@ -1,4 +1,4 @@
-.PHONY: run fmt build clean docs docs-build migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version
+.PHONY: run fmt build clean docs docs-build migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single
 
 run:
 	dune exec chaufr
@@ -37,3 +37,28 @@ migrate-reset:
 
 migrate-version:
 	dune exec -- ./bin/migrate.exe version
+
+# Generate all migrations found in sql/*_up.sql and write OCaml modules to
+# lib/server/database/generated/*.ml. For each sql/XXX_up.sql this will call:
+#   ./scripts/gen_migration.sh XXX XXX sql/XXX_up.sql lib/server/database/generated/XXX.ml sql/XXX_down.sql
+gen-all-migrations:
+	@for up in sql/*_up.sql; do \
+		[ -f "$$up" ] || continue; \
+		base=$$(basename "$$up" .sql); \
+		id=$${base%_up}; \
+		up_path="$$up"; \
+		down_path="sql/$${id}_down.sql"; \
+		out_path="lib/server/database/generated/$${id}.ml"; \
+		mkdir -p "$$(dirname "$$out_path")"; \
+		echo "Generating $$out_path from $$up_path"; \
+		bash ./scripts/gen_migration.sh "$$id" "$$id" "$$up_path" "$$out_path" "$$down_path"; \
+	done
+
+# Compatibility: generate a single migration (same interface as the commented example)
+# Usage:
+#   make gen-migration-single id=002_passwords name="Add passwords table" \
+#     up=sql/002_passwords_up.sql out=lib/server/database/generated/002_passwords.ml \
+#     down=sql/002_passwords_down.sql
+gen-migration-single:
+	@mkdir -p "$(dir $(out))"
+	@bash ./scripts/gen_migration.sh "$(id)" "$(name)" "$(up)" "$(out)" "$(down)"

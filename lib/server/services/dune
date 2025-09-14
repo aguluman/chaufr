@@ -14,6 +14,7 @@
   caqti-driver-postgresql
   simple_dotenv
   chaufr.server.models
+  chaufr.server.util
   chaufr.server.database
   chaufr.server.repository)
- (modules driver_service ride_service user_service))
+ (modules driver_service ride_service user_service password_service))

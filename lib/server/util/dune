@@ -1,0 +1,12 @@
+(library
+ (public_name chaufr.server.util)
+ (name util)
+ (libraries
+  lwt
+  argon2
+  mirage-crypto-rng
+  mirage-crypto
+  uuidm
+  ptime
+  ptime.clock.os)
+ (modules constants password_hash))

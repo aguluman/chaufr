@@ -1,5 +1,14 @@
 (library
  (public_name chaufr.server.handlers)
  (name handlers)
- (libraries dream lwt caqti caqti-driver-postgresql yojson models)
- (modules auth drivers rides))
+ (libraries
+  dream
+  yojson
+  lwt
+  caqti
+  caqti-driver-postgresql
+  models
+  chaufr.server.services
+  chaufr.server.util)
+ (modules auth drivers rides request)
+)
