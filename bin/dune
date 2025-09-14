@@ -1,6 +1,7 @@
 (executable
- (public_name chaufr)
  (name main)
+ (public_name chaufr)
+ (modules main)
  (libraries
   server
   client
@@ -14,5 +15,20 @@
   simple_dotenv
   opentelemetry
   opentelemetry-client-ocurl)
+ (preprocess
+  (pps lwt_ppx)))
+
+(executable
+ (name migrate)
+ (public_name chaufr-migrate)
+ (modules migrate)
+ (libraries
+  database
+  unix
+  lwt
+  lwt.unix
+  caqti-lwt
+  caqti-driver-postgresql
+  simple_dotenv)
  (preprocess
   (pps lwt_ppx)))
