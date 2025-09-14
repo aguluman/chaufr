@@ -23,10 +23,6 @@ env:
 jobs:
   docs:
     runs-on: ubuntu-22.04
-    
-    # Only run docs if code or docs changed
-    if: contains(github.event.head_commit.modified, '.ml') || contains(github.event.head_commit.modified, '.mli') || contains(github.event.head_commit.modified, 'dune')
-
     permissions:
       contents: read
       pages: write
