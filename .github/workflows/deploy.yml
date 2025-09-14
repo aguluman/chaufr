@@ -34,6 +34,8 @@ jobs:
         with:
           ocaml-compiler: '5.3.0'
           dune-cache: true
+          opam-pin: false
+          opam-depext: false
 
       - name: Cache opam (~/.opam + download/repo caches)
         uses: actions/cache@v3
@@ -52,16 +54,21 @@ jobs:
           eval $(opam env)
           opam update
 
-      - name: Pin simple_dotenv package (make it available to opam)
+      - name: Pin simple_dotenv package FIRST (before local package)
         run: |
           eval $(opam env)
           opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#main
+
+      - name: Pin local package AFTER dependencies are available
+        run: |
+          eval $(opam env)
+          opam pin add -y chaufr.dev . --no-action
 
       - name: Install system deps and project deps
         run: |
           eval $(opam env)
           # install system packages for project (safe to re-run)
-          opam depext . || true
+          opam depext chaufr || true
           # then install OCaml deps (docs too)
           opam install . --deps-only --with-doc --yes
 
