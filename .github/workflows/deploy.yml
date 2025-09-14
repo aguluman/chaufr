@@ -55,8 +55,7 @@ jobs:
       - name: Pin simple_dotenv package (make it available to opam)
         run: |
           eval $(opam env)
-          opam pin add -y simple_dotenv.1.0.0 \
-            git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
+          opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#main
 
       - name: Install system deps and project deps
         run: |
