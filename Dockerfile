@@ -3,7 +3,7 @@ FROM ocaml/opam:debian-12-ocaml-5.3 AS builder
 WORKDIR /app
 
 # System dependencies - Build tools for Azure Container Registry
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     libpq-dev \
     pkg-config \
     ca-certificates \
@@ -11,8 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libcurl4-openssl-dev \
     libffi-dev \
     libgmp-dev \
-    libev-dev \
-    libargon2-dev && rm -rf /var/lib/apt/lists/*
+    libev-dev && sudo rm -rf /var/lib/apt/lists/*
 
 # Copy opam metadata early for caching
 COPY dune-project chaufr.opam ./
@@ -26,7 +25,11 @@ RUN eval $(opam env) && \
 RUN eval $(opam env) && opam install -y curl ocurl.transition
 
 # Install dependencies (cached when dune-project unchanged)
-RUN eval $(opam env) && opam install -y --deps-only .
+# Ensure system libs required by some OPAM packages are present
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libargon2-dev && \
+    rm -rf /var/lib/apt/lists/* && \
+    eval $(opam env) && opam install -y --deps-only .
 
 # Copy source
 COPY . .
