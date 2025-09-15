@@ -1,6 +1,11 @@
-.PHONY: run fmt build clean docs docs-build migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single
+.PHONY: run fmt build clean docs docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single new-sql
 
-run:
+SHELL := /bin/bash
+
+# Site directory for documentation
+SITE_DIR := _site
+
+run: copy-odoc
 	dune exec chaufr
 
 fmt:
@@ -19,6 +24,14 @@ docs:
 docs-build:
 	dune build @doc
 	@echo "Documentation built successfully in _build/default/_doc/_html"
+
+copy-odoc: docs-build
+	@echo "Copying documentation to $(SITE_DIR)/docs/"
+	@rm -rf $(SITE_DIR)/docs
+	@mkdir -p $(SITE_DIR)/docs
+	@cp -r --preserve=all _build/default/_doc/_html/* $(SITE_DIR)/docs/
+	@chmod -R u+rwX,go+rX $(SITE_DIR)/docs/
+	@echo "Documentation copied to $(SITE_DIR)/docs/"
 
 migrate-init:
 	dune exec -- ./bin/migrate.exe init
@@ -62,3 +75,23 @@ gen-all-migrations:
 gen-migration-single:
 	@mkdir -p "$(dir $(out))"
 	@bash ./scripts/gen_migration.sh "$(id)" "$(name)" "$(up)" "$(out)" "$(down)"
+
+# A make file to generate the next sql file in #sql folder following the 
+# existing 00* numbering convention. So I can say make new-sql and it 
+# asks me for the name of the file, and it creates the up and down files.
+new-sql:
+	@num=$$(ls sql | grep -E '^[0-9]{3}_.*_up\.sql$$' | sed -E 's/^([0-9]{3})_.*_up\.sql$$/\1/' | sort -n | tail -n 1); \
+	if [ -z "$$num" ]; then \
+		num=0; \
+	else \
+		num=$$((10#$$num + 1)); \
+	fi; \
+	printf -v num_padded "%03d" "$$num"; \
+	echo "Creating new migration files with prefix $$num_padded"; \
+	read -p "Enter a short name for the migration (use underscores instead of spaces): " name; \
+	up_file="sql/$${num_padded}_$${name}_up.sql"; \
+	down_file="sql/$${num_padded}_$${name}_down.sql"; \
+	touch "$$up_file" "$$down_file"; \
+	echo "-- Write your UP migration SQL here" > "$$up_file"; \
+	echo "-- Write your DOWN migration SQL here" > "$$down_file"; \
+	echo "Created $$up_file and $$down_file"	

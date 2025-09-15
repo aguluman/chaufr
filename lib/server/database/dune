@@ -12,4 +12,4 @@
   caqti-driver-postgresql
   simple_dotenv
   chaufr.server.models)
- (modules connection migrations initial_migration queries))
+ (modules connection migrations run_migration queries))
