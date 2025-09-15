@@ -1,5 +1,4 @@
 -- Adds passkeys table to store WebAuthn credentials per user/driver
-
 CREATE TABLE IF NOT EXISTS passkeys (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL,        -- references users.id or drivers.id

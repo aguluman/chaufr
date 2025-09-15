@@ -2,8 +2,9 @@ let () = Dotenv.load ()
 
 open Lwt.Syntax
 open Database.Migrations
-open Database.Run_migration
+open Util_database_generated.Generated_list
 
+let get_initial_migrations () = all_migrations
 let usage_msg = "migrate <command> [<args>]"
 
 let commands =
