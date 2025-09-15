@@ -1,10 +1,4 @@
 -- Migration: 002_passwords_up.sql
--- Adds a passwords table to store hashed passwords for users and drivers
-
--- Note: this design keeps passwords separate from the users/drivers tables
--- to allow for multiple credential types (passkeys + password) and easier
--- audit / rotation. Passwords are hashed (argon2) in the app layer.
-
 CREATE TABLE IF NOT EXISTS passwords (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id uuid NOT NULL, -- references either users.id or drivers.id

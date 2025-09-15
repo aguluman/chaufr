@@ -1,18 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Generate an OCaml migration module from SQL files.
-# Usage: gen_migration.sh <id> <name> <up.sql> <out.ml> [down.sql]
 
 if [ "$#" -lt 4 ]; then
-  echo "Usage: $0 <id> <name> <up.sql> <out.ml> [down.sql]" >&2
+  echo "Usage: $0 <id> <name> <up.sql> <out.ml-or-dir> [down.sql]" >&2
   exit 2
 fi
 
 id="$1"
 name="$2"
 up_sql="$3"
-out_ml="$4"
+out_arg="$4"
 down_sql="${5:-}"
+
+# strip leading zeros and prefix from id: "001_initial_schema" -> "1_initial_schema"
+module_suffix=$(printf "%s" "$id" | sed -E 's/^0*([0-9]+)_/\1_/')
+
+# Create the simple filename format: "generated_1_initial_schema"
+file_basename="generated_${module_suffix}"
+module_name="Generated_${module_suffix}"
+
+# Determine final out_ml path:
+if [[ "$out_arg" == *.ml ]]; then
+  out_ml="$out_arg"
+else
+  # Default to new utils directory if out_arg is a directory or unspecified
+  out_dir="${out_arg:-lib/server/util/generated}"
+  mkdir -p "$out_dir"
+  out_ml="${out_dir%/}/${file_basename}.ml"
+fi
 
 mkdir -p "$(dirname "$out_ml")"
 
@@ -33,7 +49,6 @@ if [ -n "$down_sql" ]; then
 fi
 
 # Escape any sequence that would prematurely close the {| |} literal by replacing "|}" with "|}\}" inside the SQL.
-# (sed above tries to handle but keep replacement defensive)
 escape_for_ocaml_literal() {
   printf "%s" "$1" | sed 's/|}/|}\\}/g'
 }
@@ -41,22 +56,43 @@ escape_for_ocaml_literal() {
 up_esc=$(escape_for_ocaml_literal "$up_contents")
 down_esc=$(escape_for_ocaml_literal "$down_contents")
 
+# Write module (module name keeps uppercase, file name is lowercase)
 cat > "$out_ml" <<EOF
 (* Generated migration module: $id *)
 
 (* WARNING: This file is generated. Do not edit by hand. *)
 
-let up_sql = {|$up_esc|}
+open Database
+module $module_name = struct
+  let up_sql = {|$up_esc|}
 
-let down_sql = {|$down_esc|}
+  let down_sql = {|$down_esc|}
 
-let migration_$id =
-  Migrations.create_migration ~id:"$id"
-    ~name:"$name"
-    ~up_sql ~down_sql
+  let migration_$id =
+    Migrations.create_migration ~id:"$id"
+      ~name:"$name"
+      ~up_sql ~down_sql
 
-let get_initial_migrations () = [ migration_$id ]
-
+  let get_initial_migrations () = [ migration_$id ]
+end
 EOF
 
 echo "Wrote $out_ml"
+
+# Update generated_list.ml in same directory
+list_file="$(dirname "$out_ml")/generated_list.ml"
+if [ ! -f "$list_file" ]; then
+  cat > "$list_file" <<EOF
+(* Auto-generated list of migration modules. Do not edit by hand. *)
+
+open Migrations_intf  ; Changed to Migrations_intf
+
+EOF
+fi
+
+# Append an open for the new module (idempotency not enforced)
+cat >> "$list_file" <<EOF
+open $module_name
+EOF
+
+echo "Updated $list_file"

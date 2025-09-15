@@ -45,27 +45,28 @@ migrate-up:
 migrate-down:
 	dune exec -- ./bin/migrate.exe down
 
-migrate-reset:
+migrate-reset:m
 	dune exec -- ./bin/migrate.exe reset
 
 migrate-version:
 	dune exec -- ./bin/migrate.exe version
 
-# Generate all migrations found in sql/*_up.sql and write OCaml modules to
-# lib/server/database/generated/*.ml. For each sql/XXX_up.sql this will call:
-#   ./scripts/gen_migration.sh XXX XXX sql/XXX_up.sql lib/server/database/generated/XXX.ml sql/XXX_down.sql
 gen-all-migrations:
 	@for up in sql/*_up.sql; do \
 		[ -f "$$up" ] || continue; \
 		base=$$(basename "$$up" .sql); \
-		id=$${base%_up}; \
+		full_id=$${base%_up}; \
+		num=$$(echo "$$full_id" | sed -E 's/^0*([0-9]+)_.*/\1/'); \
+		name=$$(echo "$$full_id" | sed -E 's/^[0-9]+_//'); \
+		id="$${num}_$${name}"; \
 		up_path="$$up"; \
-		down_path="sql/$${id}_down.sql"; \
-		out_path="lib/server/database/generated/$${id}.ml"; \
+		down_path="sql/$${full_id}_down.sql"; \
+		out_path="lib/server/util/generated/generated_$${id}.ml"; \
 		mkdir -p "$$(dirname "$$out_path")"; \
 		echo "Generating $$out_path from $$up_path"; \
-		bash ./scripts/gen_migration.sh "$$id" "$$id" "$$up_path" "$$out_path" "$$down_path"; \
+		bash ./scripts/gen_migration.sh "$$id" "$$name" "$$up_path" "$$out_path" "$$down_path"; \
 	done
+	@bash ./scripts/update_generated_list.sh
 
 # Compatibility: generate a single migration (same interface as the commented example)
 # Usage:
@@ -76,9 +77,6 @@ gen-migration-single:
 	@mkdir -p "$(dir $(out))"
 	@bash ./scripts/gen_migration.sh "$(id)" "$(name)" "$(up)" "$(out)" "$(down)"
 
-# A make file to generate the next sql file in #sql folder following the 
-# existing 00* numbering convention. So I can say make new-sql and it 
-# asks me for the name of the file, and it creates the up and down files.
 new-sql:
 	@num=$$(ls sql | grep -E '^[0-9]{3}_.*_up\.sql$$' | sed -E 's/^([0-9]{3})_.*_up\.sql$$/\1/' | sort -n | tail -n 1); \
 	if [ -z "$$num" ]; then \
@@ -94,4 +92,4 @@ new-sql:
 	touch "$$up_file" "$$down_file"; \
 	echo "-- Write your UP migration SQL here" > "$$up_file"; \
 	echo "-- Write your DOWN migration SQL here" > "$$down_file"; \
-	echo "Created $$up_file and $$down_file"	
+	echo "Created $$up_file and $$down_file"

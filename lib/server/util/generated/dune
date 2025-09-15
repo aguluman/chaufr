@@ -1,0 +1,9 @@
+(library
+ (name util_database_generated)
+ (public_name chaufr.generated.migrations)
+ (libraries chaufr.server.database)
+ (modules
+  generated_1_initial_schema
+  generated_2_passwords
+  generated_3_passkeys
+  generated_list))
