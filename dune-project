@@ -1,4 +1,4 @@
-(lang dune 3.19)
+(lang dune 3.20)
 
 (name chaufr)
 
@@ -13,7 +13,7 @@
 
 (license Proprietary)
 
-(documentation ../chaufr/docs)
+(documentation .aguluman.github.io/chaufr/)
 
 (package
  (name chaufr)
@@ -23,6 +23,7 @@
   ocaml 
   dune
   dream
+  argon2
   caqti-lwt
   caqti-driver-postgresql
   tyxml
