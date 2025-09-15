@@ -15,97 +15,31 @@ env:
   DB_NAME: chaufr
   WEBSITES_PORT: 8080
   DOCKER_BUILDKIT: 1
-  OPAMJOBS: 4
-  OPAMYES: 1
-  DUNE_CACHE: enabled
-  DUNE_CACHE_TRANSPORT: direct
 
 jobs:
   docs:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
-      actions: read
       id-token: write
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up OCaml
-        uses: ocaml/setup-ocaml@v2
-        with:
-          ocaml-compiler: '5.3.0'
-          dune-cache: true
-          opam-pin: false
-          opam-depext: false
-          opam-disable-sandboxing: true
-
-      - name: Cache dune build directory
-        uses: actions/cache@v4
-        with:
-          path: |
-            _build
-          key: ${{ runner.os }}-dune-build-${{ hashFiles('**/*.ml', '**/*.mli', '**/dune-project', '**/dune') }}
-          restore-keys: |
-            ${{ runner.os }}-dune-build-
-
-      - name: Cache opam (~/.opam + download/repo caches)
-        uses: actions/cache@v4  
-        with:
-          path: |
-            ~/.opam/repo
-            ~/.opam/download-cache
-          key: ${{ runner.os }}-opam-ocaml5.3-${{ hashFiles('**/*.opam','**/*.opam.locked') }}
-          restore-keys: |
-            ${{ runner.os }}-opam-ocaml5.3-
-            ${{ runner.os }}-opam-
-
-      - name: Ensure opam env & update
-        run: |
-          eval $(opam env)
-          opam update
-
-      - name: Pin simple_dotenv package FIRST (before local package)
-        run: |
-          eval $(opam env)
-          opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#main
-
-      - name: Pin local package AFTER dependencies are available
-        run: |
-          eval $(opam env)
-          opam pin add -y chaufr.dev . --no-action
-
-      - name: Install system deps and project deps
-        run: |
-          eval $(opam env)
-          # install system packages for project (safe to re-run)
-          opam depext chaufr || true
-          # then install OCaml deps (docs too)
-          opam install . --deps-only --with-doc --yes
-
-      - name: Build documentation
-        run: |
-          eval $(opam env)
-          # ensure dune is available (will be a no-op if already installed via opam deps)
-          opam install dune --yes || true
-          dune build @doc
-          echo "Documentation built successfully"
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-        with:
-          enablement: true
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './_build/default/_doc/_html'
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
 
   build-and-deploy:
     runs-on: ubuntu-latest

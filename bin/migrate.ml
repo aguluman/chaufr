@@ -2,7 +2,7 @@ let () = Dotenv.load ()
 
 open Lwt.Syntax
 open Database.Migrations
-open Database.Initial_migration
+open Database.Run_migration
 
 let usage_msg = "migrate <command> [<args>]"
 
