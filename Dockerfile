@@ -9,6 +9,7 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
     libcurl4-openssl-dev \
+    libffi-dev \
     libgmp-dev \
     libev-dev && sudo rm -rf /var/lib/apt/lists/*
 
@@ -19,6 +20,9 @@ COPY dune-project chaufr.opam ./
 RUN eval $(opam env) && \
     opam update && \
     opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
+
+# Install the transition package explicitly
+RUN eval $(opam env) && opam install -y curl ocurl.transition
 
 # Install dependencies (cached when dune-project unchanged)
 RUN eval $(opam env) && opam install -y --deps-only .

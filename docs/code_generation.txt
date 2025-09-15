@@ -16,3 +16,6 @@ https://github.com/roddyyaga/ppx_rapper
 
 Read this thread to help you with working on chaufr moving forward. 
 https://ceramichacker.com/blog/26-1x-full-stack-webdev-in-ocaml-intro
+
+
+Logging: Configure your application to send logs to stdout/stderr for Azure App Service log integration
