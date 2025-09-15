@@ -27,7 +27,7 @@ RUN eval $(opam env) && opam install -y curl ocurl.transition
 # Install dependencies (cached when dune-project unchanged)
 # Ensure system libs required by some OPAM packages are present
 RUN sudo apt-get update && \
-    apt-get install -y --no-install-recommends libargon2-dev && \
+    sudo apt-get install -y --no-install-recommends libargon2-dev && \
     rm -rf /var/lib/apt/lists/* && \
     eval $(opam env) && opam install -y --deps-only .
 
