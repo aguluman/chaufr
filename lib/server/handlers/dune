@@ -10,5 +10,4 @@
   models
   chaufr.server.services
   chaufr.server.util)
- (modules auth drivers rides request)
-)
+ (modules auth drivers rides request))
