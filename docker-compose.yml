@@ -4,10 +4,12 @@ services:
   postgres:
     image: postgres:16.9
     container_name: chaufr_postgres
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: chaufr
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: WitnessMe23
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
