@@ -26,12 +26,12 @@ docs-build:
 	@echo "Documentation built successfully in _build/default/_doc/_html"
 
 copy-odoc: docs-build
-	@echo "Copying documentation to $(SITE_DIR)/docs/"
-	@rm -rf $(SITE_DIR)/docs
-	@mkdir -p $(SITE_DIR)/docs
-	@cp -r --preserve=all _build/default/_doc/_html/* $(SITE_DIR)/docs/
-	@chmod -R u+rwX,go+rX $(SITE_DIR)/docs/
-	@echo "Documentation copied to $(SITE_DIR)/docs/"
+	@echo "Copying documentation to $(SITE_DIR)/"
+	@rm -rf $(SITE_DIR)/
+	@mkdir -p $(SITE_DIR)/
+	@cp -r --preserve=all _build/default/_doc/_html/* $(SITE_DIR)/
+	@chmod -R u+rwX,go+rX $(SITE_DIR)/
+	@echo "Documentation copied to $(SITE_DIR)/"
 
 migrate-init:
 	dune exec -- ./bin/migrate.exe init
