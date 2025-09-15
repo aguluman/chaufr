@@ -15,12 +15,13 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
 # Copy opam metadata early for caching
 COPY dune-project chaufr.opam ./
 
-# Pin to SPECIFIC commit hash (this will be cached!)
-RUN opam update && \
+# Ensure opam environment is active before pin/install
+RUN eval $(opam env) && \
+    opam update && \
     opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
 
 # Install dependencies (cached when dune-project unchanged)
-RUN opam install -y --deps-only .
+RUN eval $(opam env) && opam install -y --deps-only .
 
 # Copy source
 COPY . .
