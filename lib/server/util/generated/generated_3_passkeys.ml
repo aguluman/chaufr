@@ -25,6 +25,7 @@ CREATE INDEX IF NOT EXISTS passkeys_owner_idx ON passkeys(owner_id, owner_type);
 
   let down_sql =
     {|-- Rollback for passkeys migration
+
 DROP INDEX IF EXISTS passkeys_credential_idx;
 DROP INDEX IF EXISTS passkeys_owner_idx;
 DROP TABLE IF EXISTS passkeys;|}
