@@ -1,7 +1,6 @@
 open Lwt.Syntax
 open Connection
 
-(* Migration types and framework *)
 type migration_direction =
   | Up
   | Down

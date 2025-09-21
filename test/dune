@@ -5,11 +5,14 @@
   chaufr.server.database
   chaufr.server.repository
   chaufr.server.services
+  chaufr.generated.migrations
   lwt
   uuidm
   caqti
   caqti-lwt
+  caqti-driver-postgresql
   yojson
+  simple_dotenv
   ppx_deriving_yojson
   ppx_deriving.show
   alcotest

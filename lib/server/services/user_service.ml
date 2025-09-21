@@ -38,6 +38,18 @@ let get_user_by_id id_str :
           Lwt.return (Ok (Some (user_row_to_model row)))
       | Error (`Query_error _) as err -> Lwt.return err)
 
+let get_user_by_email email :
+    (Models.User.t option, [> query_error ]) result Lwt.t =
+  let* result =
+    run_find_one_safe ~query_name:"GET_USER_BY_EMAIL" select_user_by_email_q
+      email
+  in
+  match result with
+  | Ok (id, name, email, phone, created_at) ->
+      let row = { id; name; email; phone; created_at } in
+      Lwt.return (Ok (Some (user_row_to_model row)))
+  | Error (`Query_error _) as err -> Lwt.return err
+
 let list_users () : (Models.User.t list, [> query_error ]) result Lwt.t =
   let* result =
     run_collect_list_safe ~query_name:"LIST_USERS" list_users_q ()
@@ -53,3 +65,16 @@ let list_users () : (Models.User.t list, [> query_error ]) result Lwt.t =
       in
       Lwt.return (Ok mapped)
   | Error (`Query_error _) as err -> Lwt.return err
+
+let delete_user id_str : (string, [> query_error ]) result Lwt.t =
+  match string_to_uuid_opt id_str with
+  | None ->
+      Lwt.return
+        (Error (`Query_error ("Invalid UUID format for id: " ^ id_str)))
+  | Some id -> (
+      let* result =
+        run_find_one_safe ~query_name:"DELETE_USER" delete_user_q id
+      in
+      match result with
+      | Ok deleted_id -> Lwt.return (Ok (Uuidm.to_string deleted_id))
+      | Error (`Query_error _) as err -> Lwt.return err)
