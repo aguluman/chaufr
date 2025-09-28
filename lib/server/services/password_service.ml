@@ -10,7 +10,6 @@ module Password_hash = Util.Password_hash
 
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
-let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
 let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 let hash_password ~password =
@@ -53,15 +52,15 @@ let create_password ~owner_id ~owner_type ~plain_password =
           match v7_monotonic () with
           | Some u -> u
           | None ->
-              Uuidm.v7_non_monotonic_gen ~now_ms:posix_now_ms rand_state ()
+              Uuidm.v7_non_monotonic_gen ~now_ms:Time.posix_now_ms rand_state ()
         in
         hash_password ~password:plain_password >>= fun hash_res ->
         match hash_res with
         | Ok encoded -> (
-            (* util returns encoded Argon2 string; store it as password_hash.
-               Salt is embedded in encoded; use empty string for separate salt column. *)
-            let password_hash = Some encoded in
-            let salt = Some "" in
+            (* util returns encoded Argon2 string; store as password_hash.
+                       Argon2 embeds salt; keep separate salt NULL. *)
+            let password_hash = encoded in
+            let salt = None in
             PasswordQ.create ~id ~owner_id:owner_uuid ~owner_type ~password_hash
               ~salt
             >>= function
@@ -82,16 +81,19 @@ let authenticate_by_owner ~owner_id ~owner_type ~plain_password =
   | None -> Lwt.return (Error `Not_found)
   | Some owner_uuid -> (
       PasswordQ.find_by_owner ~owner_id:owner_uuid ~owner_type >>= function
-      | Ok (id, _owner_id, _owner_type, password_hash_opt, _salt, _created_at)
-        -> (
-          match password_hash_opt with
-          | None -> Lwt.return (Error `Invalid_credentials)
-          | Some password_hash -> (
-              verify_password ~plain:plain_password ~hash:password_hash
-              >>= function
-              | Ok true ->
-                  PasswordQ.update_last_used ~id ~last_used:None >>= fun _ ->
-                  Lwt.return (Ok id)
-              | Ok false -> Lwt.return (Error `Invalid_credentials)
-              | Error _ -> Lwt.return (Error `Invalid_credentials)))
+      | Ok
+          ( id,
+            _owner_id,
+            _owner_type,
+            password_hash,
+            _salt,
+            _last_used,
+            _created_at ) -> (
+          verify_password ~plain:plain_password ~hash:password_hash >>= function
+          | Ok true ->
+              (* Update last_used; repository should set NOW() when None *)
+              PasswordQ.update_last_used ~id ~last_used:None >>= fun _ ->
+              Lwt.return (Ok id)
+          | Ok false -> Lwt.return (Error `Invalid_credentials)
+          | Error _ -> Lwt.return (Error `Invalid_credentials))
       | Error _ -> Lwt.return (Error `Not_found))

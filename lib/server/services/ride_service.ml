@@ -5,7 +5,6 @@ open Util
 
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
-let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
 let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 (* helper: parse UUID string to option *)
@@ -17,7 +16,7 @@ let create_ride ~user_id ~driver_id ~pickup_location ~dropoff_location
   let id =
     match v7_monotonic () with
     | Some u -> u
-    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:posix_now_ms rand_state ()
+    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:Time.posix_now_ms rand_state ()
   in
   let user_id_uuid = Option.get (string_to_uuid_opt user_id) in
   let driver_id_uuid = Option.map string_to_uuid_opt driver_id |> Option.join in

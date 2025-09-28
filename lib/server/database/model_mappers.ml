@@ -37,6 +37,16 @@ type ride_row = {
   created_at : string;
 }
 
+type password_row = {
+  id : Uuidm.t;
+  owner_id : Uuidm.t;
+  owner_type : string;
+  password_hash : string;
+  salt : string option;
+  last_used : string option;
+  created_at : string;
+}
+
 (* ------------------------
    Model mapping utilities
    ------------------------ *)
@@ -120,6 +130,18 @@ let ride_row_to_model (r : ride_row) : Ride.t =
     vehicle_notes = r.vehicle_notes;
   }
 
+let password_row_to_model
+    { id; owner_id; owner_type; password_hash; salt; last_used; _ } : Password.t
+    =
+  {
+    id = Some (Uuidm.to_string id);
+    owner_id = Uuidm.to_string owner_id;
+    owner_type;
+    password_hash;
+    salt;
+    last_used;
+  }
+
 type conversion_error = string list
 
 let user_model_to_insert_params (u : User.t) :
@@ -186,6 +208,21 @@ let ride_model_to_insert_params (r : Ride.t) :
           r.requested_time,
           r.reason,
           r.vehicle_notes )
+  | Error errs -> Error errs
+
+let password_model_to_insert_params (p : Password.t) :
+    ( Uuidm.t * Uuidm.t * string * string * string option,
+      conversion_error )
+    result =
+  match Password.validate p with
+  | Ok () ->
+      let id =
+        match p.id with
+        | Some s -> Option.get (Uuidm.of_string s)
+        | None -> gen_uuid ()
+      in
+      let owner_id = Option.get (Uuidm.of_string p.owner_id) in
+      Ok (id, owner_id, p.owner_type, p.password_hash, p.salt)
   | Error errs -> Error errs
 
 let user_model_to_update_params (u : User.t) :
@@ -259,3 +296,17 @@ let ride_model_to_assign_driver_params (r : Ride.t) :
       let driver_id = Option.bind r.driver_id (fun s -> Uuidm.of_string s) in
       Ok (id, driver_id)
   | None -> Error [ "ID required" ]
+
+let password_model_to_update_params (p : Password.t) :
+    ( Uuidm.t * Uuidm.t * string * string * string option * string option,
+      conversion_error )
+    result =
+  match p.id with
+  | Some id_str -> (
+      match Password.validate p with
+      | Ok () ->
+          let id = Option.get (Uuidm.of_string id_str) in
+          let owner_id = Option.get (Uuidm.of_string p.owner_id) in
+          Ok (id, owner_id, p.owner_type, p.password_hash, p.salt, p.last_used)
+      | Error errs -> Error errs)
+  | None -> Error [ "ID required for update" ]

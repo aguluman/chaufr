@@ -16,7 +16,7 @@ let pp_error fmt = function
   | Internal msg -> Format.fprintf fmt "internal: %s" msg
 
 let default_params =
-  { m_cost = 64 * 1024; t_cost = 3; parallelism = 1; hash_len = 32 }
+  { m_cost = 19456; t_cost = 2; parallelism = 1; hash_len = 32 }
 
 let int_env name ~default =
   match Sys.getenv_opt name with
@@ -33,21 +33,14 @@ let params_from_env () =
   }
 
 (* Use mirage-crypto for RNG *)
-let random_bytes n =
-  let b = Bytes.create n in
-  (* NOTE: For production use a cryptographically secure RNG *)
-  for i = 0 to n - 1 do
-    Bytes.set b i (Char.chr (Random.int 256))
-  done;
-  Bytes.unsafe_to_string b
-
+let random_bytes n = Mirage_crypto_rng.generate n
 let kind = Argon2.ID
 let version = Argon2.VERSION_NUMBER
 
 let hash_password ~params ~password =
   Lwt.catch
     (fun () ->
-      let salt_len = 16 in
+      let salt_len = 32 in
       let salt = random_bytes salt_len in
       let encoded_len =
         Argon2.encoded_len ~t_cost:params.t_cost ~m_cost:params.m_cost

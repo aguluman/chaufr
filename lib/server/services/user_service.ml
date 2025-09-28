@@ -5,7 +5,6 @@ open Util
 
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
-let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
 let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 (* helper: parse UUID string to option *)
@@ -16,7 +15,7 @@ let create_user ~first_name ~last_name ~email ~phone ~vehicle_description :
   let id =
     match v7_monotonic () with
     | Some u -> u
-    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:posix_now_ms rand_state ()
+    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:Time.posix_now_ms rand_state ()
   in
   let params = (id, first_name, last_name, email, phone, vehicle_description) in
   let* result =

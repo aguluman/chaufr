@@ -23,6 +23,7 @@
   ocaml 
   dune
   dream
+  mirage-crypto-rng
   argon2
   caqti-lwt
   ptime
