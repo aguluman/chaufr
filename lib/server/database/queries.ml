@@ -5,19 +5,23 @@ let db_conn_file = "lib/server/database/connection.ml"
 (* Basic domain row types (lightweight) *)
 type user_row = {
   id : Uuidm.t;
-  name : string;
+  first_name : string;
+  last_name : string;
   email : string;
   phone : string option;
+  vehicle_description : string option;
   created_at : string;
 }
 
 type driver_row = {
   id : Uuidm.t;
-  name : string;
+  first_name : string;
+  last_name : string;
   license_number : string;
   experience_years : int option;
   location : string option;
   is_available : bool;
+  verified : bool;
   created_at : string;
 }
 
@@ -30,6 +34,7 @@ type ride_row = {
   requested_time : string;
   status : string;
   reason : string option;
+  vehicle_notes : string option;
   created_at : string;
 }
 
@@ -127,19 +132,7 @@ let run_collect_list_safe ~query_name query param =
 (* ------------------------
    Model mapping utilities
    ------------------------ *)
-(* make local aliases to use constructors/types cleanly *)
-module User = Models.User
-module Driver = Models.Driver
-module Ride = Models.Ride
-
-let split_name name =
-  match
-    String.split_on_char ' ' (String.trim name)
-    |> List.filter (fun s -> s <> "")
-  with
-  | [] -> ("", "")
-  | [ x ] -> (x, "")
-  | x :: xs -> (x, String.concat " " xs)
+open Models
 
 let status_of_string s =
   match String.lowercase_ascii s with
@@ -151,30 +144,40 @@ let status_of_string s =
   | "completed" -> Ride.Completed
   | _ -> Ride.Requested
 
-let user_row_to_model { id; name; email; phone; _ } : User.t =
-  let first, second = split_name name in
+let user_row_to_model
+    { id; first_name; last_name; email; phone; vehicle_description; _ } : User.t
+    =
   {
     id = Some (Uuidm.to_string id);
-    first_name = first;
-    second_name = second;
+    first_name;
+    last_name;
     email;
     phone;
-    vehicle_description = None;
+    vehicle_description;
   }
 
 let driver_row_to_model
-    { id; name; license_number; experience_years; location; is_available; _ } :
-    Driver.t =
-  let first, last = split_name name in
+    {
+      id;
+      first_name;
+      last_name;
+      license_number;
+      experience_years;
+      location;
+      is_available;
+      verified;
+      created_at;
+    } : Driver.t =
   {
     id = Some (Uuidm.to_string id);
-    first_name = first;
-    last_name = last;
+    first_name;
+    last_name;
     drivers_license_number = license_number;
     experience_years;
     location;
     is_available;
-    verified = false;
+    verified;
+    created_at;
   }
 
 let ride_row_to_model (r : ride_row) : Ride.t =
@@ -187,5 +190,5 @@ let ride_row_to_model (r : ride_row) : Ride.t =
     requested_time = r.requested_time;
     status = status_of_string r.status;
     reason = r.reason;
-    vehicle_notes = None;
+    vehicle_notes = r.vehicle_notes;
   }

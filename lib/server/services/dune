@@ -7,7 +7,6 @@
   ptime
   ptime.clock.os
   lwt
-  containers
   caqti
   caqti-lwt
   caqti-lwt.unix

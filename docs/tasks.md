@@ -52,12 +52,12 @@
 ## 1.2 Model Enhancement
 
 ### Model Validation
-- [ ] 25. Add validation functions to `User` model
-- [ ] 26. Add validation functions to `Driver` model  
-- [ ] 27. Add validation functions to `Ride` model
-- [ ] 28. Implement email format validation
-- [ ] 29. Add phone number format validation
-- [ ] 30. Create license number validation
+- [x] 25. Add validation functions to `User` model
+- [x] 26. Add validation functions to `Driver` model  
+- [x] 27. Add validation functions to `Ride` model
+- [x] 28. Implement email format validation
+- [x] 29. Add phone number format validation
+- [x] 30. Create license number validation
 
 ### Database Serialization
 - [ ] 31. Implement `User` model database serialization

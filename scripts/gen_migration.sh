@@ -79,18 +79,28 @@ EOF
 
 echo "Wrote $out_ml"
 
-# Update generated_list.ml in same directory
+# Automatically add the new module to the Dune file's modules list (before generated_list), but only if not already present
+dune_file="$(dirname "$out_ml")/dune"
+if [ -f "$dune_file" ]; then
+  if ! grep -q "^  $file_basename$" "$dune_file"; then
+    # Insert the new module with proper indentation (2 spaces) before generated_list
+    sed -i "/generated_list/i\\  $file_basename" "$dune_file"
+    echo "Updated $dune_file with new module $file_basename"
+  else
+    echo "Module $file_basename already in $dune_file, skipping"
+  fi
+fi
+
+# Update generated_list.ml in same directory (append open, but update_generated_list.sh will clean it up)
 list_file="$(dirname "$out_ml")/generated_list.ml"
 if [ ! -f "$list_file" ]; then
   cat > "$list_file" <<EOF
 (* Auto-generated list of migration modules. Do not edit by hand. *)
 
-open Migrations_intf  ; Changed to Migrations_intf
-
 EOF
 fi
 
-# Append an open for the new module (idempotency not enforced)
+# Append an open for the new module (idempotency not enforced here, as update_generated_list.sh handles it)
 cat >> "$list_file" <<EOF
 open $module_name
 EOF
