@@ -1,5 +1,6 @@
-open Database.Queries
+open Database
 open Caqti_request.Infix
+open Queries
 
 (* Password repository for CRUD operations on the passwords table *)
 

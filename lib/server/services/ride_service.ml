@@ -1,10 +1,12 @@
 open Database.Queries
 open Repository.Ride_queries
+open Database.Model_mappers
+open Util
 
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
 let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
-let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:posix_now_ms rand_state
+let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 (* helper: parse UUID string to option *)
 let string_to_uuid_opt = Uuidm.of_string

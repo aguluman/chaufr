@@ -6,10 +6,13 @@
   uuidm
   lwt
   containers
+  ptime
+  ptime.clock.os
   caqti
   caqti-lwt
   caqti-lwt.unix
   caqti-driver-postgresql
   simple_dotenv
-  chaufr.server.models)
- (modules connection migrations queries))
+  chaufr.server.models
+  chaufr.server.util)
+ (modules connection migrations queries model_mappers))

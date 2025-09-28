@@ -1,5 +1,6 @@
 open Lwt.Infix
 open Database.Queries
+open Util
 module UserQ = Repository.User_queries
 module DriverQ = Repository.Driver_queries
 module PasswordQ = Repository.Password_queries
@@ -10,7 +11,7 @@ module Password_hash = Util.Password_hash
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
 let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
-let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:posix_now_ms rand_state
+let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 let hash_password ~password =
   let params = Password_hash.params_from_env () in

@@ -25,6 +25,7 @@
   dream
   argon2
   caqti-lwt
+  ptime
   caqti-driver-postgresql
   tyxml
   uuidm
