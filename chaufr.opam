@@ -21,8 +21,11 @@ depends: [
   "ocaml"
   "dune" {>= "3.20"}
   "dream"
+  "mirage-crypto-rng"
+  "cstruct"
   "argon2"
   "caqti-lwt"
+  "ptime"
   "caqti-driver-postgresql"
   "tyxml"
   "uuidm"

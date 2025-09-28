@@ -63,11 +63,16 @@ let ensure_db_ready () =
 let test_user_crud _ _ () =
   let* () = ensure_db_ready () in
   let uid_gen = generate_uuid () in
-  (* Use a single word name to avoid splitting issues *)
-  let name = "TestUser" ^ String.sub (Uuidm.to_string (uid_gen ())) 0 8 in
-  let email = "test." ^ Uuidm.to_string (uid_gen ()) ^ "@example.com" in
+  (* Use specific values as requested *)
+  let first_name = "John" in
+  let last_name = "Doe" in
+  let email = "john.doe." ^ Uuidm.to_string (uid_gen ()) ^ "@example.com" in
   let phone = Some "555-0100" in
-  let* created = UserService.create_user ~name ~email ~phone in
+  let vehicle_description = Some "A grey Mercedes Benz GL450" in
+  let* created =
+    UserService.create_user ~first_name ~last_name ~email ~phone
+      ~vehicle_description
+  in
   let uid =
     match created with
     | Ok uid -> uid
@@ -78,10 +83,13 @@ let test_user_crud _ _ () =
   let* fetched = UserService.get_user_by_id uid in
   (match fetched with
   | Ok (Some user) ->
-      Alcotest.(check string) "name matches" name user.first_name;
-      Alcotest.(check string) "second_name should be empty" "" user.second_name;
+      Alcotest.(check string) "first_name matches" first_name user.first_name;
+      Alcotest.(check string) "last_name matches" last_name user.last_name;
       Alcotest.(check string) "email matches" email user.email;
-      Alcotest.(check (option string)) "phone matches" phone user.phone
+      Alcotest.(check (option string)) "phone matches" phone user.phone;
+      Alcotest.(check (option string))
+        "vehicle_description matches" vehicle_description
+        user.vehicle_description
   | Ok None -> Alcotest.fail "Created user not found"
   | Error err ->
       Alcotest.failf "User retrieval failed: %s"
@@ -99,7 +107,10 @@ let test_transactions _ _ () =
     Connection.with_connection (fun conn ->
         let module Conn = (val conn : Caqti_lwt.CONNECTION) in
         Conn.with_transaction (fun () ->
-            let* created = UserService.create_user ~name ~email ~phone:None in
+            let* created =
+              UserService.create_user ~first_name:name ~last_name:"" ~email
+                ~phone:None ~vehicle_description:None
+            in
             match created with
             | Error err ->
                 Alcotest.failf "txn create failed: %s"
@@ -127,8 +138,9 @@ let test_transactions _ _ () =
             let module Conn = (val conn : Caqti_lwt.CONNECTION) in
             Conn.with_transaction (fun () ->
                 let* _ =
-                  UserService.create_user ~name:"Rollback User" ~email:rb_email
-                    ~phone:None
+                  UserService.create_user ~first_name:"Rollback User"
+                    ~last_name:"" ~email:rb_email ~phone:None
+                    ~vehicle_description:None
                 in
                 Lwt.fail_with "force rollback")))
       (fun exn ->
@@ -295,8 +307,8 @@ let test_query_performance_benchmarks _ _ () =
   let open Lwt.Syntax in
   (* First, create a test user for benchmarking *)
   let* user_result =
-    Services.User_service.create_user ~name:"Benchmark User"
-      ~email:"benchmark@example.com" ~phone:None
+    Services.User_service.create_user ~first_name:"Benchmark" ~last_name:"User"
+      ~email:"benchmark@example.com" ~phone:None ~vehicle_description:None
   in
 
   match user_result with

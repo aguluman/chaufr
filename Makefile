@@ -1,4 +1,4 @@
-.PHONY: run fmt build clean docs docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single new-sql
+.PHONY: run fmt build test clean docs docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single new-sql
 
 SHELL := /bin/bash
 
@@ -16,6 +16,9 @@ build:
 
 clean:
 	dune clean
+
+test: 
+	dune test
 
 docs:
 	dune build @doc

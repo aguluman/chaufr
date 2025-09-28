@@ -9,4 +9,4 @@
   uuidm
   ptime
   ptime.clock.os)
- (modules constants password_hash))
+ (modules constants password_hash time))

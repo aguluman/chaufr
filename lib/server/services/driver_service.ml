@@ -1,22 +1,31 @@
 open Database.Queries
 open Repository.Driver_queries
+open Database.Model_mappers
+open Util
 
 (* module-level helpers for v7 generation *)
 let rand_state = Stdlib.Random.State.make_self_init ()
-let posix_now_ms () = Int64.of_float (Unix.gettimeofday () *. 1000.0)
-let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:posix_now_ms rand_state
+let v7_monotonic = Uuidm.v7_monotonic_gen ~now_ms:Time.posix_now_ms rand_state
 
 (* helper: parse UUID string to option *)
 let string_to_uuid_opt = Uuidm.of_string
 
-let create_driver ~name ~license_number ~experience_years ~location :
-    (string, [> query_error ]) result Lwt.t =
+let create_driver ~first_name ~last_name ~license_number ~experience_years
+    ~location ~verified : (string, [> query_error ]) result Lwt.t =
   let id =
     match v7_monotonic () with
     | Some u -> u
-    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:posix_now_ms rand_state ()
+    | None -> Uuidm.v7_non_monotonic_gen ~now_ms:Time.posix_now_ms rand_state ()
   in
-  let params = (id, name, license_number, experience_years, location) in
+  let params =
+    ( id,
+      first_name,
+      last_name,
+      license_number,
+      experience_years,
+      location,
+      verified )
+  in
   let* result =
     run_find_one_safe ~query_name:"CREATE_DRIVER" insert_driver_q params
   in
@@ -38,20 +47,24 @@ let get_driver_by_id id_str :
       match result with
       | Ok
           ( id',
-            name,
+            first_name,
+            last_name,
             license_number,
             experience_years,
             location,
             is_available,
+            verified,
             created_at ) ->
           let row =
             {
               id = id';
-              name;
+              first_name;
+              last_name;
               license_number;
               experience_years;
               location;
               is_available;
+              verified;
               created_at;
             }
           in
@@ -67,35 +80,47 @@ let list_drivers () : (Models.Driver.t list, [> query_error ]) result Lwt.t =
       let mapped =
         List.map
           (fun ( id,
-                 name,
+                 first_name,
+                 last_name,
                  license_number,
                  experience_years,
                  location,
                  is_available,
-                 _created_at ) ->
+                 verified,
+                 created_at ) ->
             driver_row_to_model
               {
                 id;
-                name;
+                first_name;
+                last_name;
                 license_number;
                 experience_years;
                 location;
                 is_available;
-                created_at = _created_at;
+                verified;
+                created_at;
               })
           rows
       in
       Lwt.return (Ok mapped)
   | Error (`Query_error _) as err -> Lwt.return err
 
-let update_driver ~id ~name ~license_number ~experience_years ~location
-    ~is_available : (string, [> query_error ]) result Lwt.t =
+let update_driver ~id ~first_name ~last_name ~license_number ~experience_years
+    ~location ~is_available ~verified : (string, [> query_error ]) result Lwt.t
+    =
   match string_to_uuid_opt id with
   | None ->
       Lwt.return (Error (`Query_error ("Invalid UUID format for id: " ^ id)))
   | Some id_uuid -> (
       let params =
-        (id_uuid, name, license_number, experience_years, location, is_available)
+        ( id_uuid,
+          first_name,
+          last_name,
+          license_number,
+          experience_years,
+          location,
+          is_available,
+          verified )
       in
       let* result =
         run_find_one_safe ~query_name:"UPDATE_DRIVER" update_driver_q params

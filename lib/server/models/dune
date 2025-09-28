@@ -1,6 +1,6 @@
 (library
  (public_name chaufr.server.models)
  (name models)
- (libraries lwt caqti yojson ppx_deriving)
+ (libraries uuidm lwt caqti yojson ppx_deriving)
  (preprocess
   (pps ppx_deriving.show ppx_deriving_yojson)))

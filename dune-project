@@ -23,8 +23,10 @@
   ocaml 
   dune
   dream
+  mirage-crypto-rng
   argon2
   caqti-lwt
+  ptime
   caqti-driver-postgresql
   tyxml
   uuidm
