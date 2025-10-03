@@ -6,8 +6,8 @@
 - [ ] Initialize the OpenTelemetry SDK in your OCaml project  
 - [ ] Configure **tracing, logging, and metrics** collection  
 
-### 2️⃣ **Instrument Your Static Site Generator**
-- [ ] Add **tracing** for key events (e.g., site generation, file processing)  
+### 2️⃣ **Instrument Your Application**
+- [ ] Add **tracing** for key events   
 - [ ] Capture **logs** for errors, warnings, and build performance  
 - [ ] Record **metrics** such as build time, file sizes, and resource usage  
 
