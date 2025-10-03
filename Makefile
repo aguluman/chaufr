@@ -1,4 +1,4 @@
-.PHONY: run fmt build test clean docs docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations gen-migration-single new-sql
+.PHONY: run fmt build test clean docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations new-sql
 
 SHELL := /bin/bash
 
@@ -20,13 +20,8 @@ clean:
 test: 
 	dune test
 
-docs:
-	dune build @doc
-	cd _build/default/_doc/_html && python3 -m http.server 9191
-
 docs-build:
 	dune build @doc
-	@echo "Documentation built successfully in _build/default/_doc/_html"
 
 copy-odoc: docs-build
 	@echo "Copying documentation to $(SITE_DIR)/"
@@ -70,15 +65,6 @@ gen-all-migrations:
 		bash ./scripts/gen_migration.sh "$$id" "$$name" "$$up_path" "$$out_path" "$$down_path"; \
 	done
 	@bash ./scripts/update_generated_list.sh
-
-# Compatibility: generate a single migration (same interface as the commented example)
-# Usage:
-#   make gen-migration-single id=002_passwords name="Add passwords table" \
-#     up=sql/002_passwords_up.sql out=lib/server/database/generated/002_passwords.ml \
-#     down=sql/002_passwords_down.sql
-gen-migration-single:
-	@mkdir -p "$(dir $(out))"
-	@bash ./scripts/gen_migration.sh "$(id)" "$(name)" "$(up)" "$(out)" "$(down)"
 
 new-sql:
 	@num=$$(ls sql | grep -E '^[0-9]{3}_.*_up\.sql$$' | sed -E 's/^([0-9]{3})_.*_up\.sql$$/\1/' | sort -n | tail -n 1); \
