@@ -13,7 +13,7 @@
 
 (license Proprietary)
 
-(documentation .aguluman.github.io/chaufr/)
+(documentation https://aguluman.github.io/chaufr/)
 
 (package
  (name chaufr)
