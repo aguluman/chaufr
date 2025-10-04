@@ -1,7 +1,6 @@
 (** Input validation and sanitization utilities *)
 
 type validation_error = string
-
 type 'a validation_result = ('a, validation_error list) result
 
 (** Combine multiple validation results *)
@@ -39,11 +38,10 @@ module String = struct
       else Error [ field ^ " has invalid format" ]
     with _ -> Error [ field ^ " validation failed" ]
 
-  (** Sanitize string by removing HTML tags and potentially dangerous characters *)
+  (** Sanitize string by removing HTML tags and potentially dangerous characters
+  *)
   let sanitize value =
-    let remove_html s =
-      Str.global_replace (Str.regexp "<[^>]*>") "" s
-    in
+    let remove_html s = Str.global_replace (Str.regexp "<[^>]*>") "" s in
     let escape_special s =
       let s = Str.global_replace (Str.regexp_string "<") "&lt;" s in
       let s = Str.global_replace (Str.regexp_string ">") "&gt;" s in
@@ -64,8 +62,7 @@ module Email = struct
         let domain =
           String.sub email (idx + 1) (String.length email - idx - 1)
         in
-        if String.contains domain '.' && String.length domain > 3 then
-          Ok email
+        if String.contains domain '.' && String.length domain > 3 then Ok email
         else Error [ field ^ " has invalid domain format" ]
     | _ -> Error [ field ^ " has invalid format" ]
 end
@@ -79,8 +76,8 @@ module Phone = struct
     else if
       String.for_all
         (fun c ->
-          (c >= '0' && c <= '9') || c = ' ' || c = '-' || c = '(' || c = ')'
-          || c = '+')
+          (c >= '0' && c <= '9')
+          || c = ' ' || c = '-' || c = '(' || c = ')' || c = '+')
         phone
     then Ok phone
     else Error [ field ^ " contains invalid characters" ]
@@ -119,7 +116,10 @@ module Sql = struct
   let is_safe value =
     let dangerous_patterns =
       [
-        Str.regexp_case_fold "\\(union\\|select\\|insert\\|update\\|delete\\|drop\\|create\\|alter\\|exec\\|execute\\)[ \t\n]+";
+        Str.regexp_case_fold
+          "\\(union\\|select\\|insert\\|update\\|delete\\|drop\\|create\\|alter\\|exec\\|execute\\)[ \
+           \t\n\
+           ]+";
         Str.regexp "--";
         Str.regexp "/\\*";
         Str.regexp "\\*/";

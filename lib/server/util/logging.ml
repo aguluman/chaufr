@@ -63,6 +63,7 @@ let log level ?context message =
 
 (** Convenience functions for different log levels *)
 let debug ?context fmt = Printf.ksprintf (log Debug ?context) fmt
+
 let info ?context fmt = Printf.ksprintf (log Info ?context) fmt
 let warn ?context fmt = Printf.ksprintf (log Warn ?context) fmt
 let error ?context fmt = Printf.ksprintf (log Error ?context) fmt
@@ -81,7 +82,8 @@ module Database = struct
   let query_success ?duration query_name =
     let context =
       match duration with
-      | Some ms -> [ ("query", query_name); ("duration_ms", string_of_float ms) ]
+      | Some ms ->
+          [ ("query", query_name); ("duration_ms", string_of_float ms) ]
       | None -> [ ("query", query_name) ]
     in
     debug ~context "Database query completed"
@@ -90,7 +92,6 @@ module Database = struct
     error ~context:[ ("query", query_name) ] "Database query failed: %s" error
 
   let connection_acquired () = debug "Database connection acquired from pool"
-
   let connection_released () = debug "Database connection released to pool"
 
   let migration_start migration_id =
@@ -106,7 +107,8 @@ module Database = struct
     info ~context "Migration completed successfully"
 
   let migration_error migration_id error =
-    error ~context:[ ("migration_id", migration_id) ]
+    error
+      ~context:[ ("migration_id", migration_id) ]
       "Migration failed: %s" error
 end
 
@@ -169,7 +171,8 @@ module Request = struct
     info ~context "Request completed"
 
   let error method_ path error =
-    error ~context:[ ("method", method_); ("path", path) ]
+    error
+      ~context:[ ("method", method_); ("path", path) ]
       "Request failed: %s" error
 
   let validation_error method_ path field =
@@ -209,14 +212,16 @@ end
 module Performance = struct
   let slow_query query_name duration_ms =
     warn
-      ~context:[ ("query", query_name); ("duration_ms", string_of_float duration_ms) ]
+      ~context:
+        [ ("query", query_name); ("duration_ms", string_of_float duration_ms) ]
       "Slow query detected"
 
   let high_memory_usage bytes =
-    warn ~context:[ ("bytes", string_of_int bytes) ] "High memory usage detected"
+    warn
+      ~context:[ ("bytes", string_of_int bytes) ]
+      "High memory usage detected"
 
-  let connection_pool_exhausted () =
-    error "Database connection pool exhausted"
+  let connection_pool_exhausted () = error "Database connection pool exhausted"
 end
 
 (** Security audit logging *)

@@ -7,7 +7,6 @@ type language =
   | De
 
 type translation_key = string
-
 type translations = (language * (translation_key * string) list) list
 
 let string_of_language = function
@@ -29,11 +28,16 @@ let default_language = En
 (** Get language from environment or request *)
 let get_language ?from_request () =
   match from_request with
-  | Some lang -> ( match language_of_string lang with Some l -> l | None -> En)
+  | Some lang -> (
+      match language_of_string lang with
+      | Some l -> l
+      | None -> En)
   | None -> (
       match Sys.getenv_opt "DEFAULT_LANGUAGE" with
       | Some lang -> (
-          match language_of_string lang with Some l -> l | None -> En)
+          match language_of_string lang with
+          | Some l -> l
+          | None -> En)
       | None -> default_language)
 
 (** Translation database *)
@@ -80,10 +84,8 @@ let translations : translations =
         ("error.required", "{field} est requis");
         ("error.invalid_email", "Format d'email invalide");
         ("error.invalid_phone", "Format de téléphone invalide");
-        ( "error.min_length",
-          "{field} doit contenir au moins {min} caractères" );
-        ( "error.max_length",
-          "{field} doit contenir au plus {max} caractères" );
+        ("error.min_length", "{field} doit contenir au moins {min} caractères");
+        ("error.max_length", "{field} doit contenir au plus {max} caractères");
         ("error.invalid_uuid", "Format d'identifiant invalide");
         ("error.sql_injection", "Entrée invalide détectée");
         ("error.xss_detected", "Contenu invalide détecté");
