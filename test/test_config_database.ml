@@ -1,7 +1,5 @@
 open Config.Database
-open Lwt.Syntax
 
-module Connection = Database.Connection
 
 let setup_test_env vars =
   List.iter (fun (k, v) -> 
@@ -405,35 +403,6 @@ let timeout_config () =
     assert (pool.acquire_timeout > 0.0);
   ) envs
 
-(* ============================================================================ *)
-let real_database_connection () =
-  setup_test_env [
-    ("POSTGRESQL_ADDON_HOST", "localhost");
-    ("POSTGRESQL_ADDON_PORT", "5432");
-    ("POSTGRESQL_ADDON_DB", "chaufr_dev");
-    ("POSTGRESQL_ADDON_USER", "chaufr_user");
-    ("POSTGRESQL_ADDON_PASSWORD", "dev_password");
-    ("ENVIRONMENT", "development");
-  ];
-  
-  match get_validated_config () with
-  | Ok config ->
-      let _ = to_connection_url config in
-      let test_connection () =
-        let* ping_result = Connection.ping_database () in
-        match ping_result with
-        | Ok msg ->
-            Printf.printf "  ✓ Database ping: %s\n" msg;
-            Lwt.return true
-        | Error err ->
-            Printf.printf "  ✗ Database ping failed: %s\n"
-              (Connection.error_to_string err);
-            Lwt.return false
-      in
-      let _ = Lwt_main.run (test_connection ()) in
-      ()
-  | Error err ->
-      Printf.printf "  ⚠ Config validation failed: %s\n" (error_to_string err)
 
 let run_all_tests () =
   try
@@ -446,7 +415,6 @@ let run_all_tests () =
     url_parsing ();
     pool_options ();
     timeout_config ();
-    real_database_connection ();
     exit 0
   with
   | Assert_failure (file, line, _) ->
