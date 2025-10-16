@@ -24,3 +24,8 @@
  (name test_config_database)
  (libraries chaufr.config unix)
  (modules test_config_database))
+
+(test
+ (name test_config_server)
+ (libraries chaufr.config unix)
+ (modules test_config_server))
