@@ -309,7 +309,7 @@ let default_grafana_config = function
 (** Default OTLP configuration per environment *)
 let default_otlp_config = function
   | Development -> {
-      enabled = false;
+      enabled = true;  (* Enable OTLP in development for testing *)
       endpoint = "http://localhost:4318";
       protocol = HTTP_Protobuf;
       headers = [];
@@ -718,9 +718,13 @@ let of_logs_level = function
 module Otel = Opentelemetry
 module Otel_lwt = Opentelemetry_lwt
 module Otel_cohttp = Opentelemetry_cohttp_lwt
+module Otel_client = Opentelemetry_client_ocurl
 
-(** Telemetry state - will be properly initialized when exporters are set up *)
-(* For now, these are placeholders until we fully configure the OpenTelemetry collectors *)
+(** Backend initialization flag *)
+let backend_initialized = ref false
+
+(** Check if OpenTelemetry backend is initialized *)
+let is_backend_initialized () = !backend_initialized
 
 (** Initialize Logs library with configuration *)
 let init_logs config =
@@ -917,15 +921,37 @@ module Log = struct
 end
 
 (** Initialize OpenTelemetry trace exporter based on configuration *)
-let init_trace_exporter _config =
-  (* For now, we'll use a simple collector setup *)
-  (* In production, you'd set up OTLP/Jaeger exporters here *)
-  Logs.info (fun m -> m "Trace exporter configuration ready");
+let init_trace_exporter config =
+  if config.tracing.enabled && config.tracing.otlp.enabled then begin
+    Logs.info (fun m -> m "Configuring OTLP trace exporter at %s" config.tracing.otlp.endpoint);
+    
+    (* Set service name for OpenTelemetry *)
+    Otel.Globals.service_name := config.resource.service_name;
+    Otel.Globals.service_namespace := config.resource.service_namespace;
+    
+    (* Create backend configuration *)
+    let otel_config = Otel_client.Config.make 
+      ~url:config.tracing.otlp.endpoint 
+      ~batch_traces:(Some config.tracing.jaeger.max_export_batch_size)
+      ~batch_timeout_ms:(int_of_float (config.tracing.otlp.timeout *. 1000.))
+      ()
+    in
+    
+    (* Set up the OpenTelemetry backend with ocurl client *)
+    Otel_client.setup ~config:otel_config ();
+    backend_initialized := true;
+    
+    Logs.info (fun m -> m "OTLP trace exporter configured successfully");
+  end;
   Lwt.return_unit
 
 (** Initialize OpenTelemetry metrics exporter based on configuration *)
-let init_metrics_exporter _config =
-  Logs.info (fun m -> m "Metrics exporter configuration ready");
+let init_metrics_exporter config =
+  if config.metrics.enabled && config.metrics.otlp.enabled then begin
+    Logs.info (fun m -> m "Metrics exporter configured for OTLP endpoint");
+    (* GC metrics setup for automatic memory metrics *)
+    Otel.GC_metrics.basic_setup ();
+  end;
   Lwt.return_unit
 
 (** Initialize OpenTelemetry tracing system *)
@@ -1013,16 +1039,30 @@ let initialize_async config =
 module Trace = struct
   (** Create a new span for tracing operations *)
   let with_span ~name ~attributes f =
-    let open Lwt.Syntax in
-    (* For now, just execute the function with logging *)
-    (* Once we have the tracer provider set up, we'll create actual spans *)
-    Logs.debug (fun m -> m "Span: %s (attributes: %d)" name (List.length attributes));
-    let* result = f () in
-    Lwt.return result
+    if !backend_initialized then begin
+      (* Convert string attributes to OpenTelemetry format *)
+      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      
+      (* Use OpenTelemetry_lwt for async span creation *)
+      Otel_lwt.Trace.with_ name ~attrs:otel_attrs (fun _scope ->
+        f ()
+      )
+    end else begin
+      (* Fallback to logging if backend not initialized *)
+      let open Lwt.Syntax in
+      Logs.debug (fun m -> m "Span: %s (attributes: %d)" name (List.length attributes));
+      let* result = f () in
+      Lwt.return result
+    end
   
   (** Add an event to the current span *)
   let add_event ~name ~attributes () =
-    Logs.debug (fun m -> m "Event: %s (attributes: %d)" name (List.length attributes))
+    if !backend_initialized then begin
+      (* TODO: Get current scope and add event *)
+      Logs.debug (fun m -> m "Event: %s (attributes: %d)" name (List.length attributes))
+    end else begin
+      Logs.debug (fun m -> m "Event: %s (attributes: %d)" name (List.length attributes))
+    end
   
   (** Set an attribute on the current span *)
   let set_attribute ~key ~value () =
@@ -1046,8 +1086,18 @@ module Metrics = struct
   
   (** Increment a counter *)
   let counter_add (counter : counter) ~value ~attributes =
-    Logs.debug (fun m -> m "Counter %s += %.2f (attributes: %d)" 
-      counter.name value (List.length attributes))
+    if !backend_initialized then begin
+      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      (* Emit a gauge metric (OpenTelemetry ocaml-opentelemetry uses gauges for counters) *)
+      Otel.Metrics.emit [
+        Otel.Metrics.gauge ~name:counter.name [
+          Otel.Metrics.int ~attrs:otel_attrs (int_of_float value)
+        ]
+      ]
+    end else begin
+      Logs.debug (fun m -> m "Counter %s += %.2f (attributes: %d)" 
+        counter.name value (List.length attributes))
+    end
   
   (** Create a histogram metric *)
   let create_histogram ~name ~description ~boundaries () : histogram =
@@ -1056,8 +1106,17 @@ module Metrics = struct
   
   (** Record a histogram value *)
   let histogram_record (histogram : histogram) ~value ~attributes =
-    Logs.debug (fun m -> m "Histogram %s: %.2f (attributes: %d)" 
-      histogram.name value (List.length attributes))
+    if !backend_initialized then begin
+      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      Otel.Metrics.emit [
+        Otel.Metrics.gauge ~name:histogram.name [
+          Otel.Metrics.float ~attrs:otel_attrs value
+        ]
+      ]
+    end else begin
+      Logs.debug (fun m -> m "Histogram %s: %.2f (attributes: %d)" 
+        histogram.name value (List.length attributes))
+    end
   
   (** Create a gauge metric *)
   let create_gauge ~name ~description () : gauge =
@@ -1066,8 +1125,17 @@ module Metrics = struct
   
   (** Set a gauge value *)
   let gauge_set (gauge : gauge) ~value ~attributes =
-    Logs.debug (fun m -> m "Gauge %s = %.2f (attributes: %d)" 
-      gauge.name value (List.length attributes))
+    if !backend_initialized then begin
+      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      Otel.Metrics.emit [
+        Otel.Metrics.gauge ~name:gauge.name [
+          Otel.Metrics.float ~attrs:otel_attrs value
+        ]
+      ]
+    end else begin
+      Logs.debug (fun m -> m "Gauge %s = %.2f (attributes: %d)" 
+        gauge.name value (List.length attributes))
+    end
 end
 
 (** HTTP instrumentation for Dream framework *)

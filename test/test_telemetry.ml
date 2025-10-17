@@ -10,7 +10,7 @@ let test_log_levels () =
   Config.Telemetry.Log.warn src (fun m -> m "Warning message");
   Config.Telemetry.Log.error src (fun m -> m "Error message");
   
-  print_endline "✓ Log levels test passed"
+  print_endline "Log levels test passed"
 
 (** Test trace context *)
 let test_trace_context () =
@@ -18,7 +18,7 @@ let test_trace_context () =
   
   Config.Telemetry.Log.info_with_trace "trace-123" "span-456" src "Message with trace context";
   
-  print_endline "✓ Trace context test passed"
+  print_endline "Trace context test passed"
 
 (** Test tracing with spans *)
 let test_tracing () =
@@ -36,7 +36,7 @@ let test_tracing () =
     assert (result = "completed");
     Lwt.return_unit
   );
-  print_endline "✓ Tracing test passed"
+  print_endline "Tracing test passed"
 
 (** Test metrics *)
 let test_metrics () =
@@ -61,7 +61,7 @@ let test_metrics () =
   
   Config.Telemetry.Metrics.gauge_set gauge ~value:42.0 ~attributes:[("type", "test")];
   
-  print_endline "✓ Metrics test passed"
+  print_endline "Metrics test passed"
 
 (** Test database instrumentation *)
 let test_database_tracing () =
@@ -74,7 +74,7 @@ let test_database_tracing () =
     in
     Lwt.return_unit
   );
-  print_endline "✓ Database tracing test passed"
+  print_endline "Database tracing test passed"
 
 (** Test exception recording *)
 let test_exception_recording () =
@@ -90,4 +90,4 @@ let () =
   test_metrics ();
   test_database_tracing ();
   test_exception_recording ();
-  print_endline "\n✅ All telemetry tests passed!"
+  print_endline "\n All telemetry tests passed!"

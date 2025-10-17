@@ -32,18 +32,15 @@ scrape_configs:
     scrape_interval: 10s
 
   # OpenTelemetry Collector Prometheus exporter
+  # This receives metrics pushed from the Chaufr app via OTLP
   - job_name: 'otel-metrics'
     static_configs:
       - targets: ['otel-collector:8889']
     scrape_interval: 15s
 
-  # Chaufr Application (if exposing Prometheus endpoint directly)
-  - job_name: 'chaufr'
-    static_configs:
-      - targets: ['host.docker.internal:8080']
-    scrape_interval: 15s
-    metrics_path: '/metrics'
-    scheme: 'http'
+  # Chaufr Application metrics via OTLP push (no direct scraping)
+  # The app pushes metrics to otel-collector, which exports them on port 8889
+  # So we don't need to scrape the app directly anymore
 
   # Jaeger metrics
   - job_name: 'jaeger'

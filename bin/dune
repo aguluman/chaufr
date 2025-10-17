@@ -17,7 +17,9 @@
   logs
   opentelemetry
   opentelemetry-client-ocurl
-  opentelemetry-lwt)
+  opentelemetry-lwt
+  opentelemetry.ambient-context
+  opentelemetry.ambient-context.lwt)
  (preprocess
   (pps lwt_ppx)))
 

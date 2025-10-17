@@ -53,14 +53,8 @@ processors:
         action: insert
 
 exporters:
-  # Jaeger exporter for traces
-  jaeger:
-    endpoint: jaeger:14250
-    tls:
-      insecure: true
-  
-  # OTLP exporter (can be used for Grafana Cloud, Honeycomb, etc.)
-  otlp:
+  # OTLP exporter for Jaeger (modern replacement for jaeger exporter)
+  otlp/jaeger:
     endpoint: jaeger:4317
     tls:
       insecure: true
@@ -78,9 +72,9 @@ exporters:
     tls:
       insecure: true
   
-  # Logging exporter for debugging
-  logging:
-    loglevel: info
+  # Debug exporter for troubleshooting (replaces logging)
+  debug:
+    verbosity: detailed
     sampling_initial: 5
     sampling_thereafter: 200
 
@@ -102,23 +96,22 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource, attributes]
-      exporters: [jaeger, otlp, logging]
+      exporters: [otlp/jaeger, debug]
     
     # Metrics pipeline
     metrics:
       receivers: [otlp, prometheus]
       processors: [memory_limiter, batch, resource]
-      exporters: [prometheus, prometheusremotewrite, logging]
+      exporters: [prometheus, prometheusremotewrite, debug]
     
     # Logs pipeline
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource, attributes]
-      exporters: [logging]
+      exporters: [debug]
 
   telemetry:
     logs:
       level: info
     metrics:
       level: detailed
-      address: 0.0.0.0:8888
