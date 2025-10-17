@@ -121,7 +121,7 @@ let () =
   Opentelemetry.GC_metrics.basic_setup ();
   
   (* Initialize telemetry system (async) *)
-  Lwt_main.run (Config.Telemetry.initialize_async telemetry_config);
+  Lwt_main.run (Config.Telemetry.initialize telemetry_config);
   
   (* Create main application log source *)
   let src = Config.Telemetry.src_of_string "chaufr.main" in

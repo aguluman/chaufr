@@ -76,7 +76,6 @@ type otlp_config = {
 type azure_monitor_config = {
   enabled : bool;
   connection_string : string option; (* Azure Application Insights connection string *)
-  instrumentation_key : string option; (* Legacy instrumentation key *)
   cloud_role : string;        (* Application role name *)
   cloud_role_instance : string; (* Instance identifier *)
   sampling_percentage : float; (* 0.0 to 100.0 *)
@@ -346,7 +345,6 @@ let default_azure_monitor_config = function
   | Development -> {
       enabled = false;
       connection_string = None;
-      instrumentation_key = None;
       cloud_role = "chaufr-dev";
       cloud_role_instance = "";
       sampling_percentage = 100.0;
@@ -357,7 +355,6 @@ let default_azure_monitor_config = function
   | Staging -> {
       enabled = true;
       connection_string = None; (* Set via environment variable *)
-      instrumentation_key = None;
       cloud_role = "chaufr-staging";
       cloud_role_instance = "";
       sampling_percentage = 50.0;
@@ -368,7 +365,6 @@ let default_azure_monitor_config = function
   | Production -> {
       enabled = true;
       connection_string = None; (* Must be set via environment variable *)
-      instrumentation_key = None;
       cloud_role = "chaufr";
       cloud_role_instance = "";
       sampling_percentage = 10.0;
@@ -379,7 +375,6 @@ let default_azure_monitor_config = function
   | Test -> {
       enabled = false;
       connection_string = None;
-      instrumentation_key = None;
       cloud_role = "chaufr-test";
       cloud_role_instance = "test-instance";
       sampling_percentage = 100.0;
@@ -706,14 +701,6 @@ let to_logs_level = function
   | Error -> Some Logs.Error
   | Fatal -> Some Logs.Error  (* Logs doesn't have Fatal, map to Error *)
 
-(** Convert Logs.level to our log_level *)
-let of_logs_level = function
-  | Logs.App -> Info
-  | Logs.Error -> Error
-  | Logs.Warning -> Warning
-  | Logs.Info -> Info
-  | Logs.Debug -> Debug
-
 (** OpenTelemetry module aliases *)
 module Otel = Opentelemetry
 module Otel_lwt = Opentelemetry_lwt
@@ -722,9 +709,6 @@ module Otel_client = Opentelemetry_client_ocurl
 
 (** Backend initialization flag *)
 let backend_initialized = ref false
-
-(** Check if OpenTelemetry backend is initialized *)
-let is_backend_initialized () = !backend_initialized
 
 (** Initialize Logs library with configuration *)
 let init_logs config =
@@ -856,53 +840,6 @@ let init_logs config =
   Logs.info (fun m -> m "Telemetry logging initialized for %s environment" 
     (string_of_environment config.environment))
 
-(** Initialize complete telemetry system *)
-let initialize config =
-  if config.enabled then begin
-    (* Initialize logging first *)
-    if config.logging.enabled then
-      init_logs config;
-    
-    (* Log telemetry initialization *)
-    Logs.info (fun m -> m "Initializing telemetry for service %s v%s" 
-      config.resource.service_name config.resource.service_version);
-    
-    (* Initialize tracing *)
-    if config.tracing.enabled then begin
-      Logs.info (fun m -> m "Tracing enabled: Jaeger=%b OTLP=%b" 
-        config.tracing.jaeger.enabled config.tracing.otlp.enabled);
-      
-      if config.tracing.jaeger.enabled then
-        Logs.info (fun m -> m "Jaeger endpoint: %s" config.tracing.jaeger.endpoint);
-      
-      if config.tracing.otlp.enabled then
-        Logs.info (fun m -> m "OTLP tracing endpoint: %s" config.tracing.otlp.endpoint);
-    end;
-    
-    (* Initialize metrics *)
-    if config.metrics.enabled then begin
-      Logs.info (fun m -> m "Metrics enabled: Grafana=%b OTLP=%b" 
-        config.metrics.grafana.enabled config.metrics.otlp.enabled);
-      
-      if config.metrics.grafana.enabled then
-        Logs.info (fun m -> m "Grafana/Prometheus endpoint: %s" config.metrics.grafana.endpoint);
-    end;
-    
-    (* Initialize Azure Monitor *)
-    if config.azure_monitor.enabled then begin
-      Logs.info (fun m -> m "Azure Monitor enabled for cloud role: %s" 
-        config.azure_monitor.cloud_role);
-      
-      match config.azure_monitor.connection_string with
-      | Some _ -> Logs.info (fun m -> m "Azure Application Insights configured")
-      | None -> Logs.warn (fun m -> m "Azure Monitor enabled but no connection string provided")
-    end;
-    
-    Logs.info (fun m -> m "Telemetry initialization complete")
-  end else begin
-    Logs.info (fun m -> m "Telemetry is disabled")
-  end
-
 (** Create a new log source *)
 let src_of_string name = Logs.Src.create name
 
@@ -960,33 +897,7 @@ let init_tracing config =
   if config.tracing.enabled then begin
     Logs.info (fun m -> m "Initializing OpenTelemetry tracing");
     let* () = init_trace_exporter config in
-    
-    (* Create resource attributes *)
-    let resource_attrs = [
-      ("service.name", config.resource.service_name);
-      ("service.version", config.resource.service_version);
-      ("service.instance.id", config.resource.service_instance_id);
-      ("deployment.environment", config.resource.deployment_environment);
-      ("host.name", config.resource.host_name);
-    ] in
-    
-    (* Add optional attributes *)
-    let resource_attrs = match config.resource.service_namespace with
-      | Some ns -> ("service.namespace", ns) :: resource_attrs
-      | None -> resource_attrs
-    in
-    let resource_attrs = match config.resource.cloud_provider with
-      | Some cp -> ("cloud.provider", cp) :: resource_attrs
-      | None -> resource_attrs
-    in
-    let resource_attrs = match config.resource.cloud_region with
-      | Some cr -> ("cloud.region", cr) :: resource_attrs
-      | None -> resource_attrs
-    in
-    
-    Logs.info (fun m -> m "Tracing initialized with %d resource attributes" 
-      (List.length resource_attrs));
-    
+    Logs.info (fun m -> m "Tracing initialized for service %s" config.resource.service_name);
     Lwt.return_unit
   end else
     Lwt.return_unit
@@ -1005,30 +916,25 @@ let init_metrics config =
   end else
     Lwt.return_unit
 
-(** Initialize complete OpenTelemetry system (async version) *)
-let initialize_async config =
+(** Initialize complete OpenTelemetry system *)
+let initialize config =
   let open Lwt.Syntax in
   if config.enabled then begin
     (* Initialize logging first (synchronous) *)
     if config.logging.enabled then
       init_logs config;
     
-    Logs.info (fun m -> m "Initializing OpenTelemetry for service %s v%s" 
+    Logs.info (fun m -> m "Initializing telemetry for %s v%s" 
       config.resource.service_name config.resource.service_version);
     
     let* () = init_tracing config in
     let* () = init_metrics config in
     
-    if config.azure_monitor.enabled then begin
+    if config.azure_monitor.enabled then
       Logs.info (fun m -> m "Azure Monitor enabled for cloud role: %s" 
         config.azure_monitor.cloud_role);
-      
-      match config.azure_monitor.connection_string with
-      | Some _ -> Logs.info (fun m -> m "Azure Application Insights configured")
-      | None -> Logs.warn (fun m -> m "Azure Monitor enabled but no connection string provided")
-    end;
     
-    Logs.info (fun m -> m "OpenTelemetry initialization complete");
+    Logs.info (fun m -> m "Telemetry initialization complete");
     Lwt.return_unit
   end else begin
     Logs.info (fun m -> m "Telemetry is disabled");

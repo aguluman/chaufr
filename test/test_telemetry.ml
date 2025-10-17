@@ -1,7 +1,7 @@
 (** Test log levels *)
 let test_log_levels () =
   let config = Config.Telemetry.load_exn () in
-  Lwt_main.run (Config.Telemetry.initialize_async config);
+  Lwt_main.run (Config.Telemetry.initialize config);
   
   let src = Config.Telemetry.src_of_string "test" in
   
