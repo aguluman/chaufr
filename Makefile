@@ -1,25 +1,29 @@
-.PHONY: run fmt build test clean docs-build copy-odoc migrate-init migrate-status migrate-up migrate-down migrate-reset migrate-version gen-all-migrations new-sql
-
 SHELL := /bin/bash
 
 # Site directory for documentation
 SITE_DIR := _site
 
+.PHONY: run
 run: copy-odoc
 	dune exec chaufr
 
+.PHONY: fmt
 fmt:
 	dune fmt
 
+.PHONY: build
 build:
 	dune build
 
+.PHONY: clean
 clean:
 	dune clean
 
+.PHONY: test
 test: 
 	dune test
 
+.PHONY: docs-build copy-odoc
 docs-build:
 	dune build @doc
 
@@ -31,24 +35,31 @@ copy-odoc: docs-build
 	@chmod -R u+rwX,go+rX $(SITE_DIR)/
 	@echo "Documentation copied to $(SITE_DIR)/"
 
+.PHONY: migrate-init
 migrate-init:
 	dune exec -- ./bin/migrate.exe init
 
+.PHONY: migrate-status
 migrate-status:
 	dune exec -- ./bin/migrate.exe status
 
+.PHONY: migrate-up
 migrate-up:
 	dune exec -- ./bin/migrate.exe up
 
+.PHONY: migrate-down
 migrate-down:
 	dune exec -- ./bin/migrate.exe down
 
-migrate-reset:m
+.PHONY: migrate-reset
+migrate-reset:
 	dune exec -- ./bin/migrate.exe reset
 
+.PHONY: migrate-version
 migrate-version:
 	dune exec -- ./bin/migrate.exe version
 
+.PHONY: gen-all-migrations
 gen-all-migrations:
 	@for up in sql/*_up.sql; do \
 		[ -f "$$up" ] || continue; \
@@ -66,6 +77,7 @@ gen-all-migrations:
 	done
 	@bash ./scripts/update_generated_list.sh
 
+.PHONY: new-sql
 new-sql:
 	@num=$$(ls sql | grep -E '^[0-9]{3}_.*_up\.sql$$' | sed -E 's/^([0-9]{3})_.*_up\.sql$$/\1/' | sort -n | tail -n 1); \
 	if [ -z "$$num" ]; then \
