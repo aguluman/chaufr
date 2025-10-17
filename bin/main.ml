@@ -98,6 +98,21 @@ let get_port () =
 let create_app_with_db () = Dream.logger @@ Dream.router health_routes
 
 let () =
+  (* Load telemetry configuration *)
+  let telemetry_config = Config.Telemetry.load_exn () in
+  
+  (* Initialize telemetry system (async) *)
+  Lwt_main.run (Config.Telemetry.initialize_async telemetry_config);
+  
+  (* Create main application log source *)
+  let src = Config.Telemetry.src_of_string "chaufr.main" in
+  
+  (* Log application startup *)
+  Config.Telemetry.Log.info src (fun m -> 
+    m "Starting Chaufr Ride-Hailing Platform v%s" 
+    telemetry_config.Config.Telemetry.resource.Config.Telemetry.service_version);
+  
+  (* Load other configurations *)
   let open Lwt.Syntax in
   (* Run only the DB initialization inside Lwt, then start Dream synchronously. *)
   let db_init_result =

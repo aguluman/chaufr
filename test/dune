@@ -29,3 +29,12 @@
  (name test_config_server)
  (libraries chaufr.config unix)
  (modules test_config_server))
+
+(test
+ (name test_telemetry)
+ (modules test_telemetry)
+ (libraries chaufr.config logs))
+
+(rule
+ (alias runtest)
+ (action (run ./test_telemetry.exe)))
