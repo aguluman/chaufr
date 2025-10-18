@@ -8,28 +8,12 @@ global:
     cluster: 'chaufr'
     environment: 'development'
 
-# Alertmanager configuration (optional)
-# alerting:
-#   alertmanagers:
-#     - static_configs:
-#         - targets: ['alertmanager:9093']
-
-# Load rules once and periodically evaluate them
-# rule_files:
-#   - "alerts/*.yml"
-
 # Scrape configurations
 scrape_configs:
   # Prometheus itself
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
-
-  # OpenTelemetry Collector metrics
-  - job_name: 'otel-collector'
-    static_configs:
-      - targets: ['otel-collector:8888']
-    scrape_interval: 10s
 
   # OpenTelemetry Collector Prometheus exporter
   # This receives metrics pushed from the Chaufr app via OTLP
@@ -38,17 +22,15 @@ scrape_configs:
       - targets: ['otel-collector:8889']
     scrape_interval: 15s
 
-  # Chaufr Application metrics via OTLP push (no direct scraping)
-  # The app pushes metrics to otel-collector, which exports them on port 8889
-  # So we don't need to scrape the app directly anymore
-
   # Jaeger metrics
   - job_name: 'jaeger'
     static_configs:
       - targets: ['jaeger:14269']
     scrape_interval: 30s
 
-  # PostgreSQL exporter (if added later)
-  # - job_name: 'postgres'
+  # OPTIONAL: OTLP Collector internal metrics
+  # Uncomment if you want to monitor the collector itself
+  # - job_name: 'otel-collector'
   #   static_configs:
-  #     - targets: ['postgres-exporter:9187']
+  #     - targets: ['otel-collector:8888']
+  #   scrape_interval: 30s

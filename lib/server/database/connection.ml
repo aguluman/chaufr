@@ -155,9 +155,6 @@ let create_pool config : (pool, [> connection_error ]) result Lwt.t =
   | Error err -> Lwt.return (Error err)
   | Ok connection ->
       Queue.add connection pool.connections;
-      (* Use telemetry logging instead of Printf *)
-      let src = Logs.Src.create "database.pool" in
-      Logs.info ~src (fun m -> m "Connection pool created successfully (size: %d)" config.pool_size);
       Lwt.return (Ok pool)
 
 (* Get a connection from the pool *)
@@ -270,10 +267,6 @@ let get_health_status () : (string, [> connection_error ]) result Lwt.t =
           match info_result with
           | Error err -> Lwt.return (Error err)
           | Ok version ->
-              let src = Logs.Src.create "database.health" in
-              Logs.info ~src (fun m -> 
-                m "Database health check passed - Ping: %s, Version: %s" 
-                  ping_msg version);
               let status =
                 Printf.sprintf "Database Health: OK\nPing: %s\nVersion: %s"
                   ping_msg version

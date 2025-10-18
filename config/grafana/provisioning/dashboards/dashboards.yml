@@ -16,13 +16,3 @@ providers:
       path: /etc/grafana/provisioning/dashboards/json
       foldersFromFilesStructure: true
 
-  # OpenTelemetry dashboards
-  - name: 'OpenTelemetry'
-    orgId: 1
-    folder: 'OpenTelemetry'
-    type: file
-    disableDeletion: false
-    updateIntervalSeconds: 10
-    allowUiUpdates: true
-    options:
-      path: /etc/grafana/provisioning/dashboards/otel
