@@ -3,10 +3,6 @@ SHELL := /bin/bash
 # Site directory for documentation
 SITE_DIR := _site
 
-.PHONY: run
-run: copy-odoc
-	dune exec chaufr
-
 .PHONY: fmt
 fmt:
 	@npx prettier --write --log-level=warn "static/css/**/*.css" || true
@@ -17,6 +13,10 @@ fmt:
 .PHONY: build
 build:
 	dune build
+
+.PHONY: run
+run: copy-odoc
+	dune exec chaufr --watch
 
 .PHONY: clean
 clean:
