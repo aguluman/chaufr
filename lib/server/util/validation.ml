@@ -55,14 +55,14 @@ end
 (** Email validation *)
 module Email = struct
   let validate ~field email =
-    let email = String.trim email in
-    let at_index = String.index_opt email '@' in
+    let email = Stdlib.String.trim email in
+    let at_index = Stdlib.String.index_opt email '@' in
     match at_index with
-    | Some idx when idx > 0 && idx < String.length email - 1 ->
+    | Some idx when idx > 0 && idx < Stdlib.String.length email - 1 ->
         let domain =
-          String.sub email (idx + 1) (String.length email - idx - 1)
+          Stdlib.String.sub email (idx + 1) (Stdlib.String.length email - idx - 1)
         in
-        if String.contains domain '.' && String.length domain > 3 then Ok email
+        if Stdlib.String.contains domain '.' && Stdlib.String.length domain > 3 then Ok email
         else Error [ field ^ " has invalid domain format" ]
     | _ -> Error [ field ^ " has invalid format" ]
 end
@@ -70,11 +70,11 @@ end
 (** Phone validation *)
 module Phone = struct
   let validate ~field phone =
-    let phone = String.trim phone in
-    if String.length phone < 7 then
+    let phone = Stdlib.String.trim phone in
+    if Stdlib.String.length phone < 7 then
       Error [ field ^ " must be at least 7 characters" ]
     else if
-      String.for_all
+      Stdlib.String.for_all
         (fun c ->
           (c >= '0' && c <= '9')
           || c = ' ' || c = '-' || c = '(' || c = ')' || c = '+')
@@ -103,7 +103,7 @@ module Int = struct
       Error [ field ^ " must be at most " ^ string_of_int max ]
     else Ok value
 
-  let range ~field ~min ~max value =
+  let range ~field:_ ~min ~max value =
     match (min value, max value) with
     | Ok _, Ok _ -> Ok value
     | Error e1, Error e2 -> Error (e1 @ e2)
@@ -154,23 +154,39 @@ end
 (** Request parameter validation helpers *)
 module Request = struct
   (** Validate and sanitize a required string parameter *)
-  let required_string ~field value =
-    let open Result in
-    String.non_empty ~field value >>= fun v -> Ok (String.sanitize v)
+  let required_string ~field str_value =
+    String.non_empty ~field str_value |> Result.map String.sanitize
 
   (** Validate and sanitize an optional string parameter *)
   let optional_string ~field = function
     | None -> Ok None
-    | Some value -> (
-        match String.non_empty ~field value with
+    | Some str_value -> (
+        match String.non_empty ~field str_value with
         | Ok v -> Ok (Some (String.sanitize v))
         | Error _ -> Ok None)
 
   (** Validate required UUID parameter *)
-  let required_uuid ~field value = Uuid.validate ~field value
+  let required_uuid ~field str_value = Uuid.validate ~field str_value
 
   (** Validate required email parameter *)
-  let required_email ~field value =
-    let open Result in
-    Email.validate ~field value >>= fun email -> Ok (String.sanitize email)
+  let required_email ~field email_value =
+    Email.validate ~field email_value |> Result.map String.sanitize
+end
+
+(** Security utilities *)
+module Security = struct
+  (** Mask sensitive information in database URLs *)
+  let mask_database_url url =
+    try
+      let protocol_end = Stdlib.String.index url '@' in
+      let colon_pos = Stdlib.String.rindex_from url protocol_end ':' in
+      let masked_part = Stdlib.String.sub url 0 (colon_pos + 1) ^ "***@" in
+      let remaining =
+        Stdlib.String.sub url (protocol_end + 1) 
+          (Stdlib.String.length url - protocol_end - 1)
+      in
+      masked_part ^ remaining
+    with
+    | Not_found -> "postgresql://***:***@***"
+    | Invalid_argument _ -> "postgresql://***:***@***"
 end

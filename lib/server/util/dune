@@ -8,5 +8,6 @@
   mirage-crypto
   uuidm
   ptime
-  ptime.clock.os)
- (modules constants password_hash time))
+  ptime.clock.os
+  str)
+ (modules constants password_hash time validation server_config logging i18n))

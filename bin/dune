@@ -4,6 +4,7 @@
  (modules main)
  (libraries
   chaufr.config
+  chaufr.server.util
   server
   client
   database

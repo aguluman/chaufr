@@ -88,8 +88,8 @@ module Database = struct
     in
     debug ~context "Database query completed"
 
-  let query_error query_name error =
-    error ~context:[ ("query", query_name) ] "Database query failed: %s" error
+  let query_error query_name err_msg =
+    error ~context:[ ("query", query_name) ] "Database query failed: %s" err_msg
 
   let connection_acquired () = debug "Database connection acquired from pool"
   let connection_released () = debug "Database connection released to pool"
@@ -106,10 +106,10 @@ module Database = struct
     in
     info ~context "Migration completed successfully"
 
-  let migration_error migration_id error =
+  let migration_error migration_id err_msg =
     error
       ~context:[ ("migration_id", migration_id) ]
-      "Migration failed: %s" error
+      "Migration failed: %s" err_msg
 end
 
 module Auth = struct
@@ -170,10 +170,10 @@ module Request = struct
     in
     info ~context "Request completed"
 
-  let error method_ path error =
+  let error method_ path err_msg =
     error
       ~context:[ ("method", method_); ("path", path) ]
-      "Request failed: %s" error
+      "Request failed: %s" err_msg
 
   let validation_error method_ path field =
     warn

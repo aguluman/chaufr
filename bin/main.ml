@@ -8,25 +8,11 @@ module Otel_ambient = Opentelemetry_ambient_context
 (* Import the database connection module *)
 module Connection = Database.Connection
 
-(* Helper function to mask sensitive information *)
-let mask_database_url url =
-  try
-    let protocol_end = String.index url '@' in
-    let colon_pos = String.rindex_from url protocol_end ':' in
-    let masked_part = String.sub url 0 (colon_pos + 1) ^ "***@" in
-    let remaining =
-      String.sub url (protocol_end + 1) (String.length url - protocol_end - 1)
-    in
-    masked_part ^ remaining
-  with
-  | Not_found -> "postgresql://***:***@***"
-  | Invalid_argument _ -> "postgresql://***:***@***"
-
+(** Health check routes *)
 let health_routes =
   [
     Dream.get "/health" (fun _ -> Dream.respond ~status:`OK "ok");
     Dream.get "/health/detailed" (fun _request ->
-        (* Use the new health check from Connection module *)
         let open Lwt.Syntax in
         let* health_result = Connection.get_health_status () in
         match health_result with
@@ -40,7 +26,7 @@ let health_routes =
           [
             ( "DATABASE_URL",
               match Sys.getenv_opt "DATABASE_URL" with
-              | Some url -> Some (mask_database_url url)
+              | Some url -> Some (Util.Validation.Security.mask_database_url url)
               | None -> None );
             ("PORT", Sys.getenv_opt "PORT");
             ("POSTGRESQL_ADDON_HOST", Sys.getenv_opt "POSTGRESQL_ADDON_HOST");
@@ -86,19 +72,6 @@ let health_routes =
            href='/diagnostic'>Diagnostics</a> | <a href='/health'>Health</a> | \
            <a href='/status'>Status</a>")
   ]
-
-let get_interface () =
-  match Sys.getenv_opt "INTERFACE" with
-  | Some interface -> interface
-  | None -> (
-      match Sys.getenv_opt "WEBSITE_SITE_NAME" with
-      | Some _ -> "0.0.0.0" (* Azure App Service *)
-      | None -> "127.0.0.1" (* Local development *))
-
-let get_port () =
-  match Sys.getenv_opt "PORT" with
-  | Some port -> int_of_string port
-  | None -> 8080
 
 let create_app_with_db () = 
   Dream.logger @@ 
@@ -146,14 +119,12 @@ let () =
         Printf.printf "Failed to initialize database: %s\n"
           (Connection.error_to_string err);
         Printf.printf "Starting server without database connection\n";
-        let interface = get_interface () in
-        let port = get_port () in
+        let interface, port = Util.Server_config.get_server_config () in
         Printf.printf "Starting server on %s:%d\n" interface port;
         Dream.run ~interface ~port (create_app_with_db ())
     | Ok () -> (
         try
-          let interface = get_interface () in
-          let port = get_port () in
+          let interface, port = Util.Server_config.get_server_config () in
           Printf.printf "Starting server with database on %s:%d\n%!" interface port;
           (* Setup graceful shutdown: schedule async DB close on SIGTERM *)
           Sys.(

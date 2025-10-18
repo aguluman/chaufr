@@ -35,6 +35,17 @@
  (modules test_telemetry)
  (libraries chaufr.config logs))
 
+(test
+ (name test_handlers)
+ (modules test_handlers)
+ (libraries chaufr.server))
+
+(test
+ (name test_model)
+ (modules test_model)
+ (libraries chaufr.server.models))
+
 (rule
  (alias runtest)
- (action (run ./test_telemetry.exe)))
+ (action
+  (run ./test_telemetry.exe)))
