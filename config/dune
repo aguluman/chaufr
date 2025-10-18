@@ -14,5 +14,6 @@
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
-  opentelemetry-cohttp-lwt)
+  opentelemetry-cohttp-lwt
+  chaufr.server.util)
  (modules database server telemetry))

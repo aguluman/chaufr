@@ -2,8 +2,13 @@
 (* Handles OpenTelemetry setup with Grafana, Jaeger, and Azure Monitor integration *)
 (* Provides distributed tracing, metrics collection, and structured logging *)
 
-(** Environment types for telemetry configuration *)
-type environment =
+(** Import helper modules *)
+module SysInfo = Util.System_info
+module ConfigHelpers = Util.Config_helpers
+module TelemetryHelpers = Util.Telemetry_helpers
+
+(** Environment types for telemetry configuration - using helper module *)
+type environment = Util.Environment.t =
   | Development
   | Staging
   | Production
@@ -169,7 +174,7 @@ type config_error =
   ]
 
 (** Monadic bind for Result type *)
-let ( let* ) = Result.bind
+let ( let* ) = ConfigHelpers.( let* )
 
 (** Convert log level to string *)
 let string_of_log_level = function
@@ -191,29 +196,13 @@ let log_level_of_string = function
   | level -> Error (`Invalid_log_level (Printf.sprintf "Unknown log level: %s" level))
 
 (** Convert environment to string *)
-let string_of_environment = function
-  | Development -> "development"
-  | Staging -> "staging"
-  | Production -> "production"
-  | Test -> "test"
+let string_of_environment = Util.Environment.to_string
 
 (** Get environment from string *)
-let environment_of_string = function
-  | "development" | "dev" -> Ok Development
-  | "staging" | "stage" -> Ok Staging
-  | "production" | "prod" -> Ok Production
-  | "test" | "testing" -> Ok Test
-  | env -> Error (`Environment_error (Printf.sprintf "Unknown environment: %s" env))
+let environment_of_string = Util.Environment.of_string
 
 (** Get current environment from ENV variable *)
-let get_environment () =
-  match Sys.getenv_opt "ENVIRONMENT" with
-  | Some env -> environment_of_string (String.lowercase_ascii env)
-  | None -> (
-      match Sys.getenv_opt "NODE_ENV" with
-      | Some env -> environment_of_string (String.lowercase_ascii env)
-      | None -> Ok Development
-    )
+let get_environment = Util.Environment.get
 
 (** Default Jaeger configuration per environment *)
 let default_jaeger_config = function
@@ -479,18 +468,10 @@ let default_logging_config = function
     }
 
 (** Get hostname *)
-let get_hostname () =
-  try
-    Unix.gethostname ()
-  with _ -> "unknown"
+let get_hostname = SysInfo.get_hostname
 
 (** Generate instance ID *)
-let generate_instance_id () =
-  try
-    let hostname = get_hostname () in
-    let pid = Unix.getpid () in
-    Printf.sprintf "%s-%d" hostname pid
-  with _ -> "unknown-0"
+let generate_instance_id = SysInfo.generate_instance_id
 
 (** Default resource attributes *)
 let default_resource_attributes env =
@@ -946,8 +927,8 @@ module Trace = struct
   (** Create a new span for tracing operations *)
   let with_span ~name ~attributes f =
     if !backend_initialized then begin
-      (* Convert string attributes to OpenTelemetry format *)
-      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      (* Convert string attributes to OpenTelemetry format using helper *)
+      let otel_attrs = TelemetryHelpers.string_attrs_to_otel attributes in
       
       (* Use OpenTelemetry_lwt for async span creation *)
       Otel_lwt.Trace.with_ name ~attrs:otel_attrs (fun _scope ->
@@ -993,7 +974,7 @@ module Metrics = struct
   (** Increment a counter *)
   let counter_add (counter : counter) ~value ~attributes =
     if !backend_initialized then begin
-      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      let otel_attrs = TelemetryHelpers.string_attrs_to_otel attributes in
       (* Emit a gauge metric (OpenTelemetry ocaml-opentelemetry uses gauges for counters) *)
       Otel.Metrics.emit [
         Otel.Metrics.gauge ~name:counter.name [
@@ -1013,7 +994,7 @@ module Metrics = struct
   (** Record a histogram value *)
   let histogram_record (histogram : histogram) ~value ~attributes =
     if !backend_initialized then begin
-      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      let otel_attrs = TelemetryHelpers.string_attrs_to_otel attributes in
       Otel.Metrics.emit [
         Otel.Metrics.gauge ~name:histogram.name [
           Otel.Metrics.float ~attrs:otel_attrs value
@@ -1032,7 +1013,7 @@ module Metrics = struct
   (** Set a gauge value *)
   let gauge_set (gauge : gauge) ~value ~attributes =
     if !backend_initialized then begin
-      let otel_attrs = List.map (fun (k, v) -> (k, `String v)) attributes in
+      let otel_attrs = TelemetryHelpers.string_attrs_to_otel attributes in
       Otel.Metrics.emit [
         Otel.Metrics.gauge ~name:gauge.name [
           Otel.Metrics.float ~attrs:otel_attrs value

@@ -28,9 +28,6 @@ type pool = {
 (* Global pool reference *)
 let pool_ref : pool option ref = ref None
 
-(* Helper function to mask sensitive information *)
-let mask_password config = { config with password = "***" }
-
 (* Parse configuration from environment variables *)
 let parse_config () : (db_config, [> connection_error ]) result =
   try
@@ -126,16 +123,6 @@ let build_uri config =
   Printf.sprintf "postgresql://%s:%s@%s:%d/%s" config.user config.password
     config.host config.port config.database
 
-(* Log configuration (with masked password) *)
-let log_config config =
-  let masked = mask_password config in
-  Printf.printf "[DB] Configuration loaded:\n";
-  Printf.printf "  Host: %s:%d\n" masked.host masked.port;
-  Printf.printf "  Database: %s\n" masked.database;
-  Printf.printf "  User: %s\n" masked.user;
-  Printf.printf "  Password: %s\n" masked.password;
-  Printf.printf "  Pool Size: %d\n" masked.pool_size;
-  Printf.printf "  Log Level: %s\n" masked.log_level
 
 (* Create a single connection *)
 let create_connection (uri : Uri.t) :
@@ -168,8 +155,9 @@ let create_pool config : (pool, [> connection_error ]) result Lwt.t =
   | Error err -> Lwt.return (Error err)
   | Ok connection ->
       Queue.add connection pool.connections;
-      Printf.printf "[DB] Connection pool created successfully (size: %d)\n"
-        config.pool_size;
+      (* Use telemetry logging instead of Printf *)
+      let src = Logs.Src.create "database.pool" in
+      Logs.info ~src (fun m -> m "Connection pool created successfully (size: %d)" config.pool_size);
       Lwt.return (Ok pool)
 
 (* Get a connection from the pool *)
@@ -202,12 +190,10 @@ let init () : (unit, [> connection_error ]) result Lwt.t =
   match config_result with
   | Error err -> Lwt.return (Error err)
   | Ok config -> (
-      if config.log_level = "debug" then log_config config;
       let* pool_result = create_pool config in
       match pool_result with
       | Ok pool ->
           pool_ref := Some pool;
-          Printf.printf "[DB] Database connection pool initialized\n";
           Lwt.return (Ok ())
       | Error err -> Lwt.return (Error err))
 
@@ -291,7 +277,8 @@ let get_health_status () : (string, [> connection_error ]) result Lwt.t =
 let close () : unit Lwt.t =
   match !pool_ref with
   | Some pool ->
-      Printf.printf "[DB] Closing database connection pool\n";
+      let src = Logs.Src.create "database.pool" in
+      Logs.info ~src (fun m -> m "Closing database connection pool");
       let* () = Lwt_mutex.lock pool.mutex in
       Queue.clear pool.connections;
       Lwt_mutex.unlock pool.mutex;

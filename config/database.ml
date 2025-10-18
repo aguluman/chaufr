@@ -1,12 +1,14 @@
 (* Database Configuration Module *)
 (* Handles environment-specific database configurations, URL parsing, and pool settings *)
 
+(** Import utility modules *)
+module Env = Util.Environment
+module Parse = Util.Parsing
+module Validate = Util.Validation.Config
+module Helpers = Util.Config_helpers
+
 (** Environment types for database configuration *)
-type environment =
-  | Development
-  | Staging
-  | Production
-  | Test
+type environment = Env.t
 
 (** Database pool configuration *)
 type pool_config = {
@@ -41,14 +43,15 @@ type config_error =
   | `Invalid_timeout of string
   | `Invalid_pool_size of string
   | `Environment_error of string
+  | `Invalid_field of string
   ]
 
 (** Monadic bind for Result type *)
-let ( let* ) = Result.bind
+let ( let* ) = Helpers.( let* )
 
 (** Default pool configurations per environment *)
 let default_pool_config = function
-  | Development -> {
+  | Env.Development -> {
       min_size = 2;
       max_size = 10;
       max_idle_time = 600.0;  (* 10 minutes *)
@@ -56,7 +59,7 @@ let default_pool_config = function
       query_timeout = 60.0;
       acquire_timeout = 10.0;
     }
-  | Staging -> {
+  | Env.Staging -> {
       min_size = 5;
       max_size = 20;
       max_idle_time = 300.0;  (* 5 minutes *)
@@ -64,7 +67,7 @@ let default_pool_config = function
       query_timeout = 30.0;
       acquire_timeout = 5.0;
     }
-  | Production -> {
+  | Env.Production -> {
       min_size = 10;
       max_size = 50;
       max_idle_time = 180.0;  (* 3 minutes *)
@@ -72,7 +75,7 @@ let default_pool_config = function
       query_timeout = 30.0;
       acquire_timeout = 5.0;
     }
-  | Test -> {
+  | Env.Test -> {
       min_size = 1;
       max_size = 5;
       max_idle_time = 120.0;
@@ -81,24 +84,11 @@ let default_pool_config = function
       acquire_timeout = 2.0;
     }
 
-(** Get environment from string *)
-let environment_of_string = function
-  | "development" | "dev" -> Ok Development
-  | "staging" | "stage" -> Ok Staging
-  | "production" | "prod" -> Ok Production
-  | "test" | "testing" -> Ok Test
-  | env -> Error (`Environment_error (Printf.sprintf "Unknown environment: %s" env))
+(** Get environment from string - use utility module *)
+let environment_of_string = Env.of_string
 
-(** Get current environment from ENV variable *)
-let get_environment () =
-  match Sys.getenv_opt "ENVIRONMENT" with
-  | Some env -> environment_of_string (String.lowercase_ascii env)
-  | None -> (
-      (* Fallback to NODE_ENV or default to Development *)
-      match Sys.getenv_opt "NODE_ENV" with
-      | Some env -> environment_of_string (String.lowercase_ascii env)
-      | None -> Ok Development
-    )
+(** Get current environment from ENV variable - use utility module *)
+let get_environment = Env.get
 
 (** Parse database URL according to PostgreSQL connection string format *)
 let parse_database_url url : (db_config, [> config_error]) result =
@@ -166,35 +156,15 @@ let parse_database_url url : (db_config, [> config_error]) result =
 (** Parse individual environment variables *)
 let parse_env_config () : (db_config, [> config_error]) result =
   try
-    (* Helper to get environment variable *)
-    let get_env key default =
-      match Sys.getenv_opt key with
-      | Some value -> value
-      | None -> default
-    in
+    (* Parse required fields using utility module *)
+    let* host = Parse.get_env_required "POSTGRESQL_ADDON_HOST" "DB_HOST" in
+    let* database = Parse.get_env_required "POSTGRESQL_ADDON_DB" "DB_NAME" in
+    let* user = Parse.get_env_required "POSTGRESQL_ADDON_USER" "DB_USER" in
+    let* password = Parse.get_env_required "POSTGRESQL_ADDON_PASSWORD" "DB_PASSWORD" in
     
-    let get_env_required key fallback_key =
-      match Sys.getenv_opt key with
-      | Some value -> Ok value
-      | None -> (
-          match Sys.getenv_opt fallback_key with
-          | Some value -> Ok value
-          | None -> Error (`Missing_field (Printf.sprintf "%s or %s is required" key fallback_key))
-        )
-    in
-    
-    (* Parse required fields *)
-    let* host = get_env_required "POSTGRESQL_ADDON_HOST" "DB_HOST" in
-    let* database = get_env_required "POSTGRESQL_ADDON_DB" "DB_NAME" in
-    let* user = get_env_required "POSTGRESQL_ADDON_USER" "DB_USER" in
-    let* password = get_env_required "POSTGRESQL_ADDON_PASSWORD" "DB_PASSWORD" in
-    
-    (* Parse port *)
-    let port_str = get_env "POSTGRESQL_ADDON_PORT" (get_env "DB_PORT" "5432") in
-    let* port =
-      try Ok (int_of_string port_str)
-      with _ -> Error (`Invalid_port port_str)
-    in
+    (* Parse port using utility module *)
+    let port_str = Parse.get_env_with_fallback "POSTGRESQL_ADDON_PORT" "DB_PORT" "5432" in
+    let* port = Validate.validate_port_string port_str in
     
     (* Get environment *)
     let* env = get_environment () in
@@ -202,58 +172,36 @@ let parse_env_config () : (db_config, [> config_error]) result =
     (* Parse pool configuration with environment-specific overrides *)
     let default_pool = default_pool_config env in
     
-    let parse_int key default =
-      match Sys.getenv_opt key with
-      | Some value -> (
-          try int_of_string value
-          with _ -> default
-        )
-      | None -> default
-    in
-    
-    let parse_float key default =
-      match Sys.getenv_opt key with
-      | Some value -> (
-          try float_of_string value
-          with _ -> default
-        )
-      | None -> default
-    in
-    
     let pool = {
-      min_size = parse_int "DB_POOL_MIN_SIZE" default_pool.min_size;
-      max_size = parse_int "POSTGRESQL_ADDON_CONNECTION_POOL" 
-                   (parse_int "DB_POOL_MAX_SIZE" default_pool.max_size);
-      max_idle_time = parse_float "DB_POOL_MAX_IDLE_TIME" default_pool.max_idle_time;
-      connection_timeout = parse_float "DB_CONNECTION_TIMEOUT" default_pool.connection_timeout;
-      query_timeout = parse_float "DB_QUERY_TIMEOUT" default_pool.query_timeout;
-      acquire_timeout = parse_float "DB_ACQUIRE_TIMEOUT" default_pool.acquire_timeout;
+      min_size = Parse.parse_int "DB_POOL_MIN_SIZE" default_pool.min_size;
+      max_size = Parse.parse_int "POSTGRESQL_ADDON_CONNECTION_POOL" 
+                   (Parse.parse_int "DB_POOL_MAX_SIZE" default_pool.max_size);
+      max_idle_time = Parse.parse_float "DB_POOL_MAX_IDLE_TIME" default_pool.max_idle_time;
+      connection_timeout = Parse.parse_float "DB_CONNECTION_TIMEOUT" default_pool.connection_timeout;
+      query_timeout = Parse.parse_float "DB_QUERY_TIMEOUT" default_pool.query_timeout;
+      acquire_timeout = Parse.parse_float "DB_ACQUIRE_TIMEOUT" default_pool.acquire_timeout;
     } in
     
-    (* Validate pool configuration *)
-    if pool.min_size > pool.max_size then
-      Error (`Invalid_pool_size "min_size cannot be greater than max_size")
-    else if pool.max_size <= 0 then
-      Error (`Invalid_pool_size "max_size must be positive")
-    else
+    (* Validate pool configuration using utility module *)
+    let* () = Validate.validate_pool_size ~min_size:pool.min_size ~max_size:pool.max_size in
       
-      let ssl_mode = Sys.getenv_opt "DB_SSL_MODE" in
-      let connect_timeout = parse_int "DB_CONNECT_TIMEOUT" 10 in
-      let statement_timeout = parse_int "DB_STATEMENT_TIMEOUT" 30000 in
-      
-      Ok {
-        host;
-        port;
-        database;
-        user;
-        password;
-        pool;
-        environment = env;
-        ssl_mode;
-        application_name = get_env "DB_APPLICATION_NAME" "chaufr";
-        connect_timeout;
-        statement_timeout;
-      }
+    let ssl_mode = Sys.getenv_opt "DB_SSL_MODE" in
+    let connect_timeout = Parse.parse_int "DB_CONNECT_TIMEOUT" 10 in
+    let statement_timeout = Parse.parse_int "DB_STATEMENT_TIMEOUT" 30000 in
+    
+    Ok {
+      host;
+      port;
+      database;
+      user;
+      password;
+      pool;
+      environment = env;
+      ssl_mode;
+      application_name = Parse.parse_string "DB_APPLICATION_NAME" "chaufr";
+      connect_timeout;
+      statement_timeout;
+    }
   with
   | exn ->
       Error (`Environment_error (Printf.sprintf "Failed to parse environment: %s" (Printexc.to_string exn)))
@@ -299,50 +247,45 @@ let mask_password config =
 
 (** Get environment-specific configuration details *)
 let get_environment_info config =
-  let env_name = match config.environment with
-    | Development -> "Development"
-    | Staging -> "Staging"
-    | Production -> "Production"
-    | Test -> "Test"
-  in
-  Printf.sprintf "Environment: %s" env_name
+  Printf.sprintf "Environment: %s" (Env.to_string config.environment)
 
 (** Validate database configuration *)
 let validate_config config =
   let errors = ref [] in
   
-  (* Validate host *)
-  if String.trim config.host = "" then
-    errors := "Host cannot be empty" :: !errors;
+  (* Validate host using utility module *)
+  (match Validate.validate_host config.host with
+   | Ok _ -> ()
+   | Error (`Invalid_field msg) -> errors := msg :: !errors);
   
-  (* Validate port *)
-  if config.port < 1 || config.port > 65535 then
-    errors := (Printf.sprintf "Invalid port: %d (must be 1-65535)" config.port) :: !errors;
+  (* Validate port using utility module *)
+  (match Validate.validate_port config.port with
+   | Ok _ -> ()
+   | Error (`Invalid_port msg) -> errors := msg :: !errors);
   
-  (* Validate database name *)
-  if String.trim config.database = "" then
-    errors := "Database name cannot be empty" :: !errors;
+  (* Validate database name using utility module *)
+  (match Validate.validate_database_name config.database with
+   | Ok _ -> ()
+   | Error (`Invalid_field msg) -> errors := msg :: !errors);
   
-  (* Validate user *)
-  if String.trim config.user = "" then
-    errors := "User cannot be empty" :: !errors;
+  (* Validate user using utility module *)
+  (match Validate.validate_username config.user with
+   | Ok _ -> ()
+   | Error (`Invalid_field msg) -> errors := msg :: !errors);
   
-  (* Validate pool configuration *)
-  if config.pool.min_size < 0 then
-    errors := "Pool min_size cannot be negative" :: !errors;
+  (* Validate pool configuration using utility module *)
+  (match Validate.validate_pool_size ~min_size:config.pool.min_size ~max_size:config.pool.max_size with
+   | Ok _ -> ()
+   | Error (`Invalid_pool_size msg) -> errors := msg :: !errors);
   
-  if config.pool.max_size <= 0 then
-    errors := "Pool max_size must be positive" :: !errors;
+  (* Validate timeouts using utility module *)
+  (match Validate.validate_timeout config.pool.connection_timeout with
+   | Ok _ -> ()
+   | Error (`Invalid_timeout msg) -> errors := msg :: !errors);
   
-  if config.pool.min_size > config.pool.max_size then
-    errors := "Pool min_size cannot be greater than max_size" :: !errors;
-  
-  (* Validate timeouts *)
-  if config.pool.connection_timeout <= 0.0 then
-    errors := "Connection timeout must be positive" :: !errors;
-  
-  if config.pool.query_timeout <= 0.0 then
-    errors := "Query timeout must be positive" :: !errors;
+  (match Validate.validate_timeout config.pool.query_timeout with
+   | Ok _ -> ()
+   | Error (`Invalid_timeout msg) -> errors := msg :: !errors);
   
   if List.length !errors > 0 then
     Error (`Environment_error (String.concat "; " !errors))
@@ -383,3 +326,4 @@ let error_to_string = function
   | `Invalid_timeout timeout -> Printf.sprintf "Invalid timeout value: %s" timeout
   | `Invalid_pool_size msg -> Printf.sprintf "Invalid pool size: %s" msg
   | `Environment_error msg -> Printf.sprintf "Environment error: %s" msg
+  | `Invalid_field msg -> Printf.sprintf "Invalid field: %s" msg

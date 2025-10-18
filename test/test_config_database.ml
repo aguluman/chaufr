@@ -1,3 +1,4 @@
+open Util.Environment
 open Config.Database
 
 
@@ -7,13 +8,13 @@ let setup_test_env vars =
   ) vars
 
 let config_types () =
-  let _ : environment = Development in
-  let _ : pool_config = default_pool_config Development in
+  let _ : environment = Util.Environment.Development in
+  let _ : pool_config = default_pool_config Util.Environment.Development in
   let _ : db_config = {
     host = "localhost"; port = 5432; database = "test";
     user = "test"; password = "test";
-    pool = default_pool_config Development;
-    environment = Development; ssl_mode = None;
+    pool = default_pool_config Util.Environment.Development;
+    environment = Util.Environment.Development; ssl_mode = None;
     application_name = "chaufr";
     connect_timeout = 10; statement_timeout = 30000;
   } in
@@ -34,8 +35,8 @@ let password_masking () =
   let cfg = {
     host = "prod.example.com"; port = 5432; database = "prod";
     user = "admin"; password = "secret123";
-    pool = default_pool_config Production;
-    environment = Production; ssl_mode = Some "require";
+    pool = default_pool_config Util.Environment.Production;
+    environment = Util.Environment.Production; ssl_mode = Some "require";
     application_name = "chaufr";
     connect_timeout = 10; statement_timeout = 30000;
   } in
@@ -47,8 +48,8 @@ let connection_url () =
   let cfg = {
     host = "example.com"; port = 5432; database = "db";
     user = "user"; password = "pass";
-    pool = default_pool_config Development;
-    environment = Development; ssl_mode = None;
+    pool = default_pool_config Util.Environment.Development;
+    environment = Util.Environment.Development; ssl_mode = None;
     application_name = "test";
     connect_timeout = 10; statement_timeout = 30000;
   } in
@@ -60,8 +61,8 @@ let config_validation () =
   let invalid = {
     host = ""; port = 99999; database = "";
     user = ""; password = "test";
-    pool = { (default_pool_config Development) with min_size = 100; max_size = 10 };
-    environment = Development; ssl_mode = None;
+    pool = { (default_pool_config Util.Environment.Development) with min_size = 100; max_size = 10 };
+    environment = Util.Environment.Development; ssl_mode = None;
     application_name = "test";
     connect_timeout = 10; statement_timeout = 30000;
   } in
@@ -80,7 +81,7 @@ let environment_configs () =
   ];
   (match get_config () with
   | Ok config ->
-      assert (config.environment = Development);
+      assert (config.environment = Util.Environment.Development);
       assert (config.pool.min_size = 2);
       assert (config.pool.max_size = 10);
   | Error err -> failwith (error_to_string err));
@@ -95,7 +96,7 @@ let environment_configs () =
   ];
   (match get_config () with
   | Ok config ->
-      assert (config.environment = Staging);
+      assert (config.environment = Util.Environment.Staging);
       assert (config.pool.min_size = 5);
       assert (config.pool.max_size = 20);
   | Error err -> failwith (error_to_string err));
@@ -110,7 +111,7 @@ let environment_configs () =
   ];
   (match get_config () with
   | Ok config ->
-      assert (config.environment = Production);
+      assert (config.environment = Util.Environment.Production);
       assert (config.pool.min_size = 10);
       assert (config.pool.max_size = 50);
   | Error err -> failwith (error_to_string err));
@@ -131,12 +132,12 @@ let environment_configs () =
   | Error err -> failwith (error_to_string err));
   
   let test_env_strings = [
-    ("development", Development);
-    ("dev", Development);
-    ("staging", Staging);
-    ("stage", Staging);
-    ("production", Production);
-    ("prod", Production);
+    ("development", Util.Environment.Development);
+    ("dev", Util.Environment.Development);
+    ("staging", Util.Environment.Staging);
+    ("stage", Util.Environment.Staging);
+    ("production", Util.Environment.Production);
+    ("prod", Util.Environment.Production);
     ("test", Test);
     ("testing", Test);
   ] in
@@ -395,7 +396,7 @@ let timeout_config () =
       assert (config.pool.max_idle_time = 600.0);
   | Error err -> failwith (error_to_string err));
   
-  let envs = [Development; Staging; Production; Test] in
+  let envs = [Util.Environment.Development; Util.Environment.Staging; Util.Environment.Production; Test] in
   List.iter (fun env ->
     let pool = default_pool_config env in
     assert (pool.connection_timeout > 0.0);
