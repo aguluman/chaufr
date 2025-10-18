@@ -232,7 +232,10 @@ let ping_database () : (string, [> connection_error ]) result Lwt.t =
       let* result = Connection.find ping_query () in
       match result with
       | Ok 1 -> Lwt.return "Database ping successful"
-      | Ok n -> Lwt.return (Printf.sprintf "Database ping returned: %d" n)
+      | Ok n -> 
+          let src = Logs.Src.create "database.ping" in
+          Logs.warn ~src (fun m -> m "Database ping returned unexpected value: %d (expected 1)" n);
+          Lwt.return "Database ping returned unexpected value"
       | Error err -> Lwt.fail (Caqti_error.Exn err))
 
 (* Get database info *)
@@ -267,6 +270,10 @@ let get_health_status () : (string, [> connection_error ]) result Lwt.t =
           match info_result with
           | Error err -> Lwt.return (Error err)
           | Ok version ->
+              let src = Logs.Src.create "database.health" in
+              Logs.info ~src (fun m -> 
+                m "Database health check passed - Ping: %s, Version: %s" 
+                  ping_msg version);
               let status =
                 Printf.sprintf "Database Health: OK\nPing: %s\nVersion: %s"
                   ping_msg version

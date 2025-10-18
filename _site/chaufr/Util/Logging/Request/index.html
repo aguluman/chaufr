@@ -1,2 +1,111 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Request (chaufr.Util.Logging.Request)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../../index.html">Index</a> &#x00BB; <a href="../../../index.html">chaufr</a> &#x00BB; <a href="../../index.html">Util</a> &#x00BB; <a href="../index.html">Logging</a> &#x00BB; Request</nav><header class="odoc-preamble"><h1>Module <code><span>Logging.Request</span></code></h1></header><div class="odoc-content"><div class="odoc-spec"><div class="spec value anchored" id="val-start"><a href="#val-start" class="anchor"></a><code><span><span class="keyword">val</span> start : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-complete"><a href="#val-complete" class="anchor"></a><code><span><span class="keyword">val</span> complete : <span><span class="optlabel">?duration</span>:float <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> <span>int <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-error"><a href="#val-error" class="anchor"></a><code><span><span class="keyword">val</span> error : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-validation_error"><a href="#val-validation_error" class="anchor"></a><code><span><span class="keyword">val</span> validation_error : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-rate_limit_exceeded"><a href="#val-rate_limit_exceeded" class="anchor"></a><code><span><span class="keyword">val</span> rate_limit_exceeded : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-csrf_token_mismatch"><a href="#val-csrf_token_mismatch" class="anchor"></a><code><span><span class="keyword">val</span> csrf_token_mismatch : <span>unit <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div></div></body></html>
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Request (chaufr.Util.Logging.Request)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../../index.html">Index</a> &#x00BB;
+      <a href="../../../index.html">chaufr</a> &#x00BB;
+      <a href="../../index.html">Util</a> &#x00BB;
+      <a href="../index.html">Logging</a> &#x00BB; Request
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Logging.Request</span></code>
+      </h1>
+    </header>
+    <div class="odoc-content">
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-start">
+          <a href="#val-start" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> start :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-complete">
+          <a href="#val-complete" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> complete :
+              <span
+                ><span class="optlabel">?duration</span>:float
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>int <span class="arrow">&#45;&gt;</span></span> unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-error">
+          <a href="#val-error" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> error :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-validation_error">
+          <a href="#val-validation_error" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> validation_error :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-rate_limit_exceeded">
+          <a href="#val-rate_limit_exceeded" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> rate_limit_exceeded :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-csrf_token_mismatch">
+          <a href="#val-csrf_token_mismatch" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> csrf_token_mismatch :
+              <span>unit <span class="arrow">&#45;&gt;</span></span> unit</span
+            ></code
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

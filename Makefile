@@ -9,7 +9,10 @@ run: copy-odoc
 
 .PHONY: fmt
 fmt:
-	dune fmt
+	@npx prettier --write --log-level=warn "static/css/**/*.css" || true
+	@npx prettier --write --log-level=warn "static/js/**/*.js" || true
+	@npx prettier --write --log-level=warn "$(SITE_DIR)/**/*.html" || true
+	@dune fmt
 
 .PHONY: build
 build:

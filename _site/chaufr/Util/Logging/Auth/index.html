@@ -1,2 +1,179 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Auth (chaufr.Util.Logging.Auth)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../../index.html">Index</a> &#x00BB; <a href="../../../index.html">chaufr</a> &#x00BB; <a href="../../index.html">Util</a> &#x00BB; <a href="../index.html">Logging</a> &#x00BB; Auth</nav><header class="odoc-preamble"><h1>Module <code><span>Logging.Auth</span></code></h1></header><div class="odoc-content"><div class="odoc-spec"><div class="spec value anchored" id="val-registration_attempt"><a href="#val-registration_attempt" class="anchor"></a><code><span><span class="keyword">val</span> registration_attempt : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-registration_success"><a href="#val-registration_success" class="anchor"></a><code><span><span class="keyword">val</span> registration_success : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-registration_failure"><a href="#val-registration_failure" class="anchor"></a><code><span><span class="keyword">val</span> registration_failure : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-login_attempt"><a href="#val-login_attempt" class="anchor"></a><code><span><span class="keyword">val</span> login_attempt : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-login_success"><a href="#val-login_success" class="anchor"></a><code><span><span class="keyword">val</span> login_success : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-login_failure"><a href="#val-login_failure" class="anchor"></a><code><span><span class="keyword">val</span> login_failure : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-logout"><a href="#val-logout" class="anchor"></a><code><span><span class="keyword">val</span> logout : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-password_reset_request"><a href="#val-password_reset_request" class="anchor"></a><code><span><span class="keyword">val</span> password_reset_request : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-webauthn_registration_start"><a href="#val-webauthn_registration_start" class="anchor"></a><code><span><span class="keyword">val</span> webauthn_registration_start : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-webauthn_registration_complete"><a href="#val-webauthn_registration_complete" class="anchor"></a><code><span><span class="keyword">val</span> webauthn_registration_complete : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-webauthn_auth_start"><a href="#val-webauthn_auth_start" class="anchor"></a><code><span><span class="keyword">val</span> webauthn_auth_start : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-webauthn_auth_complete"><a href="#val-webauthn_auth_complete" class="anchor"></a><code><span><span class="keyword">val</span> webauthn_auth_complete : <span>string <span class="arrow">&#45;&gt;</span></span> unit</span></code></div></div></div></body></html>
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Auth (chaufr.Util.Logging.Auth)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../../index.html">Index</a> &#x00BB;
+      <a href="../../../index.html">chaufr</a> &#x00BB;
+      <a href="../../index.html">Util</a> &#x00BB;
+      <a href="../index.html">Logging</a> &#x00BB; Auth
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Logging.Auth</span></code>
+      </h1>
+    </header>
+    <div class="odoc-content">
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-registration_attempt">
+          <a href="#val-registration_attempt" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> registration_attempt :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-registration_success">
+          <a href="#val-registration_success" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> registration_success :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-registration_failure">
+          <a href="#val-registration_failure" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> registration_failure :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-login_attempt">
+          <a href="#val-login_attempt" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> login_attempt :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-login_success">
+          <a href="#val-login_success" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> login_success :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-login_failure">
+          <a href="#val-login_failure" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> login_failure :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-logout">
+          <a href="#val-logout" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> logout :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-password_reset_request">
+          <a href="#val-password_reset_request" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> password_reset_request :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-webauthn_registration_start">
+          <a href="#val-webauthn_registration_start" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> webauthn_registration_start :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-webauthn_registration_complete"
+        >
+          <a href="#val-webauthn_registration_complete" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> webauthn_registration_complete :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-webauthn_auth_start">
+          <a href="#val-webauthn_auth_start" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> webauthn_auth_start :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-webauthn_auth_complete">
+          <a href="#val-webauthn_auth_complete" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> webauthn_auth_complete :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              unit</span
+            ></code
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

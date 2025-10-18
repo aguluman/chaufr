@@ -17,7 +17,6 @@
   time
   validation
   server_config
-  logging
   i18n
   environment
   config_helpers

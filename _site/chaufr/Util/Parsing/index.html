@@ -1,5 +1,185 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Parsing (chaufr.Util.Parsing)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../index.html">Index</a> &#x00BB; <a href="../../index.html">chaufr</a> &#x00BB; <a href="../index.html">Util</a> &#x00BB; Parsing</nav><header class="odoc-preamble"><h1>Module <code><span>Util.Parsing</span></code></h1><p>Environment variable parsing utilities</p></header><div class="odoc-content"><p>Provides reusable functions for parsing environment variables with type safety and defaults</p><div class="odoc-spec"><div class="spec value anchored" id="val-parse_bool"><a href="#val-parse_bool" class="anchor"></a><code><span><span class="keyword">val</span> parse_bool : <span>string <span class="arrow">&#45;&gt;</span></span> <span>bool <span class="arrow">&#45;&gt;</span></span> bool</span></code></div><div class="spec-doc"><p>Parse boolean from environment variable with default</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_int"><a href="#val-parse_int" class="anchor"></a><code><span><span class="keyword">val</span> parse_int : <span>string <span class="arrow">&#45;&gt;</span></span> <span>int <span class="arrow">&#45;&gt;</span></span> int</span></code></div><div class="spec-doc"><p>Parse integer from environment variable with default</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_float"><a href="#val-parse_float" class="anchor"></a><code><span><span class="keyword">val</span> parse_float : <span>string <span class="arrow">&#45;&gt;</span></span> <span>float <span class="arrow">&#45;&gt;</span></span> float</span></code></div><div class="spec-doc"><p>Parse float from environment variable with default</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_string"><a href="#val-parse_string" class="anchor"></a><code><span><span class="keyword">val</span> parse_string : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> string</span></code></div><div class="spec-doc"><p>Parse string from environment variable with default</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_string_list"><a href="#val-parse_string_list" class="anchor"></a><code><span><span class="keyword">val</span> parse_string_list : <span>string <span class="arrow">&#45;&gt;</span></span> <span><span>string list</span> <span class="arrow">&#45;&gt;</span></span> <span>string list</span></span></code></div><div class="spec-doc"><p>Parse comma-separated string list from environment variable</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_int_opt"><a href="#val-parse_int_opt" class="anchor"></a><code><span><span class="keyword">val</span> parse_int_opt : <span>string <span class="arrow">&#45;&gt;</span></span> <span>int option</span></span></code></div><div class="spec-doc"><p>Parse optional integer from environment variable</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-parse_float_opt"><a href="#val-parse_float_opt" class="anchor"></a><code><span><span class="keyword">val</span> parse_float_opt : <span>string <span class="arrow">&#45;&gt;</span></span> <span>float option</span></span></code></div><div class="spec-doc"><p>Parse optional float from environment variable</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-get_env_with_fallback"><a href="#val-get_env_with_fallback" class="anchor"></a><code><span><span class="keyword">val</span> get_env_with_fallback : <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> <span>string <span class="arrow">&#45;&gt;</span></span> string</span></code></div><div class="spec-doc"><p>Get environment variable with fallback to another key</p></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-get_env_required"><a href="#val-get_env_required" class="anchor"></a><code><span><span class="keyword">val</span> get_env_required : 
-  <span>string <span class="arrow">&#45;&gt;</span></span>
-  <span>string <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(string, <span>[&gt; <span>`Missing_field of string</span> ]</span>)</span> <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div><div class="spec-doc"><p>Get required environment variable with fallback, returns Result</p></div></div></div></body></html>
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Parsing (chaufr.Util.Parsing)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../index.html">Index</a> &#x00BB;
+      <a href="../../index.html">chaufr</a> &#x00BB;
+      <a href="../index.html">Util</a> &#x00BB; Parsing
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Util.Parsing</span></code>
+      </h1>
+      <p>Environment variable parsing utilities</p>
+    </header>
+    <div class="odoc-content">
+      <p>
+        Provides reusable functions for parsing environment variables with type
+        safety and defaults
+      </p>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_bool">
+          <a href="#val-parse_bool" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_bool :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>bool <span class="arrow">&#45;&gt;</span></span> bool</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse boolean from environment variable with default</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_int">
+          <a href="#val-parse_int" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_int :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>int <span class="arrow">&#45;&gt;</span></span> int</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse integer from environment variable with default</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_float">
+          <a href="#val-parse_float" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_float :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>float <span class="arrow">&#45;&gt;</span></span>
+              float</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse float from environment variable with default</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_string">
+          <a href="#val-parse_string" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_string :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              string</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse string from environment variable with default</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_string_list">
+          <a href="#val-parse_string_list" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_string_list :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span>string list</span>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span>string list</span></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse comma-separated string list from environment variable</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_int_opt">
+          <a href="#val-parse_int_opt" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_int_opt :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>int option</span></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse optional integer from environment variable</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-parse_float_opt">
+          <a href="#val-parse_float_opt" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> parse_float_opt :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>float option</span></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Parse optional float from environment variable</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-get_env_with_fallback">
+          <a href="#val-get_env_with_fallback" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> get_env_with_fallback :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              string</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Get environment variable with fallback to another key</p>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-get_env_required">
+          <a href="#val-get_env_required" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> get_env_required :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span
+                  >(string,
+                  <span>[&gt; <span>`Missing_field of string</span> ]</span
+                  >)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Get required environment variable with fallback, returns Result</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

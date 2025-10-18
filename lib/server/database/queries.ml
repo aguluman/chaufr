@@ -13,36 +13,22 @@ let ( let* ) = Lwt.bind
 type query_error = [ `Query_error of string ]
 
 let string_of_query_error (`Query_error msg) = msg
-let log_query fmt = Printf.ksprintf (fun s -> print_endline s) fmt
 
-(* Enhanced logging functions *)
-let log_info fmt =
-  Printf.ksprintf (fun s -> Printf.printf "[DB][INFO] %s\n%!" s) fmt
-
-let log_error fmt =
-  Printf.ksprintf (fun s -> Printf.printf "[DB][ERROR] %s\n%!" s) fmt
-
-let log_query_with_params query params =
-  let params_str =
-    String.concat ", " (List.map (fun p -> "'" ^ p ^ "'") params)
-  in
-  log_info "QUERY: %s | PARAMS: [%s]" query params_str
-
-let log_query_error query error_msg =
-  log_error "QUERY FAILED: %s | ERROR: %s" query error_msg
+(* Logging with telemetry *)
+let src = Logs.Src.create "database.queries"
 
 (* Standardized query runner that returns Result instead of raising *)
 let run_query_safe ~query_name (db_operation : unit -> 'a Lwt.t) :
     ('a, query_error) result Lwt.t =
   Lwt.catch
     (fun () ->
-      log_info "Executing query: %s" query_name;
+      Logs.debug ~src (fun m -> m "Executing query: %s" query_name);
       let* result = db_operation () in
-      log_info "Query successful: %s" query_name;
+      Logs.debug ~src (fun m -> m "Query successful: %s" query_name);
       Lwt.return (Ok result))
     (fun exn ->
       let error_msg = Printexc.to_string exn in
-      log_query_error query_name error_msg;
+      Logs.err ~src (fun m -> m "Query failed: %s - %s" query_name error_msg);
       Lwt.return (Error (`Query_error error_msg)))
 
 (* Helper runners that use Connection helpers (connection.ml) *)
