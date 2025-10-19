@@ -2,6 +2,7 @@
 (** Provides rate limiting for HTTP requests based on IP address *)
 
 module Otel = Opentelemetry
+module TH = Util.Telemetry_helpers
 
 (** Rate limiter state *)
 type limiter = {
@@ -38,17 +39,19 @@ let check_and_record limiter ip =
       Hashtbl.replace limiter.requests ip new_timestamps;
       
       (* Emit telemetry *)
+      let attrs = TH.string_attrs_to_otel [("ip", ip)] in
       Otel.Metrics.emit [
         Otel.Metrics.gauge ~name:"rate_limiter_requests_allowed" [
-          Otel.Metrics.int ~attrs:[("ip", `String ip)] 1
+          Otel.Metrics.int ~attrs 1
         ]
       ];
       Lwt.return true
     end else begin
       (* Rate limit exceeded - emit metric *)
+      let attrs = TH.string_attrs_to_otel [("ip", ip)] in
       Otel.Metrics.emit [
         Otel.Metrics.gauge ~name:"rate_limiter_requests_blocked" [
-          Otel.Metrics.int ~attrs:[("ip", `String ip)] 1
+          Otel.Metrics.int ~attrs 1
         ]
       ];
       Lwt.return false

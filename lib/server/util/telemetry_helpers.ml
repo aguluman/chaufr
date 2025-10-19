@@ -100,3 +100,52 @@ let format_attrs_string attrs =
       | `Bool b -> Printf.sprintf "%s=%b" k b
       | _ -> "")
   |> String.concat " "
+
+(** Path normalization utilities *)
+module Path = struct
+  (** Normalize path to prevent cardinality explosion in metrics *)
+  let normalize path =
+    let segments = String.split_on_char '/' path in
+    let normalized_segments = List.map (fun seg ->
+      match seg with
+      | "" -> ""
+      | s when String.length s > 0 && 
+               String.for_all (fun c -> c >= '0' && c <= '9') s -> ":id"
+      | s when String.length s = 36 && 
+               String.contains s '-' -> ":uuid"  (* UUID detection *)
+      | s -> s
+    ) segments in
+    String.concat "/" normalized_segments
+end
+
+(** Atomic counter utilities for thread-safe metrics *)
+module AtomicCounter = struct
+  type t = int Atomic.t
+  
+  (** Create a new atomic counter *)
+  let create initial = Atomic.make initial
+  
+  (** Increment and get the new value *)
+  let incr counter =
+    Atomic.fetch_and_add counter 1 + 1
+  
+  (** Decrement and get the new value *)
+  let decr counter =
+    Atomic.fetch_and_add counter (-1) - 1
+  
+  (** Add a value and get the new total *)
+  let add counter value =
+    Atomic.fetch_and_add counter value + value
+  
+  (** Get the current value *)
+  let get counter =
+    Atomic.get counter
+  
+  (** Set the value *)
+  let set counter value =
+    Atomic.set counter value
+  
+  (** Reset to zero *)
+  let reset counter =
+    Atomic.set counter 0
+end

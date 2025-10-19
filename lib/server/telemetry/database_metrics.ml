@@ -2,10 +2,11 @@
 (** Provides metrics tracking for database operations *)
 
 module Otel = Opentelemetry
+module TH = Util.Telemetry_helpers
 
 (** Emit connection pool metrics *)
 let emit_pool_metrics ?(pool_name="default") ~active ~idle ~total () =
-  let attrs = [("pool", `String pool_name)] in
+  let attrs = TH.string_attrs_to_otel [("pool", pool_name)] in
   Otel.Metrics.emit [
     Otel.Metrics.gauge ~name:"database_connections_active" [
       Otel.Metrics.int ~attrs active
@@ -20,7 +21,7 @@ let emit_pool_metrics ?(pool_name="default") ~active ~idle ~total () =
 
 (** Emit database query duration metric *)
 let emit_query_duration ~query_name ~duration_seconds =
-  let attrs = [("query", `String query_name)] in
+  let attrs = TH.string_attrs_to_otel [("query", query_name)] in
   Otel.Metrics.emit [
     Otel.Metrics.histogram ~name:"database_query_duration_seconds" [
       Otel.Metrics.histogram_data_point ~attrs ~count:1L ~sum:(Some duration_seconds) ~bucket_counts:[] ()
@@ -29,7 +30,7 @@ let emit_query_duration ~query_name ~duration_seconds =
 
 (** Emit database query error metric *)
 let emit_query_error ~query_name =
-  let attrs = [("query", `String query_name)] in
+  let attrs = TH.string_attrs_to_otel [("query", query_name)] in
   Otel.Metrics.emit [
     Otel.Metrics.gauge ~name:"database_query_errors_total" [
       Otel.Metrics.int ~attrs 1

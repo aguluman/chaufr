@@ -97,3 +97,49 @@ new-sql:
 	echo "-- Write your UP migration SQL here" > "$$up_file"; \
 	echo "-- Write your DOWN migration SQL here" > "$$down_file"; \
 	echo "Created $$up_file and $$down_file"
+
+.PHONY: telemetry-ports
+telemetry-ports:
+	@echo "Telemetry Service Ports:"
+	@echo "  Grafana:    http://localhost:3000 (admin/admin)"
+	@echo "  Jaeger:     http://localhost:16686"
+	@echo "  Prometheus: http://localhost:9090"
+
+.PHONY: telemetry-test
+telemetry-test:
+	@echo "Generating test requests for telemetry data..."
+	@for i in {1..65}; do \
+		curl -s http://localhost:8080/health > /dev/null; \
+		curl -s http://localhost:8080/health/detailed > /dev/null; \
+		curl -s http://localhost:8080/status > /dev/null; \
+		curl -s http://localhost:8080/diagnostic > /dev/null; \
+	done && echo "Generated 260 requests (65 iterations × 4 endpoints)"
+
+.PHONY: help
+help:
+	@echo "Chaufr - Makefile Commands"
+	@echo ""
+	@echo "Development:"
+	@echo "  make build              - Build the project"
+	@echo "  make run                - Run the application with watch mode"
+	@echo "  make test               - Run tests"
+	@echo "  make clean              - Clean build artifacts"
+	@echo "  make fmt                - Format code (OCaml, CSS, JS, HTML)"
+	@echo ""
+	@echo "Documentation:"
+	@echo "  make docs-build         - Build OCaml documentation"
+	@echo "  make copy-odoc          - Copy docs to _site/ directory"
+	@echo ""
+	@echo "Database Migrations:"
+	@echo "  make migrate-init       - Initialize migrations"
+	@echo "  make migrate-status     - Check migration status"
+	@echo "  make migrate-up         - Run migrations (up)"
+	@echo "  make migrate-down       - Rollback migrations (down)"
+	@echo "  make migrate-reset      - Reset all migrations"
+	@echo "  make migrate-version    - Show current migration version"
+	@echo "  make new-sql            - Create new migration files"
+	@echo "  make gen-all-migrations - Generate OCaml from SQL migrations"
+	@echo ""
+	@echo "Telemetry:"
+	@echo "  make telemetry-ports    - Show telemetry service URLs and ports"
+	@echo "  make telemetry-test     - Generate 260 test requests for dashboards"

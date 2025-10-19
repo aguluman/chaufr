@@ -1,20 +1,7 @@
 (** Metrics Middleware for Dream *)
 (** Wraps Dream request handlers to automatically collect HTTP metrics *)
 
-(** Normalize path to prevent cardinality explosion *)
-let normalize_path path =
-  (* Simple normalization: replace numeric segments with :id *)
-  let segments = String.split_on_char '/' path in
-  let normalized_segments = List.map (fun seg ->
-    match seg with
-    | "" -> ""
-    | s when String.length s > 0 && 
-             String.for_all (fun c -> c >= '0' && c <= '9') s -> ":id"
-    | s when String.length s = 36 && 
-             String.contains s '-' -> ":uuid"  (* UUID detection *)
-    | s -> s
-  ) segments in
-  String.concat "/" normalized_segments
+module TH = Util.Telemetry_helpers
 
 (** Get response body size asynchronously *)
 let get_response_size_async response =
@@ -49,7 +36,7 @@ let middleware inner_handler request =
           (* Extract request details *)
           let method_ = Dream.method_to_string (Dream.method_ request) in
           let path = Dream.target request in
-          let normalized_path = normalize_path path in
+          let normalized_path = TH.Path.normalize path in
           let status_code = Dream.status_to_int (Dream.status response) in
           
           (* Record request metrics with normalized path *)
@@ -75,7 +62,7 @@ let middleware inner_handler request =
           let duration = end_time -. start_time in
           let method_ = Dream.method_to_string (Dream.method_ request) in
           let path = Dream.target request in
-          let normalized_path = normalize_path path in
+          let normalized_path = TH.Path.normalize path in
           
           (* Record as 500 Internal Server Error *)
           Http_metrics.record_request
