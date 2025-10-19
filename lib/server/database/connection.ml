@@ -160,15 +160,22 @@ let create_pool config : (pool, [> connection_error ]) result Lwt.t =
 (* Get a connection from the pool *)
 let get_connection pool =
   let* () = Lwt_mutex.lock pool.mutex in
+  let queue_size = Queue.length pool.connections in
   let result =
     if Queue.is_empty pool.connections then (
       (* Create new connection if pool is empty *)
       let* conn_result = create_connection pool.uri in
       Lwt_mutex.unlock pool.mutex;
+      (* Emit pool metrics: 0 idle, assuming 1 active *)
+      Telemetry.Database_metrics.emit_pool_metrics ~active:1 ~idle:0 ~total:pool.max_size ();
       Lwt.return conn_result)
     else
       let connection = Queue.take pool.connections in
       Lwt_mutex.unlock pool.mutex;
+      (* Emit pool metrics *)
+      let idle = queue_size - 1 in
+      let active = pool.max_size - idle in
+      Telemetry.Database_metrics.emit_pool_metrics ~active ~idle ~total:pool.max_size ();
       Lwt.return (Ok connection)
   in
   result
@@ -178,7 +185,12 @@ let return_connection pool connection =
   let* () = Lwt_mutex.lock pool.mutex in
   if Queue.length pool.connections < pool.max_size then
     Queue.add connection pool.connections;
+  let queue_size = Queue.length pool.connections in
   Lwt_mutex.unlock pool.mutex;
+  (* Emit pool metrics *)
+  let idle = queue_size in
+  let active = pool.max_size - idle in
+  Telemetry.Database_metrics.emit_pool_metrics ~active ~idle ~total:pool.max_size ();
   Lwt.return ()
 
 (* Initialize the connection pool *)

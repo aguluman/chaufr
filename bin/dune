@@ -5,6 +5,7 @@
  (libraries
   chaufr.config
   chaufr.server.util
+  chaufr.telemetry
   server
   client
   database

@@ -1,0 +1,5 @@
+(library
+ (name telemetry)
+ (public_name chaufr.telemetry)
+ (libraries lwt lwt.unix unix dream logs opentelemetry opentelemetry.trace)
+ (modules http_metrics metrics_middleware rate_limiter database_metrics))

@@ -74,7 +74,14 @@ let health_routes =
   ]
 
 let create_app_with_db () = 
+  (* Create rate limiter: 100 requests per 60 seconds per IP *)
+  let rate_limiter = Telemetry.Rate_limiter.create 
+    ~max_requests:100 
+    ~window_seconds:60.0 
+  in
   Dream.logger @@ 
+  Telemetry.Rate_limiter.middleware rate_limiter @@
+  Telemetry.Metrics_middleware.middleware @@
   Config.Telemetry.Http.tracing_middleware @@
   Dream.router health_routes
 
@@ -125,7 +132,6 @@ let () =
     | Ok () -> (
         try
           let interface, port = Util.Server_config.get_server_config () in
-          Printf.printf "Starting server with database on %s:%d\n%!" interface port;
           (* Setup graceful shutdown: schedule async DB close on SIGTERM *)
           Sys.(
             set_signal sigterm

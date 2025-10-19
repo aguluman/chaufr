@@ -4,6 +4,11 @@
 
 Chaufr uses a **pure OTLP push-based telemetry architecture** for maximum efficiency:
 
+
+for i in {1..10}; do curl -s http://localhost:8080/health > /dev/null; curl -s http://localhost:8080/health/detailed > /dev/null; curl -s http://localhost:8080/status > /dev/null; curl -s http://localhost:8080/diagnostic > /dev/null; done && echo "Generated 40 requests"
+
+
+
 ```
 ┌─────────────────┐
 │   Chaufr App    │
