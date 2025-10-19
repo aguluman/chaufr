@@ -218,19 +218,19 @@ let default_jaeger_config = function
       export_interval = 5.0;
     }
   | Staging -> {
-      enabled = true;
-      endpoint = "http://jaeger:14268/api/traces";
-      agent_host = Some "jaeger";
-      agent_port = Some 6831;
-      protocol = HTTP_Protobuf;
+      enabled = false;  (* Disable Jaeger in staging *)
+      endpoint = "";
+      agent_host = None;
+      agent_port = None;
+      protocol = GRPC;
       timeout = 10.0;
-      max_queue_size = 4096;
-      max_export_batch_size = 1024;
-      export_interval = 5.0;
+      max_queue_size = 8192;
+      max_export_batch_size = 2048;
+      export_interval = 10.0;
     }
   | Production -> {
-      enabled = true;
-      endpoint = ""; (* Set via environment variable *)
+      enabled = false;  (* Disable Jaeger in production *)
+      endpoint = "";
       agent_host = None;
       agent_port = None;
       protocol = GRPC;
@@ -618,11 +618,16 @@ let load_from_env () : (telemetry_config, [> config_error]) result =
 
 (** Validate telemetry configuration *)
 let validate_config config : (unit, [> config_error]) result =
-  (* Validate Jaeger endpoint if enabled *)
-  if config.tracing.jaeger.enabled && config.tracing.jaeger.endpoint = "" then
+  (* Only validate Jaeger endpoint if both tracing AND Jaeger are enabled *)
+  if config.tracing.enabled && config.tracing.jaeger.enabled && config.tracing.jaeger.endpoint = "" then
     Error (`Missing_field "Jaeger endpoint is required when Jaeger is enabled")
-  else if config.metrics.grafana.enabled && config.metrics.grafana.endpoint = "" then
-    Error (`Missing_field "Grafana/Prometheus endpoint is required when metrics are enabled")
+  (* Only validate Grafana endpoint if both metrics AND Grafana are enabled *)
+  else if config.metrics.enabled && config.metrics.grafana.enabled && config.metrics.grafana.endpoint = "" then
+    Error (`Missing_field "Grafana/Prometheus endpoint is required when Grafana metrics are enabled")
+  (* Only validate OTLP endpoint if tracing is enabled, OTLP is enabled, and endpoint is empty *)
+  else if config.tracing.enabled && config.tracing.otlp.enabled && config.tracing.otlp.endpoint = "" then
+    Error (`Missing_field "OTLP endpoint is required when OTLP tracing is enabled")
+  (* Only validate Azure Monitor if enabled *)
   else if config.azure_monitor.enabled && config.azure_monitor.connection_string = None then
     Error (`Missing_field "Azure Monitor connection string is required when Azure Monitor is enabled")
   else
