@@ -1,49 +1,727 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Model_mappers (chaufr.Database.Model_mappers)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../index.html">Index</a> &#x00BB; <a href="../../index.html">chaufr</a> &#x00BB; <a href="../index.html">Database</a> &#x00BB; Model_mappers</nav><header class="odoc-preamble"><h1>Module <code><span>Database.Model_mappers</span></code></h1></header><div class="odoc-content"><div class="odoc-spec"><div class="spec value anchored" id="val-db_conn_file"><a href="#val-db_conn_file" class="anchor"></a><code><span><span class="keyword">val</span> db_conn_file : string</span></code></div></div><div class="odoc-spec"><div class="spec type anchored" id="type-user_row"><a href="#type-user_row" class="anchor"></a><code><span><span class="keyword">type</span> user_row</span><span> = </span><span>{</span></code><ol><li id="type-user_row.id" class="def record field anchored"><a href="#type-user_row.id" class="anchor"></a><code><span>id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-user_row.first_name" class="def record field anchored"><a href="#type-user_row.first_name" class="anchor"></a><code><span>first_name : string;</span></code></li><li id="type-user_row.last_name" class="def record field anchored"><a href="#type-user_row.last_name" class="anchor"></a><code><span>last_name : string;</span></code></li><li id="type-user_row.email" class="def record field anchored"><a href="#type-user_row.email" class="anchor"></a><code><span>email : string;</span></code></li><li id="type-user_row.phone" class="def record field anchored"><a href="#type-user_row.phone" class="anchor"></a><code><span>phone : <span>string option</span>;</span></code></li><li id="type-user_row.vehicle_description" class="def record field anchored"><a href="#type-user_row.vehicle_description" class="anchor"></a><code><span>vehicle_description : <span>string option</span>;</span></code></li><li id="type-user_row.created_at" class="def record field anchored"><a href="#type-user_row.created_at" class="anchor"></a><code><span>created_at : string;</span></code></li></ol><code><span>}</span></code></div></div><div class="odoc-spec"><div class="spec type anchored" id="type-driver_row"><a href="#type-driver_row" class="anchor"></a><code><span><span class="keyword">type</span> driver_row</span><span> = </span><span>{</span></code><ol><li id="type-driver_row.id" class="def record field anchored"><a href="#type-driver_row.id" class="anchor"></a><code><span>id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-driver_row.first_name" class="def record field anchored"><a href="#type-driver_row.first_name" class="anchor"></a><code><span>first_name : string;</span></code></li><li id="type-driver_row.last_name" class="def record field anchored"><a href="#type-driver_row.last_name" class="anchor"></a><code><span>last_name : string;</span></code></li><li id="type-driver_row.license_number" class="def record field anchored"><a href="#type-driver_row.license_number" class="anchor"></a><code><span>license_number : string;</span></code></li><li id="type-driver_row.experience_years" class="def record field anchored"><a href="#type-driver_row.experience_years" class="anchor"></a><code><span>experience_years : <span>int option</span>;</span></code></li><li id="type-driver_row.location" class="def record field anchored"><a href="#type-driver_row.location" class="anchor"></a><code><span>location : <span>string option</span>;</span></code></li><li id="type-driver_row.is_available" class="def record field anchored"><a href="#type-driver_row.is_available" class="anchor"></a><code><span>is_available : bool;</span></code></li><li id="type-driver_row.verified" class="def record field anchored"><a href="#type-driver_row.verified" class="anchor"></a><code><span>verified : bool;</span></code></li><li id="type-driver_row.created_at" class="def record field anchored"><a href="#type-driver_row.created_at" class="anchor"></a><code><span>created_at : string;</span></code></li></ol><code><span>}</span></code></div></div><div class="odoc-spec"><div class="spec type anchored" id="type-ride_row"><a href="#type-ride_row" class="anchor"></a><code><span><span class="keyword">type</span> ride_row</span><span> = </span><span>{</span></code><ol><li id="type-ride_row.id" class="def record field anchored"><a href="#type-ride_row.id" class="anchor"></a><code><span>id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-ride_row.user_id" class="def record field anchored"><a href="#type-ride_row.user_id" class="anchor"></a><code><span>user_id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-ride_row.driver_id" class="def record field anchored"><a href="#type-ride_row.driver_id" class="anchor"></a><code><span>driver_id : <span><span class="xref-unresolved">Uuidm</span>.t option</span>;</span></code></li><li id="type-ride_row.pickup_location" class="def record field anchored"><a href="#type-ride_row.pickup_location" class="anchor"></a><code><span>pickup_location : string;</span></code></li><li id="type-ride_row.dropoff_location" class="def record field anchored"><a href="#type-ride_row.dropoff_location" class="anchor"></a><code><span>dropoff_location : string;</span></code></li><li id="type-ride_row.requested_time" class="def record field anchored"><a href="#type-ride_row.requested_time" class="anchor"></a><code><span>requested_time : string;</span></code></li><li id="type-ride_row.status" class="def record field anchored"><a href="#type-ride_row.status" class="anchor"></a><code><span>status : string;</span></code></li><li id="type-ride_row.reason" class="def record field anchored"><a href="#type-ride_row.reason" class="anchor"></a><code><span>reason : <span>string option</span>;</span></code></li><li id="type-ride_row.vehicle_notes" class="def record field anchored"><a href="#type-ride_row.vehicle_notes" class="anchor"></a><code><span>vehicle_notes : <span>string option</span>;</span></code></li><li id="type-ride_row.created_at" class="def record field anchored"><a href="#type-ride_row.created_at" class="anchor"></a><code><span>created_at : string;</span></code></li></ol><code><span>}</span></code></div></div><div class="odoc-spec"><div class="spec type anchored" id="type-password_row"><a href="#type-password_row" class="anchor"></a><code><span><span class="keyword">type</span> password_row</span><span> = </span><span>{</span></code><ol><li id="type-password_row.id" class="def record field anchored"><a href="#type-password_row.id" class="anchor"></a><code><span>id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-password_row.owner_id" class="def record field anchored"><a href="#type-password_row.owner_id" class="anchor"></a><code><span>owner_id : <span class="xref-unresolved">Uuidm</span>.t;</span></code></li><li id="type-password_row.owner_type" class="def record field anchored"><a href="#type-password_row.owner_type" class="anchor"></a><code><span>owner_type : string;</span></code></li><li id="type-password_row.password_hash" class="def record field anchored"><a href="#type-password_row.password_hash" class="anchor"></a><code><span>password_hash : string;</span></code></li><li id="type-password_row.salt" class="def record field anchored"><a href="#type-password_row.salt" class="anchor"></a><code><span>salt : <span>string option</span>;</span></code></li><li id="type-password_row.last_used" class="def record field anchored"><a href="#type-password_row.last_used" class="anchor"></a><code><span>last_used : <span>string option</span>;</span></code></li><li id="type-password_row.created_at" class="def record field anchored"><a href="#type-password_row.created_at" class="anchor"></a><code><span>created_at : string;</span></code></li></ol><code><span>}</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-rand_state"><a href="#val-rand_state" class="anchor"></a><code><span><span class="keyword">val</span> rand_state : <span class="xref-unresolved">Stdlib</span>.Random.State.t</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-v7_monotonic"><a href="#val-v7_monotonic" class="anchor"></a><code><span><span class="keyword">val</span> v7_monotonic : <span>unit <span class="arrow">&#45;&gt;</span></span> <span><span class="xref-unresolved">Uuidm</span>.t option</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-gen_uuid"><a href="#val-gen_uuid" class="anchor"></a><code><span><span class="keyword">val</span> gen_uuid : <span>unit <span class="arrow">&#45;&gt;</span></span> <span class="xref-unresolved">Uuidm</span>.t</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-status_of_string"><a href="#val-status_of_string" class="anchor"></a><code><span><span class="keyword">val</span> status_of_string : <span>string <span class="arrow">&#45;&gt;</span></span> <a href="../../Models/Ride/index.html#type-status">Models.Ride.status</a></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-string_of_status"><a href="#val-string_of_status" class="anchor"></a><code><span><span class="keyword">val</span> string_of_status : <span><a href="../../Models/Ride/index.html#type-status">Models.Ride.status</a> <span class="arrow">&#45;&gt;</span></span> string</span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-user_row_to_model"><a href="#val-user_row_to_model" class="anchor"></a><code><span><span class="keyword">val</span> user_row_to_model : <span><a href="#type-user_row">user_row</a> <span class="arrow">&#45;&gt;</span></span> <a href="../../Models/User/index.html#type-t">Models.User.t</a></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-driver_row_to_model"><a href="#val-driver_row_to_model" class="anchor"></a><code><span><span class="keyword">val</span> driver_row_to_model : <span><a href="#type-driver_row">driver_row</a> <span class="arrow">&#45;&gt;</span></span> <a href="../../Models/Driver/index.html#type-t">Models.Driver.t</a></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-ride_row_to_model"><a href="#val-ride_row_to_model" class="anchor"></a><code><span><span class="keyword">val</span> ride_row_to_model : <span><a href="#type-ride_row">ride_row</a> <span class="arrow">&#45;&gt;</span></span> <a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-password_row_to_model"><a href="#val-password_row_to_model" class="anchor"></a><code><span><span class="keyword">val</span> password_row_to_model : <span><a href="#type-password_row">password_row</a> <span class="arrow">&#45;&gt;</span></span> <a href="../../Models/Password/index.html#type-t">Models.Password.t</a></span></code></div></div><div class="odoc-spec"><div class="spec type anchored" id="type-conversion_error"><a href="#type-conversion_error" class="anchor"></a><code><span><span class="keyword">type</span> conversion_error</span><span> = <span>string list</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-user_model_to_insert_params"><a href="#val-user_model_to_insert_params" class="anchor"></a><code><span><span class="keyword">val</span> user_model_to_insert_params : 
-  <span><a href="../../Models/User/index.html#type-t">Models.User.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string * string * string * <span>string option</span> * <span>string option</span>,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-driver_model_to_insert_params"><a href="#val-driver_model_to_insert_params" class="anchor"></a><code><span><span class="keyword">val</span> driver_model_to_insert_params : 
-  <span><a href="../../Models/Driver/index.html#type-t">Models.Driver.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string * string * string * <span>int option</span> * <span>string option</span> * bool,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-ride_model_to_insert_params"><a href="#val-ride_model_to_insert_params" class="anchor"></a><code><span><span class="keyword">val</span> ride_model_to_insert_params : 
-  <span><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t
-   * <span class="xref-unresolved">Uuidm</span>.t
-   * <span><span class="xref-unresolved">Uuidm</span>.t option</span>
-   * string
-   * string
-   * string
-   * <span>string option</span>
-   * <span>string option</span>,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-password_model_to_insert_params"><a href="#val-password_model_to_insert_params" class="anchor"></a><code><span><span class="keyword">val</span> password_model_to_insert_params : 
-  <span><a href="../../Models/Password/index.html#type-t">Models.Password.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * <span class="xref-unresolved">Uuidm</span>.t * string * string * <span>string option</span>, <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-user_model_to_update_params"><a href="#val-user_model_to_update_params" class="anchor"></a><code><span><span class="keyword">val</span> user_model_to_update_params : 
-  <span><a href="../../Models/User/index.html#type-t">Models.User.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string * string * string * <span>string option</span> * <span>string option</span>,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-driver_model_to_update_params"><a href="#val-driver_model_to_update_params" class="anchor"></a><code><span><span class="keyword">val</span> driver_model_to_update_params : 
-  <span><a href="../../Models/Driver/index.html#type-t">Models.Driver.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t
-   * string
-   * string
-   * string
-   * <span>int option</span>
-   * <span>string option</span>
-   * bool
-   * bool,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-driver_model_to_update_availability_params"><a href="#val-driver_model_to_update_availability_params" class="anchor"></a><code><span><span class="keyword">val</span> driver_model_to_update_availability_params : 
-  <span><a href="../../Models/Driver/index.html#type-t">Models.Driver.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * bool, <a href="#type-conversion_error">conversion_error</a>)</span> <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-ride_model_to_update_status_params"><a href="#val-ride_model_to_update_status_params" class="anchor"></a><code><span><span class="keyword">val</span> ride_model_to_update_status_params : 
-  <span><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string, <a href="#type-conversion_error">conversion_error</a>)</span> <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-ride_model_to_assign_driver_params"><a href="#val-ride_model_to_assign_driver_params" class="anchor"></a><code><span><span class="keyword">val</span> ride_model_to_assign_driver_params : 
-  <span><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * <span><span class="xref-unresolved">Uuidm</span>.t option</span>, <a href="#type-conversion_error">conversion_error</a>)</span> <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-password_model_to_update_params"><a href="#val-password_model_to_update_params" class="anchor"></a><code><span><span class="keyword">val</span> password_model_to_update_params : 
-  <span><a href="../../Models/Password/index.html#type-t">Models.Password.t</a> <span class="arrow">&#45;&gt;</span></span>
-  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * <span class="xref-unresolved">Uuidm</span>.t * string * string * <span>string option</span> * <span>string option</span>,
-    <a href="#type-conversion_error">conversion_error</a>)</span>
-    <span class="xref-unresolved">Stdlib</span>.result</span></span></code></div></div></div></body></html>
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Model_mappers (chaufr.Database.Model_mappers)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../index.html">Index</a> &#x00BB;
+      <a href="../../index.html">chaufr</a> &#x00BB;
+      <a href="../index.html">Database</a> &#x00BB; Model_mappers
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Database.Model_mappers</span></code>
+      </h1>
+    </header>
+    <div class="odoc-content">
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-db_conn_file">
+          <a href="#val-db_conn_file" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> db_conn_file : string</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-user_row">
+          <a href="#type-user_row" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> user_row</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-user_row.id" class="def record field anchored">
+              <a href="#type-user_row.id" class="anchor"></a
+              ><code
+                ><span
+                  >id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li id="type-user_row.first_name" class="def record field anchored">
+              <a href="#type-user_row.first_name" class="anchor"></a
+              ><code><span>first_name : string;</span></code>
+            </li>
+            <li id="type-user_row.last_name" class="def record field anchored">
+              <a href="#type-user_row.last_name" class="anchor"></a
+              ><code><span>last_name : string;</span></code>
+            </li>
+            <li id="type-user_row.email" class="def record field anchored">
+              <a href="#type-user_row.email" class="anchor"></a
+              ><code><span>email : string;</span></code>
+            </li>
+            <li id="type-user_row.phone" class="def record field anchored">
+              <a href="#type-user_row.phone" class="anchor"></a
+              ><code
+                ><span>phone : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-user_row.vehicle_description"
+              class="def record field anchored"
+            >
+              <a href="#type-user_row.vehicle_description" class="anchor"></a
+              ><code
+                ><span
+                  >vehicle_description : <span>string option</span>;</span
+                ></code
+              >
+            </li>
+            <li id="type-user_row.created_at" class="def record field anchored">
+              <a href="#type-user_row.created_at" class="anchor"></a
+              ><code><span>created_at : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-driver_row">
+          <a href="#type-driver_row" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> driver_row</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-driver_row.id" class="def record field anchored">
+              <a href="#type-driver_row.id" class="anchor"></a
+              ><code
+                ><span
+                  >id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-driver_row.first_name"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.first_name" class="anchor"></a
+              ><code><span>first_name : string;</span></code>
+            </li>
+            <li
+              id="type-driver_row.last_name"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.last_name" class="anchor"></a
+              ><code><span>last_name : string;</span></code>
+            </li>
+            <li
+              id="type-driver_row.license_number"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.license_number" class="anchor"></a
+              ><code><span>license_number : string;</span></code>
+            </li>
+            <li
+              id="type-driver_row.experience_years"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.experience_years" class="anchor"></a
+              ><code
+                ><span>experience_years : <span>int option</span>;</span></code
+              >
+            </li>
+            <li id="type-driver_row.location" class="def record field anchored">
+              <a href="#type-driver_row.location" class="anchor"></a
+              ><code
+                ><span>location : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-driver_row.is_available"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.is_available" class="anchor"></a
+              ><code><span>is_available : bool;</span></code>
+            </li>
+            <li id="type-driver_row.verified" class="def record field anchored">
+              <a href="#type-driver_row.verified" class="anchor"></a
+              ><code><span>verified : bool;</span></code>
+            </li>
+            <li
+              id="type-driver_row.created_at"
+              class="def record field anchored"
+            >
+              <a href="#type-driver_row.created_at" class="anchor"></a
+              ><code><span>created_at : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-ride_row">
+          <a href="#type-ride_row" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> ride_row</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-ride_row.id" class="def record field anchored">
+              <a href="#type-ride_row.id" class="anchor"></a
+              ><code
+                ><span
+                  >id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li id="type-ride_row.user_id" class="def record field anchored">
+              <a href="#type-ride_row.user_id" class="anchor"></a
+              ><code
+                ><span
+                  >user_id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li id="type-ride_row.driver_id" class="def record field anchored">
+              <a href="#type-ride_row.driver_id" class="anchor"></a
+              ><code
+                ><span
+                  >driver_id :
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-ride_row.pickup_location"
+              class="def record field anchored"
+            >
+              <a href="#type-ride_row.pickup_location" class="anchor"></a
+              ><code><span>pickup_location : string;</span></code>
+            </li>
+            <li
+              id="type-ride_row.dropoff_location"
+              class="def record field anchored"
+            >
+              <a href="#type-ride_row.dropoff_location" class="anchor"></a
+              ><code><span>dropoff_location : string;</span></code>
+            </li>
+            <li
+              id="type-ride_row.requested_time"
+              class="def record field anchored"
+            >
+              <a href="#type-ride_row.requested_time" class="anchor"></a
+              ><code><span>requested_time : string;</span></code>
+            </li>
+            <li id="type-ride_row.status" class="def record field anchored">
+              <a href="#type-ride_row.status" class="anchor"></a
+              ><code><span>status : string;</span></code>
+            </li>
+            <li id="type-ride_row.reason" class="def record field anchored">
+              <a href="#type-ride_row.reason" class="anchor"></a
+              ><code
+                ><span>reason : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-ride_row.vehicle_notes"
+              class="def record field anchored"
+            >
+              <a href="#type-ride_row.vehicle_notes" class="anchor"></a
+              ><code
+                ><span>vehicle_notes : <span>string option</span>;</span></code
+              >
+            </li>
+            <li id="type-ride_row.created_at" class="def record field anchored">
+              <a href="#type-ride_row.created_at" class="anchor"></a
+              ><code><span>created_at : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-password_row">
+          <a href="#type-password_row" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> password_row</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-password_row.id" class="def record field anchored">
+              <a href="#type-password_row.id" class="anchor"></a
+              ><code
+                ><span
+                  >id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-password_row.owner_id"
+              class="def record field anchored"
+            >
+              <a href="#type-password_row.owner_id" class="anchor"></a
+              ><code
+                ><span
+                  >owner_id :
+                  <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-password_row.owner_type"
+              class="def record field anchored"
+            >
+              <a href="#type-password_row.owner_type" class="anchor"></a
+              ><code><span>owner_type : string;</span></code>
+            </li>
+            <li
+              id="type-password_row.password_hash"
+              class="def record field anchored"
+            >
+              <a href="#type-password_row.password_hash" class="anchor"></a
+              ><code><span>password_hash : string;</span></code>
+            </li>
+            <li id="type-password_row.salt" class="def record field anchored">
+              <a href="#type-password_row.salt" class="anchor"></a
+              ><code
+                ><span>salt : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-password_row.last_used"
+              class="def record field anchored"
+            >
+              <a href="#type-password_row.last_used" class="anchor"></a
+              ><code
+                ><span>last_used : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-password_row.created_at"
+              class="def record field anchored"
+            >
+              <a href="#type-password_row.created_at" class="anchor"></a
+              ><code><span>created_at : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-rand_state">
+          <a href="#val-rand_state" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> rand_state :
+              <span class="xref-unresolved">Stdlib</span>.Random.State.t</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-v7_monotonic">
+          <a href="#val-v7_monotonic" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> v7_monotonic :
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span class="xref-unresolved">Uuidm</span>.t option</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-gen_uuid">
+          <a href="#val-gen_uuid" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> gen_uuid :
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <span class="xref-unresolved">Uuidm</span>.t</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-status_of_string">
+          <a href="#val-status_of_string" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> status_of_string :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <a href="../../Models/Ride/index.html#type-status"
+                >Models.Ride.status</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-string_of_status">
+          <a href="#val-string_of_status" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> string_of_status :
+              <span
+                ><a href="../../Models/Ride/index.html#type-status"
+                  >Models.Ride.status</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              string</span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-user_row_to_model">
+          <a href="#val-user_row_to_model" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> user_row_to_model :
+              <span
+                ><a href="#type-user_row">user_row</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <a href="../../Models/User/index.html#type-t"
+                >Models.User.t</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-driver_row_to_model">
+          <a href="#val-driver_row_to_model" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> driver_row_to_model :
+              <span
+                ><a href="#type-driver_row">driver_row</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <a href="../../Models/Driver/index.html#type-t"
+                >Models.Driver.t</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-ride_row_to_model">
+          <a href="#val-ride_row_to_model" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> ride_row_to_model :
+              <span
+                ><a href="#type-ride_row">ride_row</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <a href="../../Models/Ride/index.html#type-t"
+                >Models.Ride.t</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-password_row_to_model">
+          <a href="#val-password_row_to_model" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> password_row_to_model :
+              <span
+                ><a href="#type-password_row">password_row</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <a href="../../Models/Password/index.html#type-t"
+                >Models.Password.t</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-conversion_error">
+          <a href="#type-conversion_error" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> conversion_error</span
+            ><span> = <span>string list</span></span></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-user_model_to_insert_params">
+          <a href="#val-user_model_to_insert_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> user_model_to_insert_params :
+              <span
+                ><a href="../../Models/User/index.html#type-t">Models.User.t</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
+                  string * string * <span>string option</span> *
+                  <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-driver_model_to_insert_params">
+          <a href="#val-driver_model_to_insert_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> driver_model_to_insert_params :
+              <span
+                ><a href="../../Models/Driver/index.html#type-t"
+                  >Models.Driver.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
+                  string * string * <span>int option</span> *
+                  <span>string option</span> * bool,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-ride_model_to_insert_params">
+          <a href="#val-ride_model_to_insert_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> ride_model_to_insert_params :
+              <span
+                ><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>string option</span> *
+                  <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-password_model_to_insert_params"
+        >
+          <a href="#val-password_model_to_insert_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> password_model_to_insert_params
+              :
+              <span
+                ><a href="../../Models/Password/index.html#type-t"
+                  >Models.Password.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-user_model_to_update_params">
+          <a href="#val-user_model_to_update_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> user_model_to_update_params :
+              <span
+                ><a href="../../Models/User/index.html#type-t">Models.User.t</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
+                  string * string * <span>string option</span> *
+                  <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-driver_model_to_update_params">
+          <a href="#val-driver_model_to_update_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> driver_model_to_update_params :
+              <span
+                ><a href="../../Models/Driver/index.html#type-t"
+                  >Models.Driver.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
+                  string * string * <span>int option</span> *
+                  <span>string option</span>
+                  * bool * bool,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-driver_model_to_update_availability_params"
+        >
+          <a
+            href="#val-driver_model_to_update_availability_params"
+            class="anchor"
+          ></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              driver_model_to_update_availability_params :
+              <span
+                ><a href="../../Models/Driver/index.html#type-t"
+                  >Models.Driver.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * bool,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-ride_model_to_update_status_params"
+        >
+          <a href="#val-ride_model_to_update_status_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              ride_model_to_update_status_params :
+              <span
+                ><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-ride_model_to_assign_driver_params"
+        >
+          <a href="#val-ride_model_to_assign_driver_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              ride_model_to_assign_driver_params :
+              <span
+                ><a href="../../Models/Ride/index.html#type-t">Models.Ride.t</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-password_model_to_update_params"
+        >
+          <a href="#val-password_model_to_update_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> password_model_to_update_params
+              :
+              <span
+                ><a href="../../Models/Password/index.html#type-t"
+                  >Models.Password.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * <span>string option</span> * <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

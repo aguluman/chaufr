@@ -15,15 +15,15 @@ tags: [
   "peer-to-peer"
 ]
 homepage: "https://github.com/aguluman/chaufr"
-doc: ".aguluman.github.io/chaufr/"
+doc: "https://aguluman.github.io/chaufr/"
 bug-reports: "https://github.com/aguluman/chaufr/issues"
 depends: [
   "ocaml"
   "dune" {>= "3.20"}
   "dream"
   "mirage-crypto-rng"
-  "cstruct"
   "argon2"
+  "logs"
   "caqti-lwt"
   "ptime"
   "caqti-driver-postgresql"
@@ -38,6 +38,7 @@ depends: [
   "opentelemetry"
   "opentelemetry-client-ocurl"
   "opentelemetry-lwt"
+  "opentelemetry-cohttp-lwt"
   "alcotest"
   "alcotest-lwt"
   "odoc" {with-doc}

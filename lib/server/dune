@@ -2,9 +2,9 @@
  (public_name chaufr.server)
  (name server)
  (libraries
-  database
+  chaufr.server.database
+  chaufr.server.handlers
   dream
-  handlers
   lwt
   caqti
   caqti-lwt

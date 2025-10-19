@@ -51,6 +51,3 @@ That sentence packs a lot of architectural depth into a single line. Here's how 
 - Building observability into asynchronous flows
 - Avoiding tight coupling between services
 
----
-
-Would you like help sketching out a sample architecture diagram or event flow for one of your bounded contexts? I’d love to dive deeper into your platform’s design.

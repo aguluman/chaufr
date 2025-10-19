@@ -1,0 +1,248 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Metrics (chaufr.Config.Telemetry.Metrics)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../../index.html">Index</a> &#x00BB;
+      <a href="../../../index.html">chaufr</a> &#x00BB;
+      <a href="../../index.html">Config</a> &#x00BB;
+      <a href="../index.html">Telemetry</a> &#x00BB; Metrics
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Telemetry.Metrics</span></code>
+      </h1>
+      <p>Metrics helpers</p>
+    </header>
+    <div class="odoc-content">
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-counter">
+          <a href="#type-counter" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> counter</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-counter.name" class="def record field anchored">
+              <a href="#type-counter.name" class="anchor"></a
+              ><code><span>name : string;</span></code>
+            </li>
+            <li id="type-counter.description" class="def record field anchored">
+              <a href="#type-counter.description" class="anchor"></a
+              ><code><span>description : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-histogram">
+          <a href="#type-histogram" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> histogram</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-histogram.name" class="def record field anchored">
+              <a href="#type-histogram.name" class="anchor"></a
+              ><code><span>name : string;</span></code>
+            </li>
+            <li
+              id="type-histogram.description"
+              class="def record field anchored"
+            >
+              <a href="#type-histogram.description" class="anchor"></a
+              ><code><span>description : string;</span></code>
+            </li>
+            <li
+              id="type-histogram.boundaries"
+              class="def record field anchored"
+            >
+              <a href="#type-histogram.boundaries" class="anchor"></a
+              ><code
+                ><span>boundaries : <span>float list</span>;</span></code
+              >
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec type anchored" id="type-gauge">
+          <a href="#type-gauge" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> gauge</span><span> = </span
+            ><span>{</span></code
+          >
+          <ol>
+            <li id="type-gauge.name" class="def record field anchored">
+              <a href="#type-gauge.name" class="anchor"></a
+              ><code><span>name : string;</span></code>
+            </li>
+            <li id="type-gauge.description" class="def record field anchored">
+              <a href="#type-gauge.description" class="anchor"></a
+              ><code><span>description : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-create_counter">
+          <a href="#val-create_counter" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> create_counter :
+              <span
+                ><span class="label">name</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">description</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <a href="#type-counter">counter</a></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Create a counter metric</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-counter_add">
+          <a href="#val-counter_add" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> counter_add :
+              <span
+                ><a href="#type-counter">counter</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">value</span>:float
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">attributes</span>:<span
+                  ><span>(string * string)</span> list</span
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              unit</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Increment a counter</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-create_histogram">
+          <a href="#val-create_histogram" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> create_histogram :
+              <span
+                ><span class="label">name</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">description</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">boundaries</span>:<span>float list</span>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <a href="#type-histogram">histogram</a></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Create a histogram metric</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-histogram_record">
+          <a href="#val-histogram_record" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> histogram_record :
+              <span
+                ><a href="#type-histogram">histogram</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">value</span>:float
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">attributes</span>:<span
+                  ><span>(string * string)</span> list</span
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              unit</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Record a histogram value</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-create_gauge">
+          <a href="#val-create_gauge" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> create_gauge :
+              <span
+                ><span class="label">name</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">description</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <a href="#type-gauge">gauge</a></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Create a gauge metric</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-gauge_set">
+          <a href="#val-gauge_set" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> gauge_set :
+              <span
+                ><a href="#type-gauge">gauge</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">value</span>:float
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">attributes</span>:<span
+                  ><span>(string * string)</span> list</span
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              unit</span
+            ></code
+          >
+        </div>
+        <div class="spec-doc"><p>Set a gauge value</p></div>
+      </div>
+    </div>
+  </body>
+</html>

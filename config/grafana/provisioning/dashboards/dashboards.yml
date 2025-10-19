@@ -1,0 +1,18 @@
+# Grafana Dashboard Provisioning for Chaufr
+# Automatically loads dashboards from the dashboards directory
+
+apiVersion: 1
+
+providers:
+  # Default provider for JSON dashboards
+  - name: 'Chaufr Dashboards'
+    orgId: 1
+    folder: 'Chaufr'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: true
+

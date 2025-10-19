@@ -19,3 +19,33 @@
   alcotest-lwt)
  (preprocess
   (pps ppx_deriving.show ppx_deriving_yojson lwt_ppx)))
+
+(test
+ (name test_config_database)
+ (libraries chaufr.config unix)
+ (modules test_config_database))
+
+(test
+ (name test_config_server)
+ (libraries chaufr.config unix)
+ (modules test_config_server))
+
+(test
+ (name test_telemetry)
+ (modules test_telemetry)
+ (libraries chaufr.config logs))
+
+(test
+ (name test_handlers)
+ (modules test_handlers)
+ (libraries chaufr.server))
+
+(test
+ (name test_model)
+ (modules test_model)
+ (libraries chaufr.server.models))
+
+(rule
+ (alias runtest)
+ (action
+  (run ./test_telemetry.exe)))

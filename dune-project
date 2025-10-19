@@ -13,18 +13,19 @@
 
 (license Proprietary)
 
-(documentation .aguluman.github.io/chaufr/)
+(documentation https://aguluman.github.io/chaufr/)
 
 (package
  (name chaufr)
  (synopsis "Peer-to-peer luxury ride-hailing platform")
  (description "MVP for connecting car owners with vetted drivers")
- (depends 
-  ocaml 
+ (depends
+  ocaml
   dune
   dream
   mirage-crypto-rng
   argon2
+  logs
   caqti-lwt
   ptime
   caqti-driver-postgresql
@@ -39,9 +40,16 @@
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
+  opentelemetry-cohttp-lwt
   alcotest
   alcotest-lwt)
  (tags
-  ("driver-hailing" "personal-driver" "luxury-transportation" "ocaml-web" "azure-deployment" "chauffeur" "peer-to-peer")))
+  ("driver-hailing"
+   "personal-driver"
+   "luxury-transportation"
+   "ocaml-web"
+   "azure-deployment"
+   "chauffeur"
+   "peer-to-peer")))
 
 ; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html
