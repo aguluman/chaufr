@@ -8,6 +8,5 @@
   dream
   logs
   opentelemetry
-  opentelemetry.trace
   util)
  (modules http_metrics metrics_middleware rate_limiter database_metrics))

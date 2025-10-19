@@ -40,7 +40,6 @@
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
-  opentelemetry.trace
   opentelemetry-cohttp-lwt
   alcotest
   alcotest-lwt)
