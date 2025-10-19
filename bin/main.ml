@@ -126,20 +126,32 @@ let () =
         Printf.printf "Failed to initialize database: %s\n"
           (Connection.error_to_string err);
         Printf.printf "Starting server without database connection\n";
-        let interface, port = Util.Server_config.get_server_config () in
-        Printf.printf "Starting server on %s:%d\n" interface port;
-        Dream.run ~interface ~port (create_app_with_db ())
+        let server_config_result = Config.Server.get_validated_config () in
+        (match server_config_result with
+         | Ok server_config ->
+             let port, interface = Config.Server.get_network_params server_config in
+             Printf.printf "Starting server on %s:%d\n" interface port;
+             Dream.run ~interface ~port (create_app_with_db ())
+         | Error err ->
+             Printf.printf "Failed to get server config: %s\n" (Config.Server.error_to_string err);
+             exit 1)
     | Ok () -> (
         try
-          let interface, port = Util.Server_config.get_server_config () in
-          (* Setup graceful shutdown: schedule async DB close on SIGTERM *)
-          Sys.(
-            set_signal sigterm
-              (Signal_handle
-                 (fun _ ->
-                   Printf.printf "Received SIGTERM, shutting down gracefully...\n";
-                   Lwt.async (fun () -> Connection.close ()))));
-          Dream.run ~interface ~port (create_app_with_db ())
+          let server_config_result = Config.Server.get_validated_config () in
+          (match server_config_result with
+           | Ok server_config ->
+               let port, interface = Config.Server.get_network_params server_config in
+               (* Setup graceful shutdown: schedule async DB close on SIGTERM *)
+               Sys.(
+                 set_signal sigterm
+                   (Signal_handle
+                      (fun _ ->
+                        Printf.printf "Received SIGTERM, shutting down gracefully...\n";
+                        Lwt.async (fun () -> Connection.close ()))));
+               Dream.run ~interface ~port (create_app_with_db ())
+           | Error err ->
+               Printf.printf "Failed to get server config: %s\n" (Config.Server.error_to_string err);
+               exit 1)
         with exn ->
           Printf.printf "Failed to start server: %s\n" (Printexc.to_string exn);
           (* Ensure DB is closed before exiting *)

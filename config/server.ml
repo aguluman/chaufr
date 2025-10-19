@@ -301,7 +301,11 @@ let parse_network_config env =
 let parse_tls_config env =
   let default_tls = default_tls_config env in
   
-  let enabled = Parse.parse_bool "TLS_ENABLED" default_tls.enabled in
+  (* In Azure App Service, SSL is terminated at the front-end, so disable TLS in container *)
+  let is_azure = Sys.getenv_opt "WEBSITE_SITE_NAME" <> None in
+  let default_enabled = if is_azure then false else default_tls.enabled in
+  
+  let enabled = Parse.parse_bool "TLS_ENABLED" default_enabled in
   let certificate_path = Sys.getenv_opt "TLS_CERTIFICATE_PATH" in
   let private_key_path = Sys.getenv_opt "TLS_PRIVATE_KEY_PATH" in
   let certificate_chain_path = Sys.getenv_opt "TLS_CERTIFICATE_CHAIN_PATH" in
