@@ -11,4 +11,5 @@ _opam/
 #SQL Files
 sql/
 
+#docker-file
 docker-compose.yml

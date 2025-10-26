@@ -123,7 +123,6 @@ let build_uri config =
   Printf.sprintf "postgresql://%s:%s@%s:%d/%s" config.user config.password
     config.host config.port config.database
 
-
 (* Create a single connection *)
 let create_connection (uri : Uri.t) :
     ((module Caqti_lwt.CONNECTION), [> connection_error ]) result Lwt.t =
@@ -160,22 +159,15 @@ let create_pool config : (pool, [> connection_error ]) result Lwt.t =
 (* Get a connection from the pool *)
 let get_connection pool =
   let* () = Lwt_mutex.lock pool.mutex in
-  let queue_size = Queue.length pool.connections in
   let result =
     if Queue.is_empty pool.connections then (
       (* Create new connection if pool is empty *)
       let* conn_result = create_connection pool.uri in
       Lwt_mutex.unlock pool.mutex;
-      (* Emit pool metrics: 0 idle, assuming 1 active *)
-      Telemetry.Database_metrics.emit_pool_metrics ~active:1 ~idle:0 ~total:pool.max_size ();
       Lwt.return conn_result)
     else
       let connection = Queue.take pool.connections in
       Lwt_mutex.unlock pool.mutex;
-      (* Emit pool metrics *)
-      let idle = queue_size - 1 in
-      let active = pool.max_size - idle in
-      Telemetry.Database_metrics.emit_pool_metrics ~active ~idle ~total:pool.max_size ();
       Lwt.return (Ok connection)
   in
   result
@@ -185,12 +177,7 @@ let return_connection pool connection =
   let* () = Lwt_mutex.lock pool.mutex in
   if Queue.length pool.connections < pool.max_size then
     Queue.add connection pool.connections;
-  let queue_size = Queue.length pool.connections in
   Lwt_mutex.unlock pool.mutex;
-  (* Emit pool metrics *)
-  let idle = queue_size in
-  let active = pool.max_size - idle in
-  Telemetry.Database_metrics.emit_pool_metrics ~active ~idle ~total:pool.max_size ();
   Lwt.return ()
 
 (* Initialize the connection pool *)
@@ -241,9 +228,10 @@ let ping_database () : (string, [> connection_error ]) result Lwt.t =
       let* result = Connection.find ping_query () in
       match result with
       | Ok 1 -> Lwt.return "Database ping successful"
-      | Ok n -> 
+      | Ok n ->
           let src = Logs.Src.create "database.ping" in
-          Logs.warn ~src (fun m -> m "Database ping returned unexpected value: %d (expected 1)" n);
+          Logs.warn ~src (fun m ->
+              m "Database ping returned unexpected value: %d (expected 1)" n);
           Lwt.return "Database ping returned unexpected value"
       | Error err -> Lwt.fail (Caqti_error.Exn err))
 

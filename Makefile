@@ -12,23 +12,23 @@ fmt:
 
 .PHONY: build
 build:
-	dune build
+	@dune build
 
 .PHONY: run
-run: copy-odoc
-	dune exec chaufr --watch
+run: copy-odoc fmt
+	@dune exec chaufr --watch
 
 .PHONY: clean
 clean:
-	dune clean
+	@dune clean
 
 .PHONY: test
 test: 
-	dune test
+	@dune test
 
 .PHONY: docs-build copy-odoc
 docs-build:
-	dune build @doc
+	@dune build @doc
 
 copy-odoc: docs-build
 	@echo "Copying documentation to $(SITE_DIR)/"
@@ -40,7 +40,7 @@ copy-odoc: docs-build
 
 .PHONY: migrate-init
 migrate-init:
-	dune exec -- ./bin/migrate.exe init
+	@dune exec -- ./bin/migrate.exe init
 
 .PHONY: migrate-status
 migrate-status:
@@ -48,19 +48,19 @@ migrate-status:
 
 .PHONY: migrate-up
 migrate-up:
-	dune exec -- ./bin/migrate.exe up
+	@dune exec -- ./bin/migrate.exe up
 
 .PHONY: migrate-down
 migrate-down:
-	dune exec -- ./bin/migrate.exe down
+	@dune exec -- ./bin/migrate.exe down
 
 .PHONY: migrate-reset
 migrate-reset:
-	dune exec -- ./bin/migrate.exe reset
+	@dune exec -- ./bin/migrate.exe reset
 
 .PHONY: migrate-version
 migrate-version:
-	dune exec -- ./bin/migrate.exe version
+	@dune exec -- ./bin/migrate.exe version
 
 .PHONY: gen-all-migrations
 gen-all-migrations:
@@ -140,6 +140,4 @@ help:
 	@echo "  make new-sql            - Create new migration files"
 	@echo "  make gen-all-migrations - Generate OCaml from SQL migrations"
 	@echo ""
-	@echo "Telemetry:"
-	@echo "  make telemetry-ports    - Show telemetry service URLs and ports"
-	@echo "  make telemetry-test     - Generate 260 test requests for dashboards"
+

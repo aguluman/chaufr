@@ -4,16 +4,11 @@
  (libraries
   dream
   lwt
-  uri
-  unix
+  lwt.unix
   caqti
   caqti-driver-postgresql
   simple_dotenv
-  yojson
-  logs
   opentelemetry
   opentelemetry-client-ocurl
-  opentelemetry-lwt
-  opentelemetry-cohttp-lwt
-  chaufr.server.util)
- (modules database server telemetry))
+  opentelemetry-lwt)
+ (modules telemetry telemetry_middleware))

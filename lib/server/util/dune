@@ -11,15 +11,4 @@
   ptime.clock.os
   str
   unix)
- (modules
-  constants
-  password_hash
-  time
-  validation
-  server_config
-  i18n
-  environment
-  config_helpers
-  system_info
-  telemetry_helpers
-  parsing))
+ (modules constants password_hash time))
