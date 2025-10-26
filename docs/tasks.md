@@ -68,8 +68,8 @@
 
 
 ### Telemetry Configuration
-- [ ] 50. Complete `config/telemetry.ml` OpenTelemetry setup exported to Azure Monitor
-- [ ] 54. Add Azure Monitor integration settings
+- [x] 50. Complete `config/telemetry.ml` OpenTelemetry setup exported to Azure Monitor
+- [x] 54. Add Azure Monitor integration settings
 
 ---
 
