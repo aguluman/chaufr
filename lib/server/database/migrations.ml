@@ -98,22 +98,26 @@ let create_migration_table () : (unit, [> migration_error ]) result Lwt.t =
           match result with
           | Error err ->
               let error_msg = Caqti_error.show err in
-              Logs.err ~src (fun m -> m "Failed to create migration table: %s" error_msg);
+              Logs.err ~src (fun m ->
+                  m "Failed to create migration table: %s" error_msg);
               Lwt.return (Error (`Migration_error error_msg))
           | Ok () -> (
               (* create index separately to avoid multi-statement prepared SQL *)
               let* idx_result = Conn.exec create_index_query () in
               match idx_result with
               | Ok () ->
-                  Logs.info ~src (fun m -> m "Migration tracking table created successfully");
+                  Logs.info ~src (fun m ->
+                      m "Migration tracking table created successfully");
                   Lwt.return (Ok ())
               | Error err ->
                   let error_msg = Caqti_error.show err in
-                  Logs.err ~src (fun m -> m "Failed to create migration index: %s" error_msg);
+                  Logs.err ~src (fun m ->
+                      m "Failed to create migration index: %s" error_msg);
                   Lwt.return (Error (`Migration_error error_msg)))))
     (fun exn ->
       let error_msg = Printexc.to_string exn in
-      Logs.err ~src (fun m -> m "Exception creating migration table: %s" error_msg);
+      Logs.err ~src (fun m ->
+          m "Exception creating migration table: %s" error_msg);
       Lwt.return (Error (`Migration_error error_msg)))
 
 (* Check if a migration has been applied *)
@@ -185,7 +189,8 @@ let remove_migration_record migration_id :
           let* result = Conn.exec delete_query migration_id in
           match result with
           | Ok () ->
-              Logs.info ~src (fun m -> m "Removed migration record: %s" migration_id);
+              Logs.info ~src (fun m ->
+                  m "Removed migration record: %s" migration_id);
               Lwt.return (Ok ())
           | Error err ->
               Lwt.return (Error (`Migration_error (Caqti_error.show err)))))
@@ -241,7 +246,9 @@ let execute_migration migration direction :
     | Up -> "UP"
     | Down -> "DOWN"
   in
-  Logs.info ~src (fun m -> m "Executing migration %s (%s): %s" migration.id direction_str migration.name);
+  Logs.info ~src (fun m ->
+      m "Executing migration %s (%s): %s" migration.id direction_str
+        migration.name);
 
   let start_time = Unix.gettimeofday () in
 
@@ -329,7 +336,8 @@ let execute_migration migration direction :
           match res with
           | Error err ->
               let error_msg = Caqti_error.show err in
-              Logs.err ~src (fun m -> m "Migration %s failed: %s" migration.id error_msg);
+              Logs.err ~src (fun m ->
+                  m "Migration %s failed: %s" migration.id error_msg);
               Lwt.return (Error (`Migration_error error_msg))
           | Ok () -> go rest)
     in
@@ -348,11 +356,14 @@ let execute_migration migration direction :
               let execution_time_ms =
                 int_of_float ((end_time -. start_time) *. 1000.0)
               in
-              Logs.info ~src (fun m -> m "Migration %s executed successfully in %dms" migration.id execution_time_ms);
+              Logs.info ~src (fun m ->
+                  m "Migration %s executed successfully in %dms" migration.id
+                    execution_time_ms);
               Lwt.return (Ok execution_time_ms)))
     (fun exn ->
       let error_msg = Printexc.to_string exn in
-      Logs.err ~src (fun m -> m "Exception during migration %s: %s" migration.id error_msg);
+      Logs.err ~src (fun m ->
+          m "Exception during migration %s: %s" migration.id error_msg);
       Lwt.return (Error (`Migration_error error_msg)))
 
 (* Run a migration up *)
@@ -365,7 +376,8 @@ let migrate_up migration : (unit, [> migration_error ]) result Lwt.t =
       match is_applied with
       | Error err -> Lwt.return (Error err)
       | Ok true ->
-          Logs.info ~src (fun m -> m "Migration %s already applied, skipping" migration.id);
+          Logs.info ~src (fun m ->
+              m "Migration %s already applied, skipping" migration.id);
           Lwt.return (Ok ())
       | Ok false -> (
           let* execution_result = execute_migration migration Up in
@@ -379,7 +391,8 @@ let migrate_down migration : (unit, [> migration_error ]) result Lwt.t =
   match is_applied with
   | Error err -> Lwt.return (Error err)
   | Ok false ->
-      Logs.info ~src (fun m -> m "Migration %s not applied, cannot rollback" migration.id);
+      Logs.info ~src (fun m ->
+          m "Migration %s not applied, cannot rollback" migration.id);
       Lwt.return
         (Error (`Rollback_error ("Migration " ^ migration.id ^ " not applied")))
   | Ok true -> (
@@ -471,12 +484,12 @@ let run_migrations migrations direction :
         | Ok () -> run_remaining rest)
   in
 
-  Logs.info ~src (fun m -> 
-    m "Running %d migrations (%s)"
-      (List.length sorted_migrations)
-      (match direction with
-      | Up -> "UP"
-      | Down -> "DOWN"));
+  Logs.info ~src (fun m ->
+      m "Running %d migrations (%s)"
+        (List.length sorted_migrations)
+        (match direction with
+        | Up -> "UP"
+        | Down -> "DOWN"));
   run_remaining sorted_migrations
 
 (* Initialize migration system *)
