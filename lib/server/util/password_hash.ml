@@ -77,9 +77,9 @@ let parse_meta encoded =
           let parse_kv s =
             s |> String.split_on_char ','
             |> List.filter_map (fun kv ->
-                   match String.split_on_char '=' kv with
-                   | [ k; v ] -> Some (k, int_of_string v)
-                   | _ -> None)
+                match String.split_on_char '=' kv with
+                | [ k; v ] -> Some (k, int_of_string v)
+                | _ -> None)
           in
           let kvs = parse_kv params_part in
           let find k = List.assoc_opt k kvs in
@@ -87,7 +87,7 @@ let parse_meta encoded =
               Option.bind (find "t") (fun t_cost ->
                   Option.map (fun p -> (m_cost, t_cost, p)) (find "p")))
           |> Option.map (fun (m_cost, t_cost, parallelism) ->
-                 { default_params with m_cost; t_cost; parallelism })
+              { default_params with m_cost; t_cost; parallelism })
     | _ -> None
   with _ -> None
 
