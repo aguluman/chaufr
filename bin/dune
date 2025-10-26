@@ -9,6 +9,7 @@
   server
   client
   database
+  chaufr.config
   unix
   dream
   lwt
