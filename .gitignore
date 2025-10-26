@@ -13,6 +13,3 @@ sql/
 
 #docker-file
 docker-compose.yml
-
-#sql
-sql/
