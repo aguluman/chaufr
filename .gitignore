@@ -8,4 +8,8 @@ _opam/
 #Environment Files
 .env
 
+#docker-file
 docker-compose.yml
+
+#sql
+sql/
