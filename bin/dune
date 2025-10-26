@@ -3,12 +3,10 @@
  (public_name chaufr)
  (modules main)
  (libraries
-  chaufr.config
-  chaufr.server.util
-  chaufr.telemetry
   server
   client
   database
+  chaufr.config
   unix
   dream
   lwt
@@ -16,12 +14,8 @@
   caqti-lwt
   caqti-driver-postgresql
   simple_dotenv
-  logs
   opentelemetry
-  opentelemetry-client-ocurl
-  opentelemetry-lwt
-  opentelemetry.ambient-context
-  opentelemetry.ambient-context.lwt)
+  opentelemetry-client-ocurl)
  (preprocess
   (pps lwt_ppx)))
 
