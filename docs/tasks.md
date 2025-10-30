@@ -11,9 +11,9 @@
 ## 📋 Task Overview
 
 **Total Tasks:** 213
-**Completed:** 54
+**Completed:** 66
 **In Progress:** 0
-**Remaining:** 159
+**Remaining:** 147
 
 ---
 
@@ -101,20 +101,20 @@
 ## 2.1 WebAuthn/Passkeys Integration
 
 ### Core WebAuthn Implementation
-- [ ] 56. Install and configure `webauthn` OCaml package
-- [ ] 57. Implement `lib/server/handlers/auth.ml` base structure
-- [ ] 58. Implement WebAuthn registration options generation
-- [ ] 59. Add WebAuthn registration response verification
-- [ ] 60. Implement WebAuthn authentication options generation
-- [ ] 61. Add WebAuthn authentication response verification
+- [x] 56. Install and configure `webauthn` OCaml package
+- [x] 57. Implement `lib/server/handlers/auth.ml` base structure
+- [x] 58. Implement WebAuthn registration options generation (framework in place, needs client-side JS)
+- [x] 59. Add WebAuthn registration response verification (framework in place, needs client-side JS)
+- [x] 60. Implement WebAuthn authentication options generation (framework in place, needs client-side JS)
+- [x] 61. Add WebAuthn authentication response verification (framework in place, needs client-side JS)
 
 ### Passkey Storage System
 - [x] 62. Create `passkeys` table schema migration (`migrations/003_passkeys`)
-- [ ] 63. Implement passkey repository queries in `repository/passkey_queries.ml`
-- [ ] 64. Add passkey retrieval and lookup functions
-- [ ] 65. Implement credential counter management
-- [ ] 66. Add passkey deletion and cleanup utilities
-- [ ] 67. Create passkey service layer in `services/passkey_service.ml`
+- [x] 63. Implement passkey repository queries in `repository/passkey_queries.ml`
+- [x] 64. Add passkey retrieval and lookup functions
+- [x] 65. Implement credential counter management
+- [x] 66. Add passkey deletion and cleanup utilities
+- [x] 67. Create passkey service layer in `services/passkey_service.ml`
 
 ### Session Management
 - [x] 68. Create session constants in `util/constants.ml`
@@ -444,7 +444,7 @@
 
 ### Completion Rates by Phase
 - **Phase 1: Database & Core Infrastructure** - 55/55 tasks (100%) ✅
-- **Phase 2: Authentication & Security** - 5/42 tasks (12%) 🔄
+- **Phase 2: Authentication & Security** - 17/42 tasks (40%) 🔄
 - **Phase 3: Core Application Logic** - 6/38 tasks (16%) 🔄
 - **Phase 4: Frontend & Views** - 1/53 tasks (2%) 📝
 - **Phase 5: Integration & Polish** - 8/35 tasks (23%) 🔄

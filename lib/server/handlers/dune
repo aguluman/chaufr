@@ -8,6 +8,10 @@
   caqti
   caqti-driver-postgresql
   models
+  webauthn
   chaufr.server.services
-  chaufr.server.util)
+  chaufr.server.util
+  chaufr.server.repository)
+ (preprocess
+  (pps lwt_ppx))
  (modules auth drivers rides request))

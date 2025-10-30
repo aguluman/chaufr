@@ -13,6 +13,7 @@
   caqti-lwt.unix
   caqti-driver-postgresql
   simple_dotenv
+  base64
   chaufr.server.models
   chaufr.server.util)
  (modules connection migrations queries model_mappers))

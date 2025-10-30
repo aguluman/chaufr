@@ -12,8 +12,14 @@
   caqti-lwt.unix
   caqti-driver-postgresql
   simple_dotenv
+  base64
   chaufr.server.models
   chaufr.server.util
   chaufr.server.database
   chaufr.server.repository)
- (modules driver_service ride_service user_service password_service))
+ (modules
+  driver_service
+  ride_service
+  user_service
+  password_service
+  passkey_service))

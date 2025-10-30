@@ -47,6 +47,19 @@ type password_row = {
   created_at : string;
 }
 
+type passkey_row = {
+  id : Uuidm.t;
+  owner_id : Uuidm.t;
+  owner_type : string;
+  credential_id : string; (* bytea from DB, decoded to base64 string *)
+  public_key : string; (* bytea from DB, decoded to base64 string *)
+  sign_count : int32;
+  transports : string option;
+  display_name : string option;
+  last_used : string option;
+  created_at : string;
+}
+
 (* ------------------------
    Model mapping utilities
    ------------------------ *)
@@ -142,7 +155,32 @@ let password_row_to_model
     last_used;
   }
 
+let passkey_row_to_model (p : passkey_row) : Passkey.t =
+  {
+    id = Some (Uuidm.to_string p.id);
+    owner_id = Uuidm.to_string p.owner_id;
+    owner_type = p.owner_type;
+    credential_id = p.credential_id;
+    public_key = p.public_key;
+    sign_count = p.sign_count;
+    transports = p.transports;
+    display_name = p.display_name;
+    last_used = p.last_used;
+    created_at = Some p.created_at;
+  }
+
 type conversion_error = string list
+
+(* Base64 encoding/decoding helpers for binary data (bytea <-> base64 string) *)
+let base64_decode_binary (encoded : string) : (string, string) result =
+  match Base64.decode ~pad:true encoded with
+  | Ok decoded -> Ok decoded
+  | Error (`Msg msg) -> Error msg
+
+let base64_encode_binary (data : string) : (string, string) result =
+  match Base64.encode ~pad:true data with
+  | Ok encoded -> Ok encoded
+  | Error (`Msg msg) -> Error msg
 
 let user_model_to_insert_params (u : User.t) :
     ( Uuidm.t * string * string * string * string option * string option,
@@ -308,5 +346,83 @@ let password_model_to_update_params (p : Password.t) :
           let id = Option.get (Uuidm.of_string id_str) in
           let owner_id = Option.get (Uuidm.of_string p.owner_id) in
           Ok (id, owner_id, p.owner_type, p.password_hash, p.salt, p.last_used)
+      | Error errs -> Error errs)
+  | None -> Error [ "ID required for update" ]
+
+(* Passkey model conversion functions *)
+let passkey_model_to_insert_params (p : Passkey.t) :
+    ( Uuidm.t
+      * Uuidm.t
+      * string
+      * string
+      * string
+      * int32
+      * string option
+      * string option,
+      conversion_error )
+    result =
+  match Passkey.validate p with
+  | Ok () -> (
+      let id =
+        match p.id with
+        | Some s -> Option.get (Uuidm.of_string s)
+        | None -> gen_uuid ()
+      in
+      let owner_id = Option.get (Uuidm.of_string p.owner_id) in
+      (* credential_id and public_key are stored as Base64 strings in model,
+         decode to binary for database bytea storage *)
+      match
+        (base64_decode_binary p.credential_id, base64_decode_binary p.public_key)
+      with
+      | Ok cred_bytes, Ok pk_bytes ->
+          Ok
+            ( id,
+              owner_id,
+              p.owner_type,
+              cred_bytes,
+              pk_bytes,
+              p.sign_count,
+              p.transports,
+              p.display_name )
+      | Error msg, _ -> Error [ "Invalid credential_id: " ^ msg ]
+      | _, Error msg -> Error [ "Invalid public_key: " ^ msg ])
+  | Error errs -> Error errs
+
+let passkey_model_to_update_params (p : Passkey.t) :
+    ( Uuidm.t
+      * Uuidm.t
+      * string
+      * string
+      * string
+      * int32
+      * string option
+      * string option
+      * string option,
+      conversion_error )
+    result =
+  match p.id with
+  | Some id_str -> (
+      match Passkey.validate p with
+      | Ok () -> (
+          let id = Option.get (Uuidm.of_string id_str) in
+          let owner_id = Option.get (Uuidm.of_string p.owner_id) in
+          (* Decode Base64 strings to binary for bytea storage *)
+          match
+            ( base64_decode_binary p.credential_id,
+              base64_decode_binary p.public_key )
+          with
+          | Ok cred_bytes, Ok pk_bytes ->
+              Ok
+                ( id,
+                  owner_id,
+                  p.owner_type,
+                  cred_bytes,
+                  pk_bytes,
+                  p.sign_count,
+                  p.transports,
+                  p.display_name,
+                  p.last_used )
+          | Error msg, _ -> Error [ "Invalid credential_id: " ^ msg ]
+          | _, Error msg -> Error [ "Invalid public_key: " ^ msg ])
       | Error errs -> Error errs)
   | None -> Error [ "ID required for update" ]

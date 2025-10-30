@@ -58,7 +58,10 @@ Chaufr is a peer-to-peer luxury ride-hailing platform that allows car owners to 
 - Link users to drivers via ride requests.
 - Status updates (manual or simulated).
 
-### 6. Frontend Pages
+### 6. Pricing
+- Aggregate the prices from multiple ride-hailing applications (i.e bolt, in-drive, rida, uber etc) to estimate a fair price for each trip to share with the car-owner and driver.
+
+### 7. Frontend Pages
 
 - Home page with app description.
 - Driver listing page.

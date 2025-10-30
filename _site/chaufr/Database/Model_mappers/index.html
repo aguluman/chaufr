@@ -313,6 +313,100 @@
         </div>
       </div>
       <div class="odoc-spec">
+        <div class="spec type anchored" id="type-passkey_row">
+          <a href="#type-passkey_row" class="anchor"></a
+          ><code
+            ><span><span class="keyword">type</span> passkey_row</span
+            ><span> = </span><span>{</span></code
+          >
+          <ol>
+            <li id="type-passkey_row.id" class="def record field anchored">
+              <a href="#type-passkey_row.id" class="anchor"></a
+              ><code
+                ><span
+                  >id : <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-passkey_row.owner_id"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.owner_id" class="anchor"></a
+              ><code
+                ><span
+                  >owner_id :
+                  <span class="xref-unresolved">Uuidm</span>.t;</span
+                ></code
+              >
+            </li>
+            <li
+              id="type-passkey_row.owner_type"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.owner_type" class="anchor"></a
+              ><code><span>owner_type : string;</span></code>
+            </li>
+            <li
+              id="type-passkey_row.credential_id"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.credential_id" class="anchor"></a
+              ><code><span>credential_id : string;</span></code>
+            </li>
+            <li
+              id="type-passkey_row.public_key"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.public_key" class="anchor"></a
+              ><code><span>public_key : string;</span></code>
+            </li>
+            <li
+              id="type-passkey_row.sign_count"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.sign_count" class="anchor"></a
+              ><code><span>sign_count : int32;</span></code>
+            </li>
+            <li
+              id="type-passkey_row.transports"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.transports" class="anchor"></a
+              ><code
+                ><span>transports : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-passkey_row.display_name"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.display_name" class="anchor"></a
+              ><code
+                ><span>display_name : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-passkey_row.last_used"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.last_used" class="anchor"></a
+              ><code
+                ><span>last_used : <span>string option</span>;</span></code
+              >
+            </li>
+            <li
+              id="type-passkey_row.created_at"
+              class="def record field anchored"
+            >
+              <a href="#type-passkey_row.created_at" class="anchor"></a
+              ><code><span>created_at : string;</span></code>
+            </li>
+          </ol>
+          <code><span>}</span></code>
+        </div>
+      </div>
+      <div class="odoc-spec">
         <div class="spec value anchored" id="val-rand_state">
           <a href="#val-rand_state" class="anchor"></a
           ><code
@@ -449,11 +543,58 @@
         </div>
       </div>
       <div class="odoc-spec">
+        <div class="spec value anchored" id="val-passkey_row_to_model">
+          <a href="#val-passkey_row_to_model" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> passkey_row_to_model :
+              <span
+                ><a href="#type-passkey_row">passkey_row</a>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <a href="../../Models/Passkey/index.html#type-t"
+                >Models.Passkey.t</a
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
         <div class="spec type anchored" id="type-conversion_error">
           <a href="#type-conversion_error" class="anchor"></a
           ><code
             ><span><span class="keyword">type</span> conversion_error</span
             ><span> = <span>string list</span></span></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-base64_decode_binary">
+          <a href="#val-base64_decode_binary" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> base64_decode_binary :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span>(string, string)</span>
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-base64_encode_binary">
+          <a href="#val-base64_encode_binary" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> base64_encode_binary :
+              <span>string <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span>(string, string)</span>
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
           >
         </div>
       </div>
@@ -714,6 +855,64 @@
                   >(<span class="xref-unresolved">Uuidm</span>.t *
                   <span class="xref-unresolved">Uuidm</span>.t * string * string
                   * <span>string option</span> * <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-passkey_model_to_insert_params"
+        >
+          <a href="#val-passkey_model_to_insert_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> passkey_model_to_insert_params :
+              <span
+                ><a href="../../Models/Passkey/index.html#type-t"
+                  >Models.Passkey.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * string * int32 * <span>string option</span> *
+                  <span>string option</span>,
+                  <a href="#type-conversion_error">conversion_error</a>)</span
+                >
+                <span class="xref-unresolved">Stdlib</span>.result</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-passkey_model_to_update_params"
+        >
+          <a href="#val-passkey_model_to_update_params" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> passkey_model_to_update_params :
+              <span
+                ><a href="../../Models/Passkey/index.html#type-t"
+                  >Models.Passkey.t</a
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * string * int32 * <span>string option</span> *
+                  <span>string option</span> * <span>string option</span>,
                   <a href="#type-conversion_error">conversion_error</a>)</span
                 >
                 <span class="xref-unresolved">Stdlib</span>.result</span

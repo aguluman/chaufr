@@ -37,6 +37,7 @@
   yojson
   ppx_deriving
   ppx_deriving_yojson
+  webauthn
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
