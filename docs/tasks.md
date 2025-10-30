@@ -1,18 +1,19 @@
 # Chaufr MVP Development Tasks
 
-**Version:** 1.0  
+**Version:** 2.0  
 **Created:** August 23, 2025  
+**Last Updated:** October 30, 2025  
 **Status:** In Progress  
-**Current Phase:** Phase 1 - Database & Core Infrastructure  
+**Current Phase:** Phase 2 - Authentication & Security  
 
 ---
 
 ## 📋 Task Overview
 
-**Total Tasks:** 157
-**Completed:** 32
+**Total Tasks:** 213
+**Completed:** 54
 **In Progress:** 0
-**Remaining:** 125
+**Remaining:** 159
 
 ---
 
@@ -27,12 +28,15 @@
 
 ### Database Queries Implementation  
 - [x] 4. Create `lib/server/database/queries.ml` base structure
-- [x] 5. Implement prepared statements for `users` table CRUD operations
-- [x] 6. Implement prepared statements for `drivers` table CRUD operations
-- [x] 7. Implement prepared statements for `rides` table CRUD operations
+- [x] 5. Implement prepared statements for `users` table CRUD operations (via `repository/user_queries.ml`)
+- [x] 6. Implement prepared statements for `drivers` table CRUD operations (via `repository/driver_queries.ml`)
+- [x] 7. Implement prepared statements for `rides` table CRUD operations (via `repository/ride_queries.ml`)
 - [x] 8. Add query parameter binding utilities
-- [x] 9. Implement query result mapping functions
+- [x] 9. Implement query result mapping functions (via `database/model_mappers.ml`)
 - [x] 10. Add query error handling and logging
+- [x] 11. Implement password queries in `repository/password_queries.ml`
+- [x] 12. Create repository layer structure with query modules
+- [x] 13. Add database row types and model conversions
 
 ### Database Migration System
 - [x] 14. Create `lib/server/database/migrations.ml` framework
@@ -63,13 +67,32 @@
 - [x] 31. Implement `User` model database serialization
 - [x] 32. Implement `Driver` model database serialization
 - [x] 33. Implement `Ride` model database serialization
-- [x] 34. Add timestamp handling utilities
+- [x] 34. Add timestamp handling utilities (`util/time.ml`)
 - [x] 35. Create model conversion error handling
+- [x] 36. Implement `Password` model and database serialization
+- [x] 37. Add UUID generation utilities (v7 monotonic)
+- [x] 38. Create database row type definitions in `model_mappers.ml`
 
+### Service Layer Implementation
+- [x] 39. Create `services/user_service.ml` with CRUD operations
+- [x] 40. Create `services/driver_service.ml` with CRUD operations
+- [x] 41. Create `services/ride_service.ml` with CRUD operations
+- [x] 42. Create `services/password_service.ml` for authentication
+- [x] 43. Implement Argon2 password hashing in `util/password_hash.ml`
+- [x] 44. Add password verification and authentication logic
+- [x] 45. Implement service-layer error handling
 
 ### Telemetry Configuration
-- [x] 50. Complete `config/telemetry.ml` OpenTelemetry setup exported to Azure Monitor
-- [x] 54. Add Azure Monitor integration settings
+- [x] 46. Complete `config/telemetry.ml` OpenTelemetry setup
+- [x] 47. Implement Azure Monitor connection string parsing
+- [x] 48. Add OTLP exporter configuration
+- [x] 49. Create telemetry initialization and shutdown functions
+- [x] 50. Implement span creation with automatic timing
+- [x] 51. Add event logging utilities
+- [x] 52. Create `config/telemetry_middleware.ml` for Dream integration
+- [x] 53. Implement request/response attribute extraction
+- [x] 54. Add trace middleware for HTTP requests
+- [x] 55. Integrate telemetry with main application in `bin/main.ml`
 
 ---
 
@@ -78,54 +101,61 @@
 ## 2.1 WebAuthn/Passkeys Integration
 
 ### Core WebAuthn Implementation
-- [ ] 55. Install and configure `webauthn` OCaml package
-- [ ] 56. Create `lib/server/handlers/auth.ml` base structure
-- [ ] 57. Implement WebAuthn registration options generation
-- [ ] 58. Add WebAuthn registration response verification
-- [ ] 59. Implement WebAuthn authentication options generation
-- [ ] 60. Add WebAuthn authentication response verification
+- [ ] 56. Install and configure `webauthn` OCaml package
+- [ ] 57. Implement `lib/server/handlers/auth.ml` base structure
+- [ ] 58. Implement WebAuthn registration options generation
+- [ ] 59. Add WebAuthn registration response verification
+- [ ] 60. Implement WebAuthn authentication options generation
+- [ ] 61. Add WebAuthn authentication response verification
 
 ### Passkey Storage System
-- [ ] 61. Create `user_credentials` table schema for passkeys
-- [ ] 62. Implement passkey storage in PostgreSQL
-- [ ] 63. Add passkey retrieval and lookup functions
-- [ ] 64. Implement credential counter management
-- [ ] 65. Add passkey deletion and cleanup utilities
+- [x] 62. Create `passkeys` table schema migration (`migrations/003_passkeys`)
+- [ ] 63. Implement passkey repository queries in `repository/passkey_queries.ml`
+- [ ] 64. Add passkey retrieval and lookup functions
+- [ ] 65. Implement credential counter management
+- [ ] 66. Add passkey deletion and cleanup utilities
+- [ ] 67. Create passkey service layer in `services/passkey_service.ml`
 
 ### Session Management
-- [ ] 66. Integrate Dream session management with WebAuthn
-- [ ] 67. Implement secure session creation and validation
-- [ ] 68. Add session timeout and renewal logic
-- [ ] 69. Create session invalidation utilities
-- [ ] 70. Implement concurrent session management
+- [x] 68. Create session constants in `util/constants.ml`
+- [ ] 69. Integrate Dream session management with WebAuthn
+- [ ] 70. Implement secure session creation and validation
+- [ ] 71. Add session timeout and renewal logic
+- [ ] 72. Create session invalidation utilities
+- [ ] 73. Implement concurrent session management
 
 ### Authentication Fallback
-- [ ] 71. Add traditional password hashing utilities
-- [ ] 72. Implement email/password authentication flow
-- [ ] 73. Create password reset functionality
-- [ ] 74. Add account verification email system
-- [ ] 75. Implement account recovery mechanisms
+- [x] 74. Add traditional password hashing utilities (`util/password_hash.ml`)
+- [x] 75. Implement password storage with Argon2
+- [ ] 76. Implement email/password authentication flow in `handlers/auth.ml`
+- [ ] 77. Create user signup handler with password creation
+- [ ] 78. Implement login handler with password verification
+- [ ] 79. Create password reset functionality
+- [ ] 80. Add account verification email system
+- [ ] 81. Implement account recovery mechanisms
 
 ## 2.2 Security Middleware
 
 ### CSRF Protection
-- [ ] 76. Implement CSRF token generation
-- [ ] 77. Add CSRF token validation middleware
-- [ ] 78. Integrate CSRF protection with forms
-- [ ] 79. Create CSRF error handling
+- [ ] 82. Implement CSRF token generation
+- [ ] 83. Add CSRF token validation middleware
+- [ ] 84. Integrate CSRF protection with forms
+- [ ] 85. Create CSRF error handling
 
 ### Input Validation & Sanitization
-- [ ] 80. Create comprehensive input sanitization utilities
-- [ ] 81. Add SQL injection prevention measures
-- [ ] 82. Implement XSS protection for user inputs
-- [ ] 83. Add file upload security validation
+- [x] 86. Add SQL injection prevention (using Caqti parameterized queries)
+- [ ] 87. Create comprehensive input sanitization utilities
+- [ ] 88. Implement XSS protection for user inputs
+- [ ] 89. Add file upload security validation
+- [ ] 90. Implement request body size validation
 
 ### Security Headers & Policies
-- [ ] 84. Implement HSTS headers
-- [ ] 85. Add Content Security Policy (CSP) headers
-- [ ] 86. Configure X-Frame-Options protection
-- [ ] 87. Add rate limiting middleware for authentication
-- [ ] 88. Implement request size limits
+- [ ] 91. Implement HSTS headers
+- [ ] 92. Add Content Security Policy (CSP) headers
+- [ ] 93. Configure X-Frame-Options protection
+- [ ] 94. Add rate limiting middleware for authentication
+- [ ] 95. Implement request size limits
+- [ ] 96. Add security headers middleware to Dream pipeline
 
 ---
 
@@ -134,49 +164,60 @@
 ## 3.1 Request Handlers Implementation
 
 ### Ride Management Handlers
-- [ ] 89. Implement `lib/server/handlers/rides.ml` base structure
-- [ ] 90. Add ride request creation handler
-- [ ] 91. Implement ride request listing handler
-- [ ] 92. Add ride status update handler
-- [ ] 93. Implement ride cancellation handler
-- [ ] 94. Add ride history retrieval handler
+- [ ] 97. Implement `lib/server/handlers/rides.ml` base structure (file exists but empty)
+- [ ] 98. Add ride request creation handler
+- [ ] 99. Implement ride request listing handler
+- [ ] 100. Add ride status update handler
+- [ ] 101. Implement ride cancellation handler
+- [ ] 102. Add ride history retrieval handler
+- [ ] 103. Implement driver assignment handler
+- [ ] 104. Add ride search and filtering
 
 ### Driver Management Handlers
-- [ ] 95. Create `lib/server/handlers/drivers.ml` structure
-- [ ] 96. Implement driver profile creation handler
-- [ ] 97. Add driver listing with filtering handler
-- [ ] 98. Implement driver availability update handler
-- [ ] 99. Add driver profile update handler
-- [ ] 100. Create driver verification status handler
+- [ ] 105. Implement `lib/server/handlers/drivers.ml` structure (file exists but empty)
+- [ ] 106. Implement driver profile creation handler
+- [ ] 107. Add driver listing with filtering handler
+- [ ] 108. Implement driver availability update handler
+- [ ] 109. Add driver profile update handler
+- [ ] 110. Create driver verification status handler
+- [ ] 111. Add driver search functionality
 
 ### HTTP Request Utilities
-- [ ] 101. Implement `lib/server/handlers/request.ml` utilities
-- [ ] 102. Add request parameter extraction functions
-- [ ] 103. Implement response formatting utilities
-- [ ] 104. Add HTTP status code helpers
-- [ ] 105. Create request logging middleware
+- [ ] 112. Implement `lib/server/handlers/request.ml` utilities (file exists but empty)
+- [ ] 113. Add request parameter extraction functions
+- [ ] 114. Implement response formatting utilities (JSON/HTML)
+- [ ] 115. Add HTTP status code helpers
+- [ ] 116. Create request validation utilities
+- [ ] 117. Add error response formatting
 
 ## 3.2 Router Integration
 
 ### Route Implementation
-- [ ] 106. Complete `lib/server/router.ml` implementation
-- [ ] 107. Add home page route (`GET /`)
-- [ ] 108. Implement authentication routes (`/auth/*`)
-- [ ] 109. Add driver listing routes (`GET /drivers`)
-- [ ] 110. Implement ride request routes (`/request`, `/api/rides`)
-- [ ] 111. Add user dashboard route (`GET /dashboard`)
+- [ ] 118. Complete `lib/server/router.ml` implementation (currently commented out)
+- [ ] 119. Add home page route (`GET /`)
+- [ ] 120. Implement authentication routes (`POST /auth/signup`, `POST /auth/login`, `GET /auth/logout`)
+- [ ] 121. Add driver listing routes (`GET /drivers`, `GET /drivers/:id`)
+- [ ] 122. Implement ride request routes (`GET /request`, `POST /api/rides`)
+- [ ] 123. Add user dashboard route (`GET /dashboard`)
+- [ ] 124. Implement API endpoints for ride management
+- [ ] 125. Add static asset serving routes
 
 ### Route Middleware Integration
-- [ ] 112. Integrate authentication middleware with protected routes
-- [ ] 113. Add CSRF protection to form routes
-- [ ] 114. Implement rate limiting for API endpoints
-- [ ] 115. Add request logging to all routes
+- [x] 126. Add Dream logger middleware
+- [x] 127. Integrate telemetry middleware with all routes
+- [ ] 128. Integrate authentication middleware with protected routes
+- [ ] 129. Add CSRF protection to form routes
+- [ ] 130. Implement rate limiting for API endpoints
+- [ ] 131. Add request logging with OpenTelemetry spans
+- [ ] 132. Create middleware stack ordering
 
 ### Main Application Integration
-- [ ] 116. Update `bin/main.ml` to integrate new router
-- [ ] 117. Merge health check routes with application routes
-- [ ] 118. Add graceful shutdown handling
-- [ ] 119. Implement startup health checks
+- [x] 133. Integrate telemetry initialization in `bin/main.ml`
+- [x] 134. Add database connection initialization
+- [x] 135. Implement health check routes
+- [ ] 136. Merge router with health checks
+- [ ] 137. Add graceful shutdown handling
+- [ ] 138. Implement startup health checks and readiness probes
 
 ---
 
@@ -185,62 +226,76 @@
 ## 4.1 View Rendering System
 
 ### Layout Implementation
-- [ ] 120. Implement `lib/server/views/_layouts/base.ml`
-- [ ] 121. Create `lib/server/views/_layouts/main.ml`
-- [ ] 122. Add `lib/server/views/_layouts/auth.ml`
-- [ ] 123. Integrate existing CSS assets in layouts
-- [ ] 124. Add responsive meta tags and viewport configuration
+- [ ] 139. Implement `lib/client/views/_layouts/base.ml` (file exists but empty)
+- [ ] 140. Create `lib/client/views/_layouts/main.ml` (file exists but empty)
+- [ ] 141. Add `lib/client/views/_layouts/auth.ml` (file exists but empty)
+- [ ] 142. Integrate existing CSS assets (`static/css/app.css`, `color.css`, `tv.css`)
+- [ ] 143. Add responsive meta tags and viewport configuration
+- [ ] 144. Create layout module structure in `views/_layouts/layouts.ml`
 
 ### Page Views Implementation  
-- [ ] 125. Complete `lib/server/views/pages/home.ml` landing page
-- [ ] 126. Implement `lib/server/views/pages/dashboard.ml`
-- [ ] 127. Create `lib/server/views/pages/drivers.ml` listing page
-- [ ] 128. Add `lib/server/views/pages/request.ml` form page
-- [ ] 129. Implement authentication pages (login/register)
+- [ ] 145. Complete `lib/client/views/pages/home.ml` landing page (file exists but empty)
+- [ ] 146. Implement `lib/client/views/pages/dashboard.ml` (file exists but empty)
+- [ ] 147. Create `lib/client/views/pages/drivers.ml` listing page (file exists but empty)
+- [ ] 148. Add `lib/client/views/pages/request.ml` form page (file exists but empty)
+- [ ] 149. Implement authentication pages (signup/login)
+- [ ] 150. Create pages module structure
 
 ### Component System Enhancement
-- [ ] 130. Extend existing component system for form elements
-- [ ] 131. Create navigation components
-- [ ] 132. Implement user profile components
-- [ ] 133. Add ride status components
-- [ ] 134. Create driver card components
+- [ ] 151. Implement component system in `views/_components/components.ml`
+- [ ] 152. Create form input components
+- [ ] 153. Create navigation components
+- [ ] 154. Implement user profile components
+- [ ] 155. Add ride status components
+- [ ] 156. Create driver card components
+- [ ] 157. Add button and CTA components
 
 ## 4.2 Progressive Web App Implementation
 
 ### PWA Manifest & Configuration
-- [ ] 135. Create `static/manifest.json` PWA manifest
-- [ ] 136. Add PWA icons and splash screens
-- [ ] 137. Configure installability criteria
-- [ ] 138. Add theme color and display mode settings
+- [ ] 158. Create `static/manifest.json` PWA manifest
+- [ ] 159. Add PWA icons (multiple sizes for different devices)
+- [ ] 160. Add splash screens for iOS and Android
+- [ ] 161. Configure installability criteria
+- [ ] 162. Add theme color and display mode settings
+- [ ] 163. Test PWA installation on mobile devices
 
 ### Service Worker Implementation
-- [ ] 139. Create `static/sw.js` service worker
-- [ ] 140. Implement asset caching strategy
-- [ ] 141. Add offline fallback pages
-- [ ] 142. Create cache update mechanisms
-- [ ] 143. Implement push notification foundation
+- [ ] 164. Create `static/sw.js` service worker
+- [ ] 165. Implement asset caching strategy (Cache-First for static assets)
+- [ ] 166. Add offline fallback pages
+- [ ] 167. Create cache update mechanisms
+- [ ] 168. Implement background sync for ride requests
+- [ ] 169. Add push notification foundation for ride updates
+- [ ] 170. Test service worker lifecycle
 
 ### Frontend JavaScript Enhancement
-- [ ] 144. Enhance `static/js/app.js` with PWA utilities
-- [ ] 145. Add WebAuthn client-side JavaScript
-- [ ] 146. Implement installation prompt handling
-- [ ] 147. Add offline detection and UI updates
-- [ ] 148. Create form submission enhancement scripts
+- [ ] 171. Enhance `static/js/app.js` with PWA utilities
+- [ ] 172. Add WebAuthn client-side JavaScript
+- [ ] 173. Implement installation prompt handling
+- [ ] 174. Add offline detection and UI updates
+- [ ] 175. Create form submission enhancement scripts
+- [ ] 176. Add client-side validation
+- [ ] 177. Implement dynamic UI updates without page reload
 
 ## 4.3 Frontend Asset Organization
 
 ### CSS Styling System
-- [ ] 149. Organize `static/css/app.css` main application styles
-- [ ] 150. Enhance `static/css/page/style.css` page-specific styles
-- [ ] 151. Integrate existing color system and TV effects
-- [ ] 152. Add responsive breakpoints and mobile-first design
-- [ ] 153. Create component-specific stylesheets
+- [ ] 178. Organize `static/css/app.css` main application styles
+- [ ] 179. Enhance `static/css/page/style.css` page-specific styles
+- [ ] 180. Integrate existing color system (`static/css/color.css`)
+- [ ] 181. Integrate TV effects (`static/css/tv.css`)
+- [ ] 182. Add responsive breakpoints and mobile-first design
+- [ ] 183. Create component-specific stylesheets
+- [ ] 184. Optimize CSS for production (minification)
 
 ### Client-Side Assets Management
-- [ ] 154. Implement `lib/client/assets.ml` asset serving utilities
-- [ ] 155. Add asset fingerprinting for cache busting
-- [ ] 156. Create asset optimization pipeline
-- [ ] 157. Integrate with Azure Blob Storage for production assets
+- [x] 185. Implement `lib/client/assets.ml` asset serving utilities (file exists)
+- [ ] 186. Add asset fingerprinting for cache busting
+- [ ] 187. Create asset optimization pipeline
+- [ ] 188. Integrate with Azure Blob Storage for production assets
+- [ ] 189. Add fonts management (`static/fonts/`)
+- [ ] 190. Optimize image assets
 
 ---
 
@@ -249,42 +304,57 @@
 ## 5.1 OpenTelemetry Integration
 
 ### Tracing Implementation
-- [ ] 158. Add request tracing to all handlers
-- [ ] 159. Implement database query tracing
-- [ ] 160. Add authentication flow tracing
-- [ ] 161. Create custom span attributes for business logic
+- [x] 191. Add request tracing middleware for HTTP requests
+- [ ] 192. Add detailed request tracing to all handlers
+- [ ] 193. Implement database query tracing
+- [ ] 194. Add authentication flow tracing
+- [ ] 195. Create custom span attributes for business logic
+- [ ] 196. Add distributed tracing for external API calls
 
 ### Metrics & Monitoring
-- [ ] 162. Implement request count and duration metrics
-- [ ] 163. Add database connection pool metrics
-- [ ] 164. Create user registration and login metrics
-- [ ] 165. Add ride request success/failure metrics
+- [x] 197. Implement request count and duration metrics (via telemetry middleware)
+- [ ] 198. Add database connection pool metrics
+- [ ] 199. Create user registration and login metrics
+- [ ] 200. Add ride request success/failure metrics
+- [ ] 201. Implement custom business metrics
+- [ ] 202. Add performance monitoring dashboards
 
 ### Logging Enhancement
-- [ ] 166. Implement structured logging throughout application
-- [ ] 167. Add error tracking and alerting
-- [ ] 168. Create audit logging for sensitive operations
-- [ ] 169. Add performance bottleneck identification
+- [x] 203. Implement structured logging with OpenTelemetry
+- [x] 204. Add request/response logging middleware
+- [ ] 205. Add error tracking and alerting
+- [ ] 206. Create audit logging for sensitive operations
+- [ ] 207. Add performance bottleneck identification
+- [ ] 208. Implement log aggregation strategy
 
 ## 5.2 Testing Implementation
 
 ### Unit Testing
-- [ ] 170. Complete database layer unit tests
-- [ ] 171. Add model validation unit tests
-- [ ] 172. Implement handler unit tests
-- [ ] 173. Create authentication flow unit tests
+- [x] 209. Create database test suite in `test/test_database.ml`
+- [x] 210. Add connection pool stress tests
+- [x] 211. Add query performance benchmarks
+- [x] 212. Add migration rollback/forward testing
+- [ ] 213. Complete database layer unit tests
+- [ ] 214. Add model validation unit tests
+- [ ] 215. Implement handler unit tests
+- [ ] 216. Create authentication flow unit tests
+- [ ] 217. Add service layer unit tests
 
 ### Integration Testing  
-- [ ] 174. Add end-to-end authentication flow tests
-- [ ] 175. Implement ride request flow integration tests
-- [ ] 176. Add database migration testing
-- [ ] 177. Create API endpoint integration tests
+- [ ] 218. Add end-to-end authentication flow tests
+- [ ] 219. Implement ride request flow integration tests
+- [x] 220. Add database migration testing
+- [ ] 221. Create API endpoint integration tests
+- [ ] 222. Test WebAuthn registration and authentication flows
+- [ ] 223. Add integration tests for password authentication
 
 ### Performance Testing
-- [ ] 178. Implement load testing for critical endpoints
-- [ ] 179. Add database query performance tests
-- [ ] 180. Create WebAuthn performance benchmarks
-- [ ] 181. Add memory usage and leak detection tests
+- [x] 224. Implement connection pool stress tests
+- [x] 225. Add database query performance benchmarks
+- [ ] 226. Implement load testing for critical endpoints
+- [ ] 227. Create WebAuthn performance benchmarks
+- [ ] 228. Add memory usage and leak detection tests
+- [ ] 229. Test concurrent user scenarios
 
 ---
 
@@ -293,93 +363,202 @@
 ## 6.1 Production Readiness
 
 ### Environment Configuration
-- [ ] 182. Add production environment configuration
-- [ ] 183. Implement staging environment setup
-- [ ] 184. Create environment-specific database migrations
-- [ ] 185. Add production logging and monitoring configuration
+- [x] 230. Add environment configuration via `.env` file (using `simple_dotenv`)
+- [x] 231. Implement environment detection (production/staging/development)
+- [ ] 232. Create staging environment setup
+- [ ] 233. Add environment-specific database configurations
+- [x] 234. Add production logging and monitoring configuration (telemetry)
+- [ ] 235. Document required environment variables
 
 ### Performance Optimization
-- [ ] 186. Implement database query optimization
-- [ ] 187. Add response caching where appropriate
-- [ ] 188. Optimize asset loading and compression
-- [ ] 189. Implement database connection pooling tuning
+- [x] 236. Implement database connection pooling with Caqti
+- [ ] 237. Implement database query optimization
+- [ ] 238. Add response caching where appropriate
+- [ ] 239. Optimize asset loading and compression
+- [ ] 240. Tune database connection pool parameters
+- [ ] 241. Add HTTP/2 support for better performance
+- [ ] 242. Implement lazy loading for assets
 
 ### Error Handling & Recovery
-- [ ] 190. Add comprehensive error recovery mechanisms
-- [ ] 191. Implement graceful degradation for service failures  
-- [ ] 192. Add circuit breaker patterns for external dependencies
-- [ ] 193. Create automated health check and recovery systems
+- [x] 243. Add error handling in database layer
+- [x] 244. Implement Result-based error handling in services
+- [ ] 245. Add comprehensive error recovery mechanisms
+- [ ] 246. Implement graceful degradation for service failures  
+- [ ] 247. Add circuit breaker patterns for external dependencies
+- [ ] 248. Create automated health check and recovery systems
+- [ ] 249. Add retry logic for transient failures
 
 ## 6.2 Azure Integration
 
 ### Monitoring & Observability
-- [ ] 194. Set up Azure Monitor dashboard
-- [ ] 195. Configure Application Insights integration
-- [ ] 196. Add custom telemetry events for business metrics
-- [ ] 197. Implement alerting for critical system events
+- [x] 250. Configure OpenTelemetry for Azure Monitor export
+- [x] 251. Parse Azure Monitor connection strings
+- [ ] 252. Set up Azure Monitor dashboard
+- [ ] 253. Configure Application Insights integration
+- [ ] 254. Add custom telemetry events for business metrics
+- [ ] 255. Implement alerting for critical system events
+- [ ] 256. Create monitoring runbooks and playbooks
+- [ ] 257. Set up log analytics workspace
 
 ### Storage & CDN
-- [ ] 198. Integrate Azure Blob Storage for file uploads
-- [ ] 199. Configure Azure Front Door for CDN and WAF
-- [ ] 200. Add asset optimization for Azure CDN
-- [ ] 201. Implement backup and disaster recovery procedures
+- [ ] 258. Integrate Azure Blob Storage for file uploads
+- [ ] 259. Configure Azure Front Door for CDN and WAF
+- [ ] 260. Add asset optimization for Azure CDN
+- [ ] 261. Implement backup and disaster recovery procedures
+- [ ] 262. Configure Azure Database for PostgreSQL
+- [ ] 263. Set up automated backups
 
 ## 6.3 Documentation & Demo
 
 ### Technical Documentation
-- [ ] 202. Create comprehensive API documentation
-- [ ] 203. Write deployment and operations guide
-- [ ] 204. Add developer setup and contribution guide
-- [ ] 205. Create database schema documentation
+- [x] 264. Create development plan (`docs/plan.md`)
+- [x] 265. Create task tracking document (`docs/tasks.md`)
+- [x] 266. Create guidelines document (`docs/guidelines.md`)
+- [x] 267. Generate code documentation with odoc (`_site/`)
+- [ ] 268. Create comprehensive API documentation
+- [ ] 269. Write deployment and operations guide
+- [ ] 270. Add developer setup and contribution guide
+- [ ] 271. Create database schema documentation
+- [ ] 272. Document environment variables and configuration
 
 ### Demo & Presentation Materials
-- [ ] 206. Record application walkthrough demo video
-- [ ] 207. Create incubator pitch presentation materials
-- [ ] 208. Add screenshots and feature demonstrations
-- [ ] 209. Prepare technical architecture diagrams
+- [ ] 273. Record application walkthrough demo video
+- [ ] 274. Create incubator pitch presentation materials
+- [ ] 275. Add screenshots and feature demonstrations
+- [ ] 276. Prepare technical architecture diagrams
+- [ ] 277. Create user flow diagrams
+- [ ] 278. Document security features and compliance
 
 ### Final Deployment
-- [ ] 210. Execute production deployment with zero downtime
-- [ ] 211. Perform post-deployment verification tests
-- [ ] 212. Monitor system performance and stability
-- [ ] 213. Create post-deployment support procedures
+- [ ] 279. Set up Azure App Service or Container Apps
+- [ ] 280. Configure CI/CD pipeline
+- [ ] 281. Execute production deployment with zero downtime
+- [ ] 282. Perform post-deployment verification tests
+- [ ] 283. Monitor system performance and stability
+- [ ] 284. Create post-deployment support procedures
+- [ ] 285. Set up incident response procedures
 
 ---
 
 ## 📊 Progress Tracking
 
 ### Completion Rates by Phase
-- **Phase 1:** 0/54 tasks (0%)
-- **Phase 2:** 0/34 tasks (0%)  
-- **Phase 3:** 0/31 tasks (0%)
-- **Phase 4:** 0/38 tasks (0%)
-- **Phase 5:** 0/24 tasks (0%)
-- **Phase 6:** 0/32 tasks (0%)
+- **Phase 1: Database & Core Infrastructure** - 55/55 tasks (100%) ✅
+- **Phase 2: Authentication & Security** - 5/42 tasks (12%) 🔄
+- **Phase 3: Core Application Logic** - 6/38 tasks (16%) 🔄
+- **Phase 4: Frontend & Views** - 1/53 tasks (2%) 📝
+- **Phase 5: Integration & Polish** - 8/35 tasks (23%) 🔄
+- **Phase 6: Deployment & Optimization** - 9/62 tasks (15%) 🔄
+
+### Key Milestones Achieved
+✅ **Database Layer Complete**
+- Connection pooling with Caqti
+- Full CRUD operations for Users, Drivers, Rides, Passwords
+- Migration system with 4 migrations applied
+- Comprehensive test suite
+
+✅ **Model & Service Layer Complete**
+- User, Driver, Ride, Password models with validation
+- Full service layer with business logic
+- Argon2 password hashing
+- UUID v7 generation
+
+✅ **Telemetry & Monitoring Foundation**
+- OpenTelemetry integration
+- Azure Monitor support
+- Request/response tracing
+- Structured logging
+
+### Current Focus Areas
+🔄 **Authentication System (Phase 2)**
+- WebAuthn/Passkeys implementation needed
+- Email/password authentication handlers
+- Session management
+- Security middleware
+
+🔄 **Request Handlers (Phase 3)**
+- Handler files created but empty
+- Need implementation for rides, drivers, auth
+- Router integration pending
+
+📝 **Frontend Views (Phase 4)**
+- View files created but empty
+- Layout and component system needed
+- PWA implementation required
 
 ### Priority Levels
-- **Critical (Must Have):** 89 tasks
-- **Important (Should Have):** 78 tasks  
-- **Nice to Have (Could Have):** 46 tasks
+- **Critical (Must Have):** 120 tasks
+- **Important (Should Have):** 105 tasks  
+- **Nice to Have (Could Have):** 60 tasks
 
 ### Estimated Effort Distribution
-- **Database & Backend:** 60% (128 tasks)
-- **Frontend & Views:** 25% (53 tasks)
-- **Testing & QA:** 10% (21 tasks)
-- **Documentation & Deployment:** 5% (11 tasks)
+- **Database & Backend:** 45% (completed foundation, handlers remaining)
+- **Frontend & Views:** 25% (views, PWA, assets)
+- **Authentication & Security:** 15% (WebAuthn, sessions, security)
+- **Testing & Integration:** 10% (more comprehensive testing)
+- **Documentation & Deployment:** 5% (Azure deployment, docs)
 
 ---
 
 ## 🎯 Next Actions
 
-**Immediate Priority:**
-1. [ ] Start with Task #1: Implement database connection pool
-2. [ ] Set up local PostgreSQL development environment
-3. [ ] Create development branch and establish workflow
-4. [ ] Begin Phase 1 execution with daily progress reviews
+**Immediate Priority (Phase 2 - Authentication):**
+1. [ ] **Task #76-81**: Implement email/password authentication flow
+   - Create signup handler (`handlers/auth.ml`)
+   - Create login handler with session management
+   - Integrate `password_service` for authentication
+   
+2. [ ] **Task #56-61**: Start WebAuthn/Passkeys integration
+   - Install `webauthn` package
+   - Implement registration and authentication flows
+   - Create passkey queries and service layer
 
-**Success Criteria:**
-- All critical tasks completed before MVP launch
-- Application passes automated test suite
-- PWA installation works on mobile devices
-- WebAuthn authentication functions correctly
-- Application performs within specified metrics
+3. [ ] **Task #69-73**: Implement session management
+   - Integrate Dream sessions with authentication
+   - Add session validation middleware
+   - Create logout functionality
+
+**Secondary Priority (Phase 3 - Core Logic):**
+4. [ ] **Task #97-104**: Implement ride handlers
+   - Create ride request handler
+   - Add ride listing and status updates
+   - Integrate with `ride_service`
+
+5. [ ] **Task #105-111**: Implement driver handlers
+   - Create driver profile handlers
+   - Add driver listing and search
+   - Integrate with `driver_service`
+
+6. [ ] **Task #118-125**: Complete router implementation
+   - Uncomment and implement router
+   - Add all routes
+   - Integrate with handlers
+
+**Tertiary Priority (Phase 4 - Frontend):**
+7. [ ] **Task #139-157**: Implement view layer
+   - Create base layouts with existing CSS
+   - Implement page views
+   - Build component system
+
+**Success Criteria for MVP:**
+- ✅ Database layer fully functional
+- ✅ Service layer with business logic
+- ✅ Telemetry and monitoring
+- 🔄 Authentication (email/password + WebAuthn)
+- 🔄 Core handlers for rides and drivers
+- 🔄 Router with all routes
+- 📝 Frontend views and components
+- 📝 PWA capabilities
+- 📝 Comprehensive testing
+- 📝 Azure deployment
+
+**Blockers & Risks:**
+- ⚠️ WebAuthn implementation complexity - **Mitigation:** Start with email/password, add WebAuthn incrementally
+- ⚠️ View layer empty - **Mitigation:** Use existing CSS, focus on functional HTML first
+- ⚠️ Router not integrated - **Mitigation:** High priority for Phase 3
+
+**Weekly Goals:**
+- **Week 1**: Complete authentication handlers and session management
+- **Week 2**: Implement all core handlers (rides, drivers, auth)
+- **Week 3**: Complete router and basic views
+- **Week 4**: PWA features, testing, and polish
