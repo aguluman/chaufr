@@ -163,6 +163,7 @@ let initialize ?(config = None) () =
   | Some url -> (
       try
         let config = Opentelemetry_client_ocurl.Config.make ~url () in
+        (* _backend is Un-used*)
         let _backend = Opentelemetry_client_ocurl.create_backend ~config () in
         telemetry_enabled := true;
         Printf.printf

@@ -1,0 +1,378 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title>Passkey_queries (chaufr.Repository.Passkey_queries)</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../odoc.support/odoc.css" />
+    <meta name="generator" content="odoc 3.1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="../../../odoc.support/highlight.pack.js"></script>
+    <script>
+      hljs.initHighlightingOnLoad();
+    </script>
+  </head>
+  <body class="odoc">
+    <nav class="odoc-nav">
+      <a href="../index.html">Up</a> –
+      <a href="../../../index.html">Index</a> &#x00BB;
+      <a href="../../index.html">chaufr</a> &#x00BB;
+      <a href="../index.html">Repository</a> &#x00BB; Passkey_queries
+    </nav>
+    <header class="odoc-preamble">
+      <h1>
+        Module <code><span>Repository.Passkey_queries</span></code>
+      </h1>
+    </header>
+    <div class="odoc-content">
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-insert_passkey_q">
+          <a href="#val-insert_passkey_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> insert_passkey_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * string * int32 * <span>string option</span> *
+                  <span>string option</span>,
+                  <span class="xref-unresolved">Uuidm</span>.t,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-select_passkey_by_credential_id_q"
+        >
+          <a href="#val-select_passkey_by_credential_id_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              select_passkey_by_credential_id_q :
+              <span
+                ><span
+                  >(string, <span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * string * int32 * <span>string option</span> *
+                  <span>string option</span>
+                  * string,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-select_passkeys_by_owner_q">
+          <a href="#val-select_passkeys_by_owner_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> select_passkeys_by_owner_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string,
+                  <span class="xref-unresolved">Uuidm</span>.t *
+                  <span class="xref-unresolved">Uuidm</span>.t * string * string
+                  * string * int32 * <span>string option</span> *
+                  <span>string option</span> * <span>string option</span>
+                  * string,
+                  <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span
+                  >)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-update_passkey_counter_q">
+          <a href="#val-update_passkey_counter_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> update_passkey_counter_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * int32 *
+                  <span>string option</span>,
+                  <span class="xref-unresolved">Uuidm</span>.t,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-delete_passkey_q">
+          <a href="#val-delete_passkey_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> delete_passkey_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t,
+                  <span class="xref-unresolved">Uuidm</span>.t,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-delete_passkeys_by_owner_q">
+          <a href="#val-delete_passkeys_by_owner_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> delete_passkeys_by_owner_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t * string, int,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-create">
+          <a href="#val-create" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> create :
+              <span
+                ><span class="label">id</span>:<span class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_id</span>:<span
+                  class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_type</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">credential_id</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">public_key</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">sign_count</span>:int32
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">transports</span>:<span
+                  >string option</span
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">display_name</span>:<span
+                  >string option</span
+                >
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-find_by_credential_id">
+          <a href="#val-find_by_credential_id" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> find_by_credential_id :
+              <span
+                ><span class="label">credential_id</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t *
+                    <span class="xref-unresolved">Uuidm</span>.t * string *
+                    string * string * int32 * <span>string option</span> *
+                    <span>string option</span>
+                    * string,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-find_by_owner">
+          <a href="#val-find_by_owner" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> find_by_owner :
+              <span
+                ><span class="label">owner_id</span>:<span
+                  class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_type</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span
+                      ><span
+                        >(<span class="xref-unresolved">Uuidm</span>.t *
+                        <span class="xref-unresolved">Uuidm</span>.t * string *
+                        string * string * int32 * <span>string option</span> *
+                        <span>string option</span> *
+                        <span>string option</span> * string)</span
+                      >
+                      list</span
+                    >,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-update_counter">
+          <a href="#val-update_counter" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> update_counter :
+              <span
+                ><span class="label">id</span>:<span class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">sign_count</span>:int32
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">last_used</span>:<span>string option</span>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-delete">
+          <a href="#val-delete" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> delete :
+              <span
+                ><span class="label">id</span>:<span class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-delete_by_owner">
+          <a href="#val-delete_by_owner" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> delete_by_owner :
+              <span
+                ><span class="label">owner_id</span>:<span
+                  class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_type</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(int,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
