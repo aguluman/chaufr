@@ -1,4 +1,6 @@
 SHELL := /bin/bash
+# Default target
+.DEFAULT_GOAL := help
 
 # Site directory for documentation
 SITE_DIR := _site
