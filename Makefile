@@ -6,13 +6,11 @@ SHELL := /bin/bash
 SITE_DIR := _site
 
 .PHONY: fmt
-fmt: .fmt_done
-.fmt_done: $(shell find . -name "*.ml" -o -name "*.css" -o -name "*.js" -o -name "*.html" | head -20)  
+fmt:
 	@npx prettier --write --log-level=warn "static/css/**/*.css" || true
 	@npx prettier --write --log-level=warn "static/js/**/*.js" || true
 	@npx prettier --write --log-level=warn "$(SITE_DIR)/**/*.html" || true
 	@dune fmt
-	@touch .fmt_done
 
 .PHONY: build
 build:
@@ -34,15 +32,13 @@ test:
 docs-build:
 	@dune build @doc
 
-copy-odoc: docs-build .odoc_done
-.odoc_done: $(shell find lib -name "*.ml")
+copy-odoc: docs-build
 	@echo "Copying documentation to $(SITE_DIR)/"
 	@rm -rf $(SITE_DIR)/
 	@mkdir -p $(SITE_DIR)/
 	@cp -r --preserve=all _build/default/_doc/_html/* $(SITE_DIR)/
 	@chmod -R u+rwX,go+rX $(SITE_DIR)/
 	@echo "Documentation copied to $(SITE_DIR)/"
-	@touch .odoc_done
 
 .PHONY: migrate-init
 migrate-init:

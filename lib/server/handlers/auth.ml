@@ -17,7 +17,9 @@ let get_origin () =
 let create_webauthn origin =
   match Webauthn.create origin with
   | Ok wa -> wa
-  | Error e -> failwith (Printf.sprintf "WebAuthn init failed: %s" e)
+  | Error e ->
+      Dream.error (fun log -> log "WebAuthn initialization failed: %s" e);
+      failwith (Printf.sprintf "WebAuthn init failed: %s" e)
 
 let webauthn_instance = lazy (create_webauthn (get_origin ()))
 let get_webauthn () = Lazy.force webauthn_instance
@@ -28,6 +30,9 @@ let get_webauthn () = Lazy.force webauthn_instance
 
 (** Signup handler - creates new user with password *)
 let signup_handler request =
+  let log_error msg = Dream.error (fun log -> log "[signup] %s" msg) in
+  let log_warning msg = Dream.warning (fun log -> log "[signup] %s" msg) in
+
   try%lwt
     match%lwt Dream.form ~csrf:false request with
     | `Ok fields -> (
@@ -60,34 +65,58 @@ let signup_handler request =
 
                     match session_result with
                     | Ok _session_info ->
+                        Dream.info (fun log ->
+                            log
+                              "[signup] User created successfully: user_id=%s \
+                               email=%s"
+                              user_id e);
                         Dream.json ~status:`Created
                           (Printf.sprintf
                              {|{"success":true,"message":"User created and logged in","user_id":"%s"}|}
                              user_id)
-                    | Error _err ->
+                    | Error err ->
+                        log_error
+                          (Printf.sprintf
+                             "Session creation failed for user_id=%s: %s"
+                             user_id err);
                         Dream.json ~status:`Internal_Server_Error
                           {|{"success":false,"message":"Failed to create session"}|}
                     )
-                | Error _err ->
+                | Error err ->
+                    log_error
+                      (Printf.sprintf
+                         "Password creation failed for user_id=%s: %s" user_id
+                         (Database.Queries.string_of_query_error err));
                     Dream.json ~status:`Internal_Server_Error
                       {|{"success":false,"message":"Failed to create password"}|}
                 )
-            | Error _err ->
+            | Error err ->
+                log_warning
+                  (Printf.sprintf "User creation failed for email=%s: %s" e
+                     (Database.Queries.string_of_query_error err));
                 Dream.json ~status:`Bad_Request
                   {|{"success":false,"message":"Failed to create user"}|})
         | _ ->
+            log_warning "Missing required fields in signup request";
             Dream.json ~status:`Bad_Request
               {|{"success":false,"message":"Missing required fields"}|})
     | _ ->
+        log_warning "Invalid form data in signup request";
         Dream.json ~status:`Bad_Request
           {|{"success":false,"message":"Invalid form data"}|}
   with exn ->
+    let backtrace = Printexc.get_backtrace () in
+    log_error
+      (Printf.sprintf "Unexpected error: %s\n%s" (Printexc.to_string exn)
+         backtrace);
     Dream.json ~status:`Internal_Server_Error
-      (Printf.sprintf {|{"success":false,"message":"Internal error: %s"}|}
-         (Printexc.to_string exn))
+      {|{"success":false,"message":"Internal server error"}|}
 
 (** Login handler - password authentication *)
 let login_handler request =
+  let log_error msg = Dream.error (fun log -> log "[login] %s" msg) in
+  let log_warning msg = Dream.warning (fun log -> log "[login] %s" msg) in
+
   try%lwt
     match%lwt Dream.form ~csrf:false request with
     | `Ok fields -> (
@@ -102,6 +131,8 @@ let login_handler request =
             | Ok (Some user) -> (
                 match user.Models.User.id with
                 | None ->
+                    log_error
+                      (Printf.sprintf "User found but ID missing for email=%s" e);
                     Dream.json ~status:`Internal_Server_Error
                       {|{"success":false,"message":"User ID missing"}|}
                 | Some user_id -> (
@@ -118,37 +149,59 @@ let login_handler request =
 
                         match session_result with
                         | Ok _session_info ->
+                            Dream.info (fun log ->
+                                log
+                                  "[login] Successful login: user_id=%s \
+                                   email=%s"
+                                  user_id e);
                             Dream.json ~status:`OK
                               (Printf.sprintf
                                  {|{"success":true,"message":"Logged in successfully","user_id":"%s"}|}
                                  user_id)
-                        | Error _err ->
+                        | Error err ->
+                            log_error
+                              (Printf.sprintf
+                                 "Session creation failed for user_id=%s: %s"
+                                 user_id err);
                             Dream.json ~status:`Internal_Server_Error
                               {|{"success":false,"message":"Failed to create session"}|}
                         )
                     | Error `Invalid_credentials ->
+                        log_warning
+                          (Printf.sprintf "Invalid credentials for email=%s" e);
                         Dream.json ~status:`Unauthorized
                           {|{"success":false,"message":"Invalid credentials"}|}
                     | Error `Not_found ->
+                        log_warning
+                          (Printf.sprintf "Password not found for email=%s" e);
                         Dream.json ~status:`Unauthorized
                           {|{"success":false,"message":"Invalid credentials"}|})
                 )
             | Ok None ->
+                log_warning (Printf.sprintf "User not found for email=%s" e);
                 Dream.json ~status:`Unauthorized
                   {|{"success":false,"message":"Invalid credentials"}|}
-            | Error _err ->
+            | Error err ->
+                log_error
+                  (Printf.sprintf "User lookup error for email=%s: %s" e
+                     (Database.Queries.string_of_query_error err));
                 Dream.json ~status:`Internal_Server_Error
                   {|{"success":false,"message":"User lookup error"}|})
         | _ ->
+            log_warning "Missing email or password in login request";
             Dream.json ~status:`Bad_Request
               {|{"success":false,"message":"Missing email or password"}|})
     | _ ->
+        log_warning "Invalid form data in login request";
         Dream.json ~status:`Bad_Request
           {|{"success":false,"message":"Invalid form data"}|}
   with exn ->
+    let backtrace = Printexc.get_backtrace () in
+    log_error
+      (Printf.sprintf "Unexpected error: %s\n%s" (Printexc.to_string exn)
+         backtrace);
     Dream.json ~status:`Internal_Server_Error
-      (Printf.sprintf {|{"success":false,"message":"Internal error: %s"}|}
-         (Printexc.to_string exn))
+      {|{"success":false,"message":"Internal server error"}|}
 
 (* ========================================================================== *)
 (*                         WebAuthn Registration                               *)
@@ -156,33 +209,56 @@ let login_handler request =
 
 (** Step 1: Start WebAuthn registration - generates challenge *)
 let webauthn_register_start_handler request =
+  let log_error msg =
+    Dream.error (fun log -> log "[webauthn_register_start] %s" msg)
+  in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[webauthn_register_start] %s" msg)
+  in
+
   match Util.Session.get_session_info request with
   | None ->
+      log_warning "Attempted registration without login";
       Dream.json ~status:`Unauthorized
         {|{"success":false,"message":"Must be logged in to register passkey"}|}
   | Some session_info -> (
       try
         let wa = get_webauthn () in
-        let challenge, challenge_b64 = Webauthn.generate_challenge () in
+        let _, challenge_b64 = Webauthn.generate_challenge () in
 
         let* () = Util.Session.set_webauthn_challenge request challenge_b64 in
         let* () =
           Util.Session.set_webauthn_user_id request session_info.user_id
         in
 
+        Dream.info (fun log ->
+            log "[webauthn_register_start] Challenge generated for user_id=%s"
+              session_info.user_id);
+
         Dream.json ~status:`OK
           (Printf.sprintf
              {|{"success":true,"challenge":"%s","user_id":"%s","rp_id":"%s","rp_name":"Chaufr"}|}
              challenge_b64 session_info.user_id (Webauthn.rpid wa))
       with exn ->
+        let backtrace = Printexc.get_backtrace () in
+        log_error
+          (Printf.sprintf "Unexpected error for user_id=%s: %s\n%s"
+             session_info.user_id (Printexc.to_string exn) backtrace);
         Dream.json ~status:`Internal_Server_Error
-          (Printf.sprintf {|{"success":false,"message":"Error: %s"}|}
-             (Printexc.to_string exn)))
+          {|{"success":false,"message":"Internal server error"}|})
 
 (** Step 2: Finish WebAuthn registration - validates attestation *)
 let webauthn_register_finish_handler request =
+  let log_error msg =
+    Dream.error (fun log -> log "[webauthn_register_finish] %s" msg)
+  in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[webauthn_register_finish] %s" msg)
+  in
+
   match Util.Session.get_session_info request with
   | None ->
+      log_warning "Attempted registration finish without login";
       Dream.json ~status:`Unauthorized
         {|{"success":false,"message":"Must be logged in"}|}
   | Some session_info -> (
@@ -192,6 +268,9 @@ let webauthn_register_finish_handler request =
 
         match Webauthn.register_response_of_string body with
         | Error (`Json_decoding (ctx, msg, _)) ->
+            log_warning
+              (Printf.sprintf "JSON decode error for user_id=%s: %s - %s"
+                 session_info.user_id ctx msg);
             Dream.json ~status:`Bad_Request
               (Printf.sprintf
                  {|{"success":false,"message":"JSON decode error: %s - %s"}|}
@@ -199,6 +278,10 @@ let webauthn_register_finish_handler request =
         | Ok register_response -> (
             match Webauthn.register wa register_response with
             | Error err ->
+                log_warning
+                  (Format.asprintf
+                     "WebAuthn registration failed for user_id=%s: %a"
+                     session_info.user_id Webauthn.pp_error err);
                 Dream.json ~status:`Bad_Request
                   (Printf.sprintf
                      {|{"success":false,"message":"Registration failed: %s"}|}
@@ -213,6 +296,11 @@ let webauthn_register_finish_handler request =
 
                 match (stored_challenge_opt, stored_user_id_opt) with
                 | None, _ | _, None ->
+                    log_error
+                      (Printf.sprintf
+                         "Missing challenge or user ID in session for \
+                          user_id=%s"
+                         session_info.user_id);
                     Dream.json ~status:`Bad_Request
                       {|{"success":false,"message":"Missing challenge or user ID in session"}|}
                 | Some stored_challenge, Some stored_user_id -> (
@@ -222,14 +310,20 @@ let webauthn_register_finish_handler request =
 
                     if
                       not (String.equal returned_challenge_str stored_challenge)
-                    then
+                    then (
+                      log_warning
+                        (Printf.sprintf "Challenge mismatch for user_id=%s"
+                           session_info.user_id);
                       Dream.json ~status:`Bad_Request
-                        {|{"success":false,"message":"Challenge mismatch"}|}
+                        {|{"success":false,"message":"Challenge mismatch"}|})
                     else if
                       not (String.equal stored_user_id session_info.user_id)
-                    then
+                    then (
+                      log_warning
+                        (Printf.sprintf "User ID mismatch for user_id=%s"
+                           session_info.user_id);
                       Dream.json ~status:`Bad_Request
-                        {|{"success":false,"message":"User ID mismatch"}|}
+                        {|{"success":false,"message":"User ID mismatch"}|})
                     else
                       let cred = registration.attested_credential_data in
 
@@ -253,7 +347,13 @@ let webauthn_register_finish_handler request =
                                     transports
                                 in
                                 Some (String.concat "," transport_strings)
-                            | Error _ -> None)
+                            | Error (`Msg err) ->
+                                log_warning
+                                  (Printf.sprintf
+                                     "Failed to extract transports for \
+                                      user_id=%s: %s"
+                                     session_info.user_id err);
+                                None)
                         | None -> None
                       in
 
@@ -271,19 +371,32 @@ let webauthn_register_finish_handler request =
 
                       match passkey_result with
                       | Ok passkey_id ->
+                          Dream.info (fun log ->
+                              log
+                                "[webauthn_register_finish] Passkey \
+                                 registered: user_id=%s passkey_id=%s"
+                                session_info.user_id passkey_id);
                           Dream.json ~status:`Created
                             (Printf.sprintf
                                {|{"success":true,"message":"Passkey registered","passkey_id":"%s"}|}
                                passkey_id)
                       | Error err ->
+                          log_error
+                            (Printf.sprintf
+                               "Failed to store passkey for user_id=%s: %s"
+                               session_info.user_id
+                               (Database.Queries.string_of_query_error err));
                           Dream.json ~status:`Internal_Server_Error
                             (Printf.sprintf
                                {|{"success":false,"message":"Failed to store passkey: %s"}|}
                                (Database.Queries.string_of_query_error err)))))
       with exn ->
+        let backtrace = Printexc.get_backtrace () in
+        log_error
+          (Printf.sprintf "Unexpected error for user_id=%s: %s\n%s"
+             session_info.user_id (Printexc.to_string exn) backtrace);
         Dream.json ~status:`Internal_Server_Error
-          (Printf.sprintf {|{"success":false,"message":"Error: %s"}|}
-             (Printexc.to_string exn)))
+          {|{"success":false,"message":"Internal server error"}|})
 
 (* ========================================================================== *)
 (*                       WebAuthn Authentication                               *)
@@ -291,9 +404,17 @@ let webauthn_register_finish_handler request =
 
 (** Step 1: Start WebAuthn authentication - generates challenge *)
 let webauthn_authenticate_start_handler request =
+  let log_error msg =
+    Dream.error (fun log -> log "[webauthn_auth_start] %s" msg)
+  in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[webauthn_auth_start] %s" msg)
+  in
+
   try
     match Dream.query request "email" with
     | None ->
+        log_warning "Email parameter missing";
         Dream.json ~status:`Bad_Request
           {|{"success":false,"message":"Email required"}|}
     | Some email -> (
@@ -304,10 +425,12 @@ let webauthn_authenticate_start_handler request =
         | Ok (Some user) -> (
             match user.Models.User.id with
             | None ->
+                log_error
+                  (Printf.sprintf "User found but ID missing for email=%s" email);
                 Dream.json ~status:`Internal_Server_Error
                   {|{"success":false,"message":"User ID missing"}|}
             | Some user_id -> (
-                let challenge, challenge_b64 = Webauthn.generate_challenge () in
+                let _, challenge_b64 = Webauthn.generate_challenge () in
 
                 let* () =
                   Util.Session.set_webauthn_challenge request challenge_b64
@@ -327,6 +450,12 @@ let webauthn_authenticate_start_handler request =
                         passkeys
                     in
 
+                    Dream.info (fun log ->
+                        log
+                          "[webauthn_auth_start] Challenge generated: \
+                           user_id=%s email=%s passkey_count=%d"
+                          user_id email (List.length passkeys));
+
                     Dream.json ~status:`OK
                       (Printf.sprintf
                          {|{"success":true,"challenge":"%s","credential_ids":%s,"rp_id":"%s"}|}
@@ -336,29 +465,48 @@ let webauthn_authenticate_start_handler request =
                                (List.map (fun id -> `String id) credential_ids)))
                          (Webauthn.rpid wa))
                 | Error err ->
+                    log_error
+                      (Printf.sprintf
+                         "Failed to get passkeys for user_id=%s: %s" user_id
+                         (Database.Queries.string_of_query_error err));
                     Dream.json ~status:`Internal_Server_Error
                       (Printf.sprintf
                          {|{"success":false,"message":"Failed to get passkeys: %s"}|}
                          (Database.Queries.string_of_query_error err))))
         | Ok None ->
+            log_warning (Printf.sprintf "User not found for email=%s" email);
             Dream.json ~status:`Unauthorized
               {|{"success":false,"message":"User not found"}|}
-        | Error _ ->
+        | Error err ->
+            log_error
+              (Printf.sprintf "User lookup error for email=%s: %s" email
+                 (Database.Queries.string_of_query_error err));
             Dream.json ~status:`Internal_Server_Error
               {|{"success":false,"message":"User lookup error"}|})
   with exn ->
+    let backtrace = Printexc.get_backtrace () in
+    log_error
+      (Printf.sprintf "Unexpected error: %s\n%s" (Printexc.to_string exn)
+         backtrace);
     Dream.json ~status:`Internal_Server_Error
-      (Printf.sprintf {|{"success":false,"message":"Error: %s"}|}
-         (Printexc.to_string exn))
+      {|{"success":false,"message":"Internal server error"}|}
 
 (** Step 2: Finish WebAuthn authentication - validates signature *)
 let webauthn_authenticate_finish_handler request =
+  let log_error msg =
+    Dream.error (fun log -> log "[webauthn_auth_finish] %s" msg)
+  in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[webauthn_auth_finish] %s" msg)
+  in
+
   try
     let wa = get_webauthn () in
     let* body = Dream.body request in
 
     match Webauthn.authenticate_response_of_string body with
     | Error (`Json_decoding (ctx, msg, _)) ->
+        log_warning (Printf.sprintf "JSON decode error: %s - %s" ctx msg);
         Dream.json ~status:`Bad_Request
           (Printf.sprintf
              {|{"success":false,"message":"JSON decode error: %s - %s"}|} ctx
@@ -371,6 +519,7 @@ let webauthn_authenticate_finish_handler request =
 
         match (stored_challenge_opt, stored_user_id_opt) with
         | None, _ | _, None ->
+            log_warning "Missing challenge or user ID in session";
             Dream.json ~status:`Bad_Request
               {|{"success":false,"message":"Missing challenge or user ID in session"}|}
         | Some _stored_challenge, Some user_id -> (
@@ -385,6 +534,7 @@ let webauthn_authenticate_finish_handler request =
 
             match credential_id_opt with
             | None ->
+                log_warning "Missing credential ID in response";
                 Dream.json ~status:`Bad_Request
                   {|{"success":false,"message":"Missing credential ID in response"}|}
             | Some credential_id_b64 -> (
@@ -395,14 +545,20 @@ let webauthn_authenticate_finish_handler request =
 
                 match passkey_result with
                 | Error err ->
-                    Dream.json ~status:`Unauthorized
+                    log_warning
                       (Printf.sprintf
-                         {|{"success":false,"message":"Passkey not found: %s"}|}
-                         (Database.Queries.string_of_query_error err))
+                         "Passkey not found: credential_id=%s error=%s"
+                         credential_id_b64
+                         (Database.Queries.string_of_query_error err));
+                    Dream.json ~status:`Unauthorized
+                      {|{"success":false,"message":"Passkey not found"}|}
                 | Ok passkey -> (
-                    if not (String.equal passkey.owner_id user_id) then
+                    if not (String.equal passkey.owner_id user_id) then (
+                      log_warning
+                        (Printf.sprintf "User mismatch: expected=%s actual=%s"
+                           user_id passkey.owner_id);
                       Dream.json ~status:`Unauthorized
-                        {|{"success":false,"message":"User mismatch"}|}
+                        {|{"success":false,"message":"User mismatch"}|})
                     else
                       let public_key_result =
                         try
@@ -424,15 +580,21 @@ let webauthn_authenticate_finish_handler request =
 
                       match public_key_result with
                       | Error msg ->
-                          Dream.json ~status:`Internal_Server_Error
+                          log_error
                             (Printf.sprintf
-                               {|{"success":false,"message":"Public key error: %s"}|}
-                               msg)
+                               "Public key error for user_id=%s: %s" user_id msg);
+                          Dream.json ~status:`Internal_Server_Error
+                            {|{"success":false,"message":"Public key error"}|}
                       | Ok public_key -> (
                           match
                             Webauthn.authenticate wa public_key auth_response
                           with
                           | Error err ->
+                              log_warning
+                                (Format.asprintf
+                                   "WebAuthn authentication failed for \
+                                    user_id=%s: %a"
+                                   user_id Webauthn.pp_error err);
                               Dream.json ~status:`Unauthorized
                                 (Printf.sprintf
                                    {|{"success":false,"message":"Authentication failed: %s"}|}
@@ -449,9 +611,12 @@ let webauthn_authenticate_finish_handler request =
                                 not
                                   (String.equal returned_challenge_str
                                      stored_challenge)
-                              then
+                              then (
+                                log_warning
+                                  (Printf.sprintf
+                                     "Challenge mismatch for user_id=%s" user_id);
                                 Dream.json ~status:`Bad_Request
-                                  {|{"success":false,"message":"Challenge mismatch"}|}
+                                  {|{"success":false,"message":"Challenge mismatch"}|})
                               else
                                 let* _update_result =
                                   match passkey.id with
@@ -459,7 +624,12 @@ let webauthn_authenticate_finish_handler request =
                                       Services.Passkey_service
                                       .update_passkey_counter ~passkey_id
                                         ~sign_count:authentication.sign_count
-                                  | None -> Lwt.return (Ok ())
+                                  | None ->
+                                      log_warning
+                                        (Printf.sprintf
+                                           "Passkey ID missing for user_id=%s"
+                                           user_id);
+                                      Lwt.return (Ok ())
                                 in
 
                                 let* () =
@@ -475,18 +645,31 @@ let webauthn_authenticate_finish_handler request =
 
                                 match session_result with
                                 | Ok _session_info ->
+                                    Dream.info (fun log ->
+                                        log
+                                          "[webauthn_auth_finish] Successful \
+                                           authentication: user_id=%s"
+                                          user_id);
                                     Dream.json ~status:`OK
                                       (Printf.sprintf
                                          {|{"success":true,"message":"Authenticated successfully","user_id":"%s"}|}
                                          user_id)
-                                | Error _err ->
+                                | Error err ->
+                                    log_error
+                                      (Printf.sprintf
+                                         "Session creation failed for \
+                                          user_id=%s: %s"
+                                         user_id err);
                                     Dream.json ~status:`Internal_Server_Error
                                       {|{"success":false,"message":"Failed to create session"}|}
                               ))))))
   with exn ->
+    let backtrace = Printexc.get_backtrace () in
+    log_error
+      (Printf.sprintf "Unexpected error: %s\n%s" (Printexc.to_string exn)
+         backtrace);
     Dream.json ~status:`Internal_Server_Error
-      (Printf.sprintf {|{"success":false,"message":"Error: %s"}|}
-         (Printexc.to_string exn))
+      {|{"success":false,"message":"Internal server error"}|}
 
 (* ========================================================================== *)
 (*                      Passkey Management                                     *)
@@ -494,8 +677,14 @@ let webauthn_authenticate_finish_handler request =
 
 (** List user's registered passkeys *)
 let list_passkeys_handler request =
+  let log_error msg = Dream.error (fun log -> log "[list_passkeys] %s" msg) in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[list_passkeys] %s" msg)
+  in
+
   match Util.Session.get_session_info request with
   | None ->
+      log_warning "Attempted to list passkeys without login";
       Dream.json ~status:`Unauthorized
         {|{"success":false,"message":"Must be logged in"}|}
   | Some session_info -> (
@@ -506,6 +695,9 @@ let list_passkeys_handler request =
 
       match passkeys_result with
       | Ok passkeys ->
+          Dream.info (fun log ->
+              log "[list_passkeys] Retrieved passkeys: user_id=%s count=%d"
+                session_info.user_id (List.length passkeys));
           let passkeys_json =
             `List (List.map Models.Passkey.to_yojson passkeys)
           in
@@ -513,6 +705,10 @@ let list_passkeys_handler request =
             (Yojson.Safe.to_string
                (`Assoc [ ("success", `Bool true); ("passkeys", passkeys_json) ]))
       | Error err ->
+          log_error
+            (Printf.sprintf "Failed to list passkeys for user_id=%s: %s"
+               session_info.user_id
+               (Database.Queries.string_of_query_error err));
           Dream.json ~status:`Internal_Server_Error
             (Printf.sprintf
                {|{"success":false,"message":"Failed to list passkeys: %s"}|}
@@ -520,8 +716,14 @@ let list_passkeys_handler request =
 
 (** Delete a specific passkey *)
 let delete_passkey_handler request =
+  let log_error msg = Dream.error (fun log -> log "[delete_passkey] %s" msg) in
+  let log_warning msg =
+    Dream.warning (fun log -> log "[delete_passkey] %s" msg)
+  in
+
   match Util.Session.get_session_info request with
   | None ->
+      log_warning "Attempted to delete passkey without login";
       Dream.json ~status:`Unauthorized
         {|{"success":false,"message":"Must be logged in"}|}
   | Some session_info -> (
@@ -534,10 +736,13 @@ let delete_passkey_handler request =
 
           match passkeys_result with
           | Error err ->
-              Dream.json ~status:`Internal_Server_Error
+              log_error
                 (Printf.sprintf
-                   {|{"success":false,"message":"Failed to verify ownership: %s"}|}
-                   (Database.Queries.string_of_query_error err))
+                   "Failed to verify ownership for user_id=%s passkey_id=%s: %s"
+                   session_info.user_id passkey_id
+                   (Database.Queries.string_of_query_error err));
+              Dream.json ~status:`Internal_Server_Error
+                {|{"success":false,"message":"Failed to verify ownership"}|}
           | Ok passkeys -> (
               let owned =
                 List.exists
@@ -545,9 +750,13 @@ let delete_passkey_handler request =
                   passkeys
               in
 
-              if not owned then
+              if not owned then (
+                log_warning
+                  (Printf.sprintf
+                     "Unauthorized deletion attempt: user_id=%s passkey_id=%s"
+                     session_info.user_id passkey_id);
                 Dream.json ~status:`Forbidden
-                  {|{"success":false,"message":"Not authorized to delete this passkey"}|}
+                  {|{"success":false,"message":"Not authorized to delete this passkey"}|})
               else
                 let* delete_result =
                   Services.Passkey_service.delete_passkey ~passkey_id
@@ -555,13 +764,23 @@ let delete_passkey_handler request =
 
                 match delete_result with
                 | Ok () ->
+                    Dream.info (fun log ->
+                        log
+                          "[delete_passkey] Passkey deleted: user_id=%s \
+                           passkey_id=%s"
+                          session_info.user_id passkey_id);
                     Dream.json ~status:`OK
                       {|{"success":true,"message":"Passkey deleted"}|}
                 | Error err ->
-                    Dream.json ~status:`Internal_Server_Error
+                    log_error
                       (Printf.sprintf
-                         {|{"success":false,"message":"Failed to delete passkey: %s"}|}
-                         (Database.Queries.string_of_query_error err)))))
+                         "Failed to delete passkey: user_id=%s passkey_id=%s \
+                          error=%s"
+                         session_info.user_id passkey_id
+                         (Database.Queries.string_of_query_error err));
+                    Dream.json ~status:`Internal_Server_Error
+                      {|{"success":false,"message":"Failed to delete passkey"}|}
+              )))
 
 (* ========================================================================== *)
 (*                      Session Management                                     *)
@@ -569,7 +788,19 @@ let delete_passkey_handler request =
 
 (** Logout handler - invalidates session *)
 let logout_handler request =
+  let user_id =
+    match Util.Session.get_session_info request with
+    | Some info -> Some info.user_id
+    | None -> None
+  in
+
   let%lwt () = Util.Session.invalidate_session request in
+
+  (match user_id with
+  | Some id ->
+      Dream.info (fun log -> log "[logout] User logged out: user_id=%s" id)
+  | None -> Dream.info (fun log -> log "[logout] Logout without active session"));
+
   Dream.json {|{"success":true,"message":"Logged out successfully"}|}
 
 (** Session status handler - checks if user is authenticated *)
