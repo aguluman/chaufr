@@ -43,15 +43,18 @@
             ><span
               ><span class="keyword">val</span> signup_handler :
               <span
-                ><span class="type-var">'a</span>
+                ><span class="xref-unresolved">Dream</span>.request
                 <span class="arrow">&#45;&gt;</span></span
               >
               <span
                 ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
+                <span class="xref-unresolved">Lwt</span>.t</span
               ></span
             ></code
           >
+        </div>
+        <div class="spec-doc">
+          <p>Signup handler - creates new user and session</p>
         </div>
       </div>
       <div class="odoc-spec">
@@ -61,15 +64,18 @@
             ><span
               ><span class="keyword">val</span> login_handler :
               <span
-                ><span class="type-var">'a</span>
+                ><span class="xref-unresolved">Dream</span>.request
                 <span class="arrow">&#45;&gt;</span></span
               >
               <span
                 ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
+                <span class="xref-unresolved">Lwt</span>.t</span
               ></span
             ></code
           >
+        </div>
+        <div class="spec-doc">
+          <p>Login handler - validates credentials and creates session</p>
         </div>
       </div>
       <div class="odoc-spec">
@@ -88,6 +94,28 @@
               ></span
             ></code
           >
+        </div>
+        <div class="spec-doc"><p>Logout handler - invalidates session</p></div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-session_status_handler">
+          <a href="#val-session_status_handler" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> session_status_handler :
+              <span
+                ><span class="xref-unresolved">Dream</span>.request
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="xref-unresolved">Dream</span>.response
+                <span class="xref-unresolved">Dream</span>.promise</span
+              ></span
+            ></code
+          >
+        </div>
+        <div class="spec-doc">
+          <p>Session status handler - checks if user is authenticated</p>
         </div>
       </div>
     </div>
