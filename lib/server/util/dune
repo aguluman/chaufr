@@ -3,6 +3,7 @@
  (name util)
  (libraries
   lwt
+  dream
   argon2
   mirage-crypto-rng
   mirage-crypto
@@ -11,4 +12,6 @@
   ptime.clock.os
   str
   unix)
- (modules constants password_hash time))
+ (preprocess
+  (pps lwt_ppx))
+ (modules constants password_hash time session))

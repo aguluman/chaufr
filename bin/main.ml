@@ -1,3 +1,5 @@
+(* Initialize the RNG for mirage-crypto BEFORE anything else *)
+let () = Mirage_crypto_rng_unix.use_default ()
 let () = Dotenv.load ()
 
 (* Import the database connection module *)
@@ -99,9 +101,24 @@ let get_port () =
   | Some port -> int_of_string port
   | None -> 8080
 
+let get_session_secret () =
+  match Sys.getenv_opt "SESSION_SECRET" with
+  | Some secret when String.length secret >= 32 -> secret
+  | Some _ ->
+      Printf.eprintf
+        "Error: SESSION_SECRET is set but too short (minimum 32 characters).\n";
+      exit 1
+  | None ->
+      Printf.eprintf
+        "Error: SESSION_SECRET is not set. Please configure it in your \
+         environment.\n";
+      exit 1
+
 let create_app_with_db () =
-  Dream.logger @@ Telemetry_middleware.telemetry_middleware
-  @@ Dream.router health_routes
+  Dream.logger
+  @@ Dream.set_secret (get_session_secret ())
+  @@ Dream.cookie_sessions @@ Telemetry_middleware.telemetry_middleware
+  @@ Dream.router (health_routes @ Server.Router.routes)
 
 let () =
   let open Lwt.Syntax in
