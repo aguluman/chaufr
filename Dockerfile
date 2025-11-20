@@ -11,8 +11,7 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     libcurl4-openssl-dev \
     libffi-dev \
     libgmp-dev \
-    libev-dev \
-    binutils && \
+    libev-dev &&\
     sudo rm -rf /var/lib/apt/lists/*
 
 # Copy opam metadata early for caching
@@ -38,9 +37,6 @@ COPY . .
 # Build (release profile) with optimizations
 RUN eval $(opam env) && dune build --profile=release ./bin/main.exe ./bin/migrate.exe
 
-# OPTIMIZATION: Strip debug symbols to reduce binary size
-RUN strip /app/_build/default/bin/main.exe && \
-    strip /app/_build/default/bin/migrate.exe
 
 # --- Runtime stage ---
 FROM debian:bookworm-slim
@@ -52,16 +48,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libcurl4 \
     libgmp10 \
     libev4 \
-    libargon2-1 && \
+    libargon2-1 \
+    binutils && \
     rm -rf /var/lib/apt/lists/*
 
 # Non-root user for security
 RUN useradd -m -d /home/appuser appuser
 WORKDIR /home/appuser
 
-# Copy stripped binaries from builder stage
+# Copy binaries from builder stage
 COPY --from=builder /app/_build/default/bin/main.exe ./chaufr
 COPY --from=builder /app/_build/default/bin/migrate.exe ./migrate
+
+# NOW strip with proper permissions
+RUN strip ./chaufr && strip ./migrate
 
 # Azure App Service configuration
 ENV PORT=8080
