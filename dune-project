@@ -23,6 +23,7 @@
   ocaml
   dune
   dream
+  dream-html
   mirage-crypto-rng
   argon2
   logs

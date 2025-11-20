@@ -21,6 +21,7 @@ depends: [
   "ocaml"
   "dune" {>= "3.20"}
   "dream"
+  "dream-html"
   "mirage-crypto-rng"
   "argon2"
   "logs"
