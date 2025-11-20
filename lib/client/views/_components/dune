@@ -1,5 +1,0 @@
-(library
- (public_name chaufr.server.views.components)
- (name components)
- (libraries dream tyxml)
- (modules header footer navigation form_elements))

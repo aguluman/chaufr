@@ -4,6 +4,7 @@
  (libraries
   chaufr.server.database
   chaufr.server.handlers
+  chaufr.views.pages
   dream
   lwt
   caqti

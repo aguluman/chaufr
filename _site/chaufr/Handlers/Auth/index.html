@@ -25,13 +25,13 @@
     </header>
     <div class="odoc-content">
       <div class="odoc-spec">
-        <div class="spec value anchored" id="val-get_origin">
-          <a href="#val-get_origin" class="anchor"></a
+        <div class="spec value anchored" id="val-get_rp_origin">
+          <a href="#val-get_rp_origin" class="anchor"></a
           ><code
             ><span
-              ><span class="keyword">val</span> get_origin :
+              ><span class="keyword">val</span> get_rp_origin :
               <span>unit <span class="arrow">&#45;&gt;</span></span>
-              string</span
+              <span>string option</span></span
             ></code
           >
         </div>
@@ -43,7 +43,9 @@
             ><span
               ><span class="keyword">val</span> create_webauthn :
               <span>string <span class="arrow">&#45;&gt;</span></span>
-              <span class="xref-unresolved">Webauthn</span>.t</span
+              <span
+                ><span class="xref-unresolved">Webauthn</span>.t option</span
+              ></span
             ></code
           >
         </div>
@@ -55,7 +57,10 @@
             ><span
               ><span class="keyword">val</span> webauthn_instance :
               <span
-                ><span class="xref-unresolved">Webauthn</span>.t lazy_t</span
+                ><span
+                  ><span class="xref-unresolved">Webauthn</span>.t option</span
+                >
+                lazy_t</span
               ></span
             ></code
           >

@@ -1,12 +1,50 @@
-(*open Handlers*)
+(* Router - Connects frontend pages to backend handlers *)
 
-(*
 let routes =
   [
+    (* Health check *)
     Dream.get "/health" (fun _ -> Dream.respond ~status:`OK "ok");
-    Dream.get "/" (fun _ -> Dream.html "Welcome to Chaufr");
-    Dream.get "/drivers" (fun _ -> Dream.html "Driver listings coming soon");
-    Dream.get "/request" (fun _ -> Dream.html "Request form coming soon");
-    Dream.post "/api/rides" (fun _ -> Dream.json "API endpoint ready");
+    (* Static assets *)
+    Dream.get "/static/**" (Dream.static "static");
+    (* Public pages *)
+    Dream.get "/" (fun _ -> Dream.html (Pages.Home.render ()));
+    (* Auth pages - GET requests show the forms *)
+    Dream.get "/auth/login" (fun request ->
+        let error_msg = Dream.query request "error" in
+        Dream.html (Pages.Login.render ?error:error_msg ()));
+    Dream.get "/auth/signup" (fun request ->
+        let error_msg = Dream.query request "error" in
+        Dream.html (Pages.Signup.render ?error:error_msg ()));
+    (* Passkey test page *)
+    Dream.get "/auth/passkey-test" (fun request ->
+        let error_msg = Dream.query request "error" in
+        Dream.html (Pages.Passkey_test.render ?error:error_msg ()));
+    (* Auth API - POST requests go to your handlers/auth.ml *)
+    Dream.post "/auth/login" Handlers.Auth.login_handler;
+    Dream.post "/auth/signup" Handlers.Auth.signup_handler;
+    (* Logout - accept both GET and POST for convenience *)
+    Dream.get "/auth/logout" Handlers.Auth.logout_handler;
+    Dream.post "/auth/logout" Handlers.Auth.logout_handler;
+    (* WebAuthn API - Your existing handlers *)
+    Dream.post "/auth/webauthn/register/start"
+      Handlers.Auth.webauthn_register_start_handler;
+    Dream.post "/auth/webauthn/register/finish"
+      Handlers.Auth.webauthn_register_finish_handler;
+    Dream.get "/auth/webauthn/authenticate/start"
+      Handlers.Auth.webauthn_authenticate_start_handler;
+    Dream.post "/auth/webauthn/authenticate/finish"
+      Handlers.Auth.webauthn_authenticate_finish_handler;
+    (* Passkey management *)
+    Dream.get "/api/passkeys" Handlers.Auth.list_passkeys_handler;
+    Dream.delete "/api/passkeys/:id" Handlers.Auth.delete_passkey_handler;
+    (* Session status *)
+    Dream.get "/api/session" Handlers.Auth.session_status_handler;
+    (* TODO: Protected pages - need session middleware *)
+    Dream.get "/dashboard" (fun _ -> Dream.html "Dashboard coming soon");
+    Dream.get "/request" (fun _ -> Dream.html "Request ride form coming soon");
+    Dream.get "/drivers" (fun _ -> Dream.html "Driver listing coming soon");
+    (* TODO: API endpoints - implement handlers *)
+    (* Dream.post "/api/rides" Handlers.Rides.create_handler; *)
+    (* Dream.get "/api/rides" Handlers.Rides.list_handler; *)
+    (* Dream.get "/api/drivers" Handlers.Drivers.list_handler; *)
   ]
-*)

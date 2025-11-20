@@ -13,7 +13,3 @@ sql/
 
 #docker-file
 docker-compose.yml
-
-# Build cache sentinel files
-.fmt_done
-.odoc_done

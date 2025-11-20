@@ -2,3 +2,6 @@
  (public_name chaufr.client)
  (name client)
  (libraries lwt tyxml yojson simple_dotenv))
+
+;Use Melange for the client side, here is the docs to get started,
+; https://react-book.melange.re/intro/

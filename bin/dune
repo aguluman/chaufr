@@ -15,7 +15,11 @@
   caqti-driver-postgresql
   simple_dotenv
   opentelemetry
-  opentelemetry-client-ocurl)
+  opentelemetry-client-ocurl
+  argon2
+  mirage-crypto-rng.unix)
+ (flags
+  (:standard -cclib -largon2))
  (preprocess
   (pps lwt_ppx)))
 

@@ -6,23 +6,39 @@ open Lwt.Syntax
 (*                         WebAuthn Configuration                              *)
 (* ========================================================================== *)
 
-(* WebAuthn instance - get origin from environment or use default *)
-let get_origin () =
-  match Sys.getenv_opt "APP_ORIGIN" with
-  | Some origin -> origin
+(* WebAuthn instance - WebAuthn library may have strict validation *)
+(* For development, we'll disable WebAuthn if it fails to initialize *)
+let get_rp_origin () =
+  match Sys.getenv_opt "RP_ORIGIN" with
+  | Some origin -> Some origin
   | None ->
-      let port = Sys.getenv_opt "PORT" |> Option.value ~default:"8080" in
-      Printf.sprintf "http://localhost:%s" port
+      (* WebAuthn requires valid origin - localhost might not work *)
+      (* Return None to indicate WebAuthn should be disabled in development *)
+      Dream.warning (fun log ->
+          log
+            "WebAuthn disabled: RP_ORIGIN not set. Set RP_ORIGIN environment \
+             variable for passkey support.");
+      None
 
 let create_webauthn origin =
+  Dream.info (fun log -> log "Initializing WebAuthn with origin: %s" origin);
   match Webauthn.create origin with
-  | Ok wa -> wa
+  | Ok wa -> Some wa
   | Error e ->
       Dream.error (fun log -> log "WebAuthn initialization failed: %s" e);
-      failwith (Printf.sprintf "WebAuthn init failed: %s" e)
+      None
 
-let webauthn_instance = lazy (create_webauthn (get_origin ()))
-let get_webauthn () = Lazy.force webauthn_instance
+let webauthn_instance =
+  lazy
+    (match get_rp_origin () with
+    | Some origin -> create_webauthn origin
+    | None -> None)
+
+let get_webauthn () =
+  match Lazy.force webauthn_instance with
+  | Some wa -> wa
+  | None ->
+      failwith "WebAuthn not configured - set RP_ORIGIN environment variable"
 
 (* ========================================================================== *)
 (*                    Password-Based Authentication                            *)
@@ -223,7 +239,16 @@ let webauthn_register_start_handler request =
         {|{"success":false,"message":"Must be logged in to register passkey"}|}
   | Some session_info -> (
       try
-        let wa = get_webauthn () in
+        let wa =
+          try get_webauthn ()
+          with Failure msg ->
+            log_warning msg;
+            raise
+              (Failure
+                 "WebAuthn not configured for development. Set RP_ORIGIN \
+                  environment variable to enable passkeys (e.g., \
+                  RP_ORIGIN=https://yourdomain.com)")
+        in
         let _, challenge_b64 = Webauthn.generate_challenge () in
 
         let* () = Util.Session.set_webauthn_challenge request challenge_b64 in

@@ -1,0 +1,5 @@
+(library
+ (public_name chaufr.views.layouts)
+ (name layouts)
+ (libraries dream dream-html)
+ (modules base auth main layouts))
