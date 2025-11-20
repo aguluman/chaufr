@@ -11,7 +11,7 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     libcurl4-openssl-dev \
     libffi-dev \
     libgmp-dev \
-    libev-dev &&\
+    libev-dev && \
     sudo rm -rf /var/lib/apt/lists/*
 
 # Copy opam metadata early for caching
@@ -41,7 +41,7 @@ RUN eval $(opam env) && dune build --profile=release ./bin/main.exe ./bin/migrat
 # --- Runtime stage ---
 FROM debian:bookworm-slim
 
-# Runtime dependencies - Minimal packages only
+# Runtime dependencies - Includes OpenSSH for Azure Portal SSH
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ca-certificates \
@@ -49,8 +49,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgmp10 \
     libev4 \
     libargon2-1 \
+    openssh-server \
+    dialog \
     binutils && \
     rm -rf /var/lib/apt/lists/*
+
+# Create SSH directory and set root password for Azure Portal SSH
+# Password must be exactly "Docker!" per Azure requirements
+RUN mkdir -p /run/sshd && \
+    echo "root:Docker!" | chpasswd
 
 # Non-root user for security
 RUN useradd -m -d /home/appuser appuser
@@ -60,11 +67,17 @@ WORKDIR /home/appuser
 COPY --from=builder /app/_build/default/bin/main.exe ./chaufr
 COPY --from=builder /app/_build/default/bin/migrate.exe ./migrate
 
-# NOW strip with proper permissions
+# Strip debug symbols with proper permissions (in runtime stage)
 RUN strip ./chaufr && strip ./migrate
+
+# Copy SSH configuration and entrypoint script
+COPY sshd_config /etc/ssh/
+COPY entrypoint.sh ./
+RUN chmod +x ./entrypoint.sh
 
 # Azure App Service configuration
 ENV PORT=8080
-EXPOSE 8080
-USER appuser
-CMD ["./chaufr"]
+EXPOSE 8080 2222
+
+# Use entrypoint script to start SSH and application
+ENTRYPOINT ["./entrypoint.sh"]
