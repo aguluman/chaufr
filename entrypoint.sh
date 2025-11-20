@@ -1,8 +1,14 @@
 #!/bin/sh
 set -e
 
-# Get env vars in the Dockerfile to show up in the SSH session
-eval $(printenv | sed -n "s/^\([^=]\+\)=\(.*\)$/export \1=\2/p" | sed 's/"/\\\"/g' | sed '/=/s//="/' | sed 's/$/"/' >> /etc/profile)
+# Export Azure App Service environment variables to make them available in SSH sessions
+# This creates a system-wide profile script that loads env vars for all shells
+echo "Exporting environment variables for SSH access..."
+printenv | sed -n "s/^\([^=]\+\)=\(.*\)$/export \1=\2/p" | sed 's/"/\\\"/g' | sed '/=/s//="/' | sed 's/$/"/' > /etc/profile.d/azure-env.sh
+chmod +x /etc/profile.d/azure-env.sh
+
+# Also export to /etc/profile for login shells (backward compatibility)
+eval $(cat /etc/profile.d/azure-env.sh)
 
 echo "Starting SSH ..."
 service ssh start

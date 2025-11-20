@@ -59,20 +59,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN mkdir -p /run/sshd && \
     echo "root:Docker!" | chpasswd
 
+# Create profile.d directory for environment variable scripts
+RUN mkdir -p /etc/profile.d && chmod 755 /etc/profile.d
+
 # Non-root user for security
 RUN useradd -m -d /home/appuser appuser
 WORKDIR /home/appuser
 
-# Copy binaries from builder stage
-COPY --from=builder /app/_build/default/bin/main.exe ./chaufr
-COPY --from=builder /app/_build/default/bin/migrate.exe ./migrate
+# Copy binaries from builder stage with proper ownership
+COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/main.exe ./chaufr
+COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/migrate.exe ./migrate
 
-# Strip debug symbols with proper permissions (in runtime stage)
-RUN strip ./chaufr && strip ./migrate
+# Strip debug symbols and set executable permissions
+RUN strip ./chaufr ./migrate && \
+    chmod +x ./chaufr ./migrate
 
 # Copy SSH configuration and entrypoint script
 COPY sshd_config /etc/ssh/
-COPY entrypoint.sh ./
+COPY --chown=appuser:appuser entrypoint.sh ./
 RUN chmod +x ./entrypoint.sh
 
 # Azure App Service configuration
