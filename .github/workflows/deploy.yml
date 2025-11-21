@@ -133,8 +133,8 @@ jobs:
 
       - name: Warm & Health Check
         run: |
-          echo "Waiting 150s for container startup..."
-          sleep 150
+          echo "Waiting 45s for container startup..."
+          sleep 45
           
           APP_URL="https://${{ steps.webapp.outputs.HOSTNAME }}"
           echo "Testing health check at: $APP_URL/health"
