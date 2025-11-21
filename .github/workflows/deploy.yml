@@ -186,7 +186,7 @@ jobs:
           echo "🎉 Deployment successful!"
           echo "⚠️  REMINDER: Run database migrations manually:"
           echo "   1. Go to Azure Portal → chaufr-app → SSH"
-          echo "   2. Run: /home/appuser/migrate init
+          echo "   2. Run: /home/appuser/migrate init"
           echo "   3. Verify: /home/appuser/migrate status"
           echo ""
           echo "📖 Docs: https://aguluman.github.io/chaufr/chaufr/Database/Migrations/index.html"
