@@ -102,6 +102,8 @@ jobs:
           URI="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP/config/web?api-version=2022-09-01"
           az rest --method PUT --uri "$URI" --body '{"properties":{"acrUseManagedIdentityCreds":true}}' --headers "Content-Type=application/json" --output none
           echo "Requested acrUseManagedIdentityCreds=true"
+          sleep 15  # Allow propagation
+
 
       - name: Update Web App container image
         run: |
