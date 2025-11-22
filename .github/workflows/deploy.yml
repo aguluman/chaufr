@@ -68,6 +68,16 @@ jobs:
           ACR_ID=$(az acr show -n ${{ secrets.ACR_NAME }} --query id -o tsv)
           az role assignment create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
 
+      - name: Enable managed identity authentication for ACR
+        run: |
+          echo "Setting acrUseManagedIdentityCreds on web config..."
+          SUBSCRIPTION_ID="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          RG="${{ secrets.RESOURCE_GROUP }}"
+          APP="$WEBAPP_NAME"
+          URI="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP/config/web?api-version=2022-09-01"
+          az rest --method PUT --uri "$URI" --body '{"properties":{"acrUseManagedIdentityCreds":true}}' --headers "Content-Type=application/json" --output none
+          echo "Requested acrUseManagedIdentityCreds=true"
+
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
         
@@ -102,16 +112,6 @@ jobs:
             --container-image-name $FULL_IMAGE \
             --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
           echo "Container configuration updated."
-
-      - name: Enable managed identity authentication for ACR
-        run: |
-          echo "Setting acrUseManagedIdentityCreds on web config..."
-          SUBSCRIPTION_ID="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
-          RG="${{ secrets.RESOURCE_GROUP }}"
-          APP="$WEBAPP_NAME"
-          URI="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP/config/web?api-version=2022-09-01"
-          az rest --method PUT --uri "$URI" --body '{"properties":{"acrUseManagedIdentityCreds":true}}' --headers "Content-Type=application/json" --output none
-          echo "Requested acrUseManagedIdentityCreds=true"
 
       - name: Get App Service hostname
         id: webapp
