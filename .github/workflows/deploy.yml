@@ -40,7 +40,6 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
@@ -58,40 +57,16 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # NEW: Verify managed identity is enabled (idempotent)
-      - name: Verify managed identity configuration
+      - name: Ensure system-assigned managed identity
         run: |
-          echo "Verifying system-assigned managed identity..."
-          az webapp identity assign \
-            -g ${{ secrets.RESOURCE_GROUP }} \
-            -n $WEBAPP_NAME
-          echo "✅ Managed identity verified"
+          az webapp identity assign -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME
+          echo "Managed identity assigned."
 
-      # NEW: Verify ACR permissions (idempotent)
-      - name: Verify ACR pull permissions
+      - name: Ensure AcrPull role assignment
         run: |
-          echo "Verifying AcrPull role assignment..."
-          
-          PRINCIPAL_ID=$(az webapp identity show \
-            -g ${{ secrets.RESOURCE_GROUP }} \
-            -n $WEBAPP_NAME \
-            --query principalId -o tsv)
-          
-          ACR_ID=$(az acr show \
-            -n ${{ secrets.ACR_NAME }} \
-            --query id -o tsv)
-          
-          # Assign role if not already assigned (idempotent)
-          az role assignment create \
-            --assignee $PRINCIPAL_ID \
-            --role "AcrPull" \
-            --scope $ACR_ID \
-            2>/dev/null || echo "✅ Role assignment already exists"
-          
-          echo "✅ ACR permissions verified"
-
-      - name: ACR Login
-        run: az acr login -n ${{ secrets.ACR_NAME }}
+          PRINCIPAL_ID=$(az webapp identity show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query principalId -o tsv)
+          ACR_ID=$(az acr show -n ${{ secrets.ACR_NAME }} --query id -o tsv)
+          az role assignment create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -115,7 +90,6 @@ jobs:
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
 
-      # UPDATED: Configure container image (without credentials)
       - name: Update Web App container image
         run: |
           echo "Updating container image..."
@@ -123,36 +97,18 @@ jobs:
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
             --container-image-name $FULL_IMAGE \
-            --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io \
-          
-          echo "✅ Container image updated"
+            --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
+          echo "Container configuration updated."
 
-      # NEW: Enable managed identity for ACR via resource property
       - name: Enable managed identity authentication for ACR
         run: |
-          echo "Enabling managed identity for ACR authentication..."
-          
-          # Enable ACR managed identity authentication using resource update
-          az resource update \
-            --resource-group ${{ secrets.RESOURCE_GROUP }} \
-            --name $WEBAPP_NAME \
-            --resource-type "Microsoft.Web/sites" \
-            --set properties.acrUseManagedIdentityCreds=true
-          
-          echo "✅ Managed identity authentication enabled"
-
-      - name: Update App Settings
-        run: |
-          DATABASE_URL="postgresql://${{ secrets.PG_ADMIN_USER }}:${{ secrets.PG_ADMIN_PASSWORD }}@${{ steps.pg.outputs.FQDN }}:5432/$DB_NAME"
-          az webapp config appsettings set \
-            -g ${{ secrets.RESOURCE_GROUP }} \
-            -n $WEBAPP_NAME \
-            --settings \
-            WEBSITES_PORT=$WEBSITES_PORT \
-            DATABASE_URL="$DATABASE_URL" \
-            OTEL_SERVICE_NAME=chaufr \
-            OTEL_SERVICE_VERSION=${{ steps.vars.outputs.TAG }} \
-            ENVIRONMENT=production
+          echo "Setting acrUseManagedIdentityCreds on web config..."
+          SUBSCRIPTION_ID="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+          RG="${{ secrets.RESOURCE_GROUP }}"
+          APP="$WEBAPP_NAME"
+          URI="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP/config/web?api-version=2022-09-01"
+          az rest --method PUT --uri "$URI" --body '{"properties":{"acrUseManagedIdentityCreds":true}}' --headers "Content-Type=application/json" --output none
+          echo "Requested acrUseManagedIdentityCreds=true"
 
       - name: Get App Service hostname
         id: webapp
@@ -163,8 +119,8 @@ jobs:
 
       - name: Warm & Health Check
         run: |
-          echo "Waiting 45s for container startup..."
-          sleep 45
+          echo "Waiting 30s for container startup..."
+          sleep 30
           
           APP_URL="https://${{ steps.webapp.outputs.HOSTNAME }}"
           echo "Testing health check at: $APP_URL/health"
@@ -174,9 +130,10 @@ jobs:
           for DELAY in "${BACKOFFS[@]}"; do
             echo "Attempt with ${DELAY}s delay..."
             
-            # Capture HTTP status + body
-            HTTP_STATUS=$(curl -s -o response.txt -w "%{http_code}" "$APP_URL/health" || true)
+            # Capture HTTP status + body with timeout
+            HTTP_STATUS=$(curl -s --max-time 10 -o response.txt -w "%{http_code}" "$APP_URL/health" || true)
             cat response.txt
+            rm -f response.txt
             
             # If success (HTTP 200)
             if [ "$HTTP_STATUS" -eq 200 ]; then
@@ -186,7 +143,7 @@ jobs:
             
             # If 5xx, fail immediately
             if [ "$HTTP_STATUS" -ge 500 ]; then
-              echo "❌ Server returned $HTTP_STATUS - container likely crashed or not listening on the correct port."
+              echo "❌ Server returned $HTTP_STATUS"
               echo "Visit Azure portal → App Service → Diagnose and solve problems → Container logs."
               exit 1
             fi
@@ -196,29 +153,15 @@ jobs:
           done
           
           echo "❌ Health check failed after retries."
-          echo "Trying alternative endpoints..."
-          for endpoint in "/health-check" "/"; do
-            echo "Testing $endpoint ..."
-            HTTP_STATUS=$(curl -s -o response.txt -w "%{http_code}" "$APP_URL$endpoint" || true)
-            cat response.txt
-            if [ "$HTTP_STATUS" -eq 200 ]; then
-              echo "✅ Alternative endpoint $endpoint passed."
-              exit 0
-            fi
-          done
-          
-          echo "❌ No healthy endpoint found. Check Azure logs."
           exit 1
 
       - name: Deployment Success - Migration Reminder
         if: success()
         run: |
-          echo "🎉 Deployment successful with managed identity authentication!"
-          echo "🔐 Security: ACR access now uses managed identity (no credentials stored)"
+          echo "🎉 Deployment successful"
           echo ""
           echo "⚠️  REMINDER: Run database migrations manually:"
           echo "   1. Go to Azure Portal → chaufr-app → SSH"
           echo "   2. Run: /home/appuser/migrate init"
           echo "   3. Verify: /home/appuser/migrate status"
           echo ""
-          echo "📖 Docs: https://aguluman.github.io/chaufr/chaufr/Database/Migrations/index.html"
