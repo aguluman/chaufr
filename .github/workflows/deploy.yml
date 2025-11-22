@@ -102,8 +102,6 @@ jobs:
           URI="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/sites/$APP/config/web?api-version=2022-09-01"
           az rest --method PUT --uri "$URI" --body '{"properties":{"acrUseManagedIdentityCreds":true}}' --headers "Content-Type=application/json" --output none
           echo "Requested acrUseManagedIdentityCreds=true"
-          sleep 15  # Allow propagation
-
 
       - name: Update Web App container image
         run: |
@@ -111,7 +109,7 @@ jobs:
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
-            --container-image-name $FULL_IMAGE \
+            --container-image-name $FULL_IMAGE \***.azurecr.io/chaufr:175dd59
             --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
           echo "Container configuration updated."
 
