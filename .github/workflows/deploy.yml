@@ -68,6 +68,9 @@ jobs:
           ACR_ID=$(az acr show -n ${{ secrets.ACR_NAME }} --query id -o tsv)
           az role assignment create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
 
+      - name: ACR Login
+        run: az acr login -n ${{ secrets.ACR_NAME }}
+        
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
