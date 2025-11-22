@@ -115,18 +115,31 @@ jobs:
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
 
-      # UPDATED: Use managed identity instead of admin credentials
-      - name: Update Web App container with managed identity
+      # UPDATED: Configure container image (without credentials)
+      - name: Update Web App container image
         run: |
-          echo "Configuring App Service to use managed identity for ACR authentication..."
+          echo "Updating container image..."
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
             --container-image-name $FULL_IMAGE \
             --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io \
-            --container-registry-managed-identity-enabled true
           
-          echo "✅ Container configured with managed identity authentication"
+          echo "✅ Container image updated"
+
+      # NEW: Enable managed identity for ACR via resource property
+      - name: Enable managed identity authentication for ACR
+        run: |
+          echo "Enabling managed identity for ACR authentication..."
+          
+          # Enable ACR managed identity authentication using resource update
+          az resource update \
+            --resource-group ${{ secrets.RESOURCE_GROUP }} \
+            --name $WEBAPP_NAME \
+            --resource-type "Microsoft.Web/sites" \
+            --set properties.acrUseManagedIdentityCreds=true
+          
+          echo "✅ Managed identity authentication enabled"
 
       - name: Update App Settings
         run: |
@@ -141,7 +154,6 @@ jobs:
             OTEL_SERVICE_VERSION=${{ steps.vars.outputs.TAG }} \
             ENVIRONMENT=production
 
-      # Fix: Get the actual App Service hostname dynamically
       - name: Get App Service hostname
         id: webapp
         run: |
