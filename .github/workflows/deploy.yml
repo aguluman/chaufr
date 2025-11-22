@@ -66,7 +66,7 @@ jobs:
         run: |
           PRINCIPAL_ID=$(az webapp identity show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query principalId -o tsv)
           ACR_ID=$(az acr show -n ${{ secrets.ACR_NAME }} --query id -o tsv)
-          az role assignment create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
+          az role assignment.create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
 
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
@@ -109,7 +109,7 @@ jobs:
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
-            --container-image-name $FULL_IMAGE \***.azurecr.io/chaufr:175dd59
+            --container-image-name $FULL_IMAGE \
             --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io
           echo "Container configuration updated."
 
