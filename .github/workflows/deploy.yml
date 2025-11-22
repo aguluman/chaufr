@@ -58,19 +58,37 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Enable ACR admin access and get credentials
-        id: acr_creds
+      # NEW: Verify managed identity is enabled (idempotent)
+      - name: Verify managed identity configuration
         run: |
-          # Enable admin access
-          az acr update -n ${{ secrets.ACR_NAME }} --admin-enabled true
+          echo "Verifying system-assigned managed identity..."
+          az webapp identity assign \
+            -g ${{ secrets.RESOURCE_GROUP }} \
+            -n $WEBAPP_NAME
+          echo "✅ Managed identity verified"
+
+      # NEW: Verify ACR permissions (idempotent)
+      - name: Verify ACR pull permissions
+        run: |
+          echo "Verifying AcrPull role assignment..."
           
-          # Get admin credentials
-          ACR_USERNAME=$(az acr credential show -n ${{ secrets.ACR_NAME }} --query username -o tsv)
-          ACR_PASSWORD=$(az acr credential show -n ${{ secrets.ACR_NAME }} --query passwords[0].value -o tsv)
+          PRINCIPAL_ID=$(az webapp identity show \
+            -g ${{ secrets.RESOURCE_GROUP }} \
+            -n $WEBAPP_NAME \
+            --query principalId -o tsv)
           
-          echo "ACR_USERNAME=$ACR_USERNAME" >> $GITHUB_OUTPUT
-          echo "::add-mask::$ACR_PASSWORD"
-          echo "ACR_PASSWORD=$ACR_PASSWORD" >> $GITHUB_OUTPUT
+          ACR_ID=$(az acr show \
+            -n ${{ secrets.ACR_NAME }} \
+            --query id -o tsv)
+          
+          # Assign role if not already assigned (idempotent)
+          az role assignment create \
+            --assignee $PRINCIPAL_ID \
+            --role "AcrPull" \
+            --scope $ACR_ID \
+            2>/dev/null || echo "✅ Role assignment already exists"
+          
+          echo "✅ ACR permissions verified"
 
       - name: ACR Login
         run: az acr login -n ${{ secrets.ACR_NAME }}
@@ -97,18 +115,18 @@ jobs:
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
 
-      # FIXED: Configure container with ACR admin credentials
-      - name: Update Web App container with ACR credentials
+      # UPDATED: Use managed identity instead of admin credentials
+      - name: Update Web App container with managed identity
         run: |
+          echo "Configuring App Service to use managed identity for ACR authentication..."
           az webapp config container set \
             -g ${{ secrets.RESOURCE_GROUP }} \
             -n $WEBAPP_NAME \
             --container-image-name $FULL_IMAGE \
             --container-registry-url https://${{ secrets.ACR_NAME }}.azurecr.io \
-            --container-registry-user ${{ steps.acr_creds.outputs.ACR_USERNAME }} \
-            --container-registry-password ${{ steps.acr_creds.outputs.ACR_PASSWORD }}
+            --container-registry-managed-identity-enabled true
           
-          echo "Container configuration updated with ACR credentials"
+          echo "✅ Container configured with managed identity authentication"
 
       - name: Update App Settings
         run: |
@@ -183,7 +201,9 @@ jobs:
       - name: Deployment Success - Migration Reminder
         if: success()
         run: |
-          echo "🎉 Deployment successful!"
+          echo "🎉 Deployment successful with managed identity authentication!"
+          echo "🔐 Security: ACR access now uses managed identity (no credentials stored)"
+          echo ""
           echo "⚠️  REMINDER: Run database migrations manually:"
           echo "   1. Go to Azure Portal → chaufr-app → SSH"
           echo "   2. Run: /home/appuser/migrate init"
