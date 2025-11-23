@@ -1,5 +1,3 @@
-/* Main app styles for Chaufr - lightweight responsive layout */
-/* Font-face examples and fallback stack */
 @font-face {
   font-family: "InterVar";
   src: url("/static/fonts/Inter-VariableItalic.woff2") format("woff2");

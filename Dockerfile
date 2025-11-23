@@ -69,7 +69,6 @@ WORKDIR /home/appuser
 # Copy binaries from builder stage with proper ownership
 COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/main.exe ./chaufr
 COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/migrate.exe ./migrate
-COPY --from=builder --chown=appuser:appuser /app/static ./static
 
 # Strip debug symbols and set executable permissions
 RUN strip ./chaufr ./migrate && \
