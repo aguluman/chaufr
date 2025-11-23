@@ -2,8 +2,6 @@
 
 let routes =
   [
-    (* Health check *)
-    Dream.get "/health" (fun _ -> Dream.respond ~status:`OK "ok");
     (* Static assets *)
     Dream.get "/static/**" (Dream.static "static");
     (* Public pages *)

@@ -19,6 +19,12 @@ let render () =
             [ class_ "cta-buttons" ]
             [
               a
+                [ href "/auth/login"; class_ "btn btn-secondary" ]
+                [ txt "Login" ];
+              a
+                [ href "/auth/signup"; class_ "btn btn-secondary" ]
+                [ txt "Sign Up" ];
+              a
                 [ href "/request"; class_ "btn btn-primary" ]
                 [ txt "Request a Driver" ];
               a

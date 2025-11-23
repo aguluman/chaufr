@@ -81,11 +81,6 @@ let health_routes =
             formatted_time Sys.ocaml_version
         in
         Dream.html ("<pre>" ^ status_info ^ "</pre>"));
-    Dream.get "/" (fun _ ->
-        Dream.html
-          "Welcome to Chaufr - Azure App Service OCaml Application<br><a \
-           href='/diagnostic'>Diagnostics</a> | <a href='/health'>Health</a> | \
-           <a href='/status'>Status</a>");
   ]
 
 let get_interface () =
