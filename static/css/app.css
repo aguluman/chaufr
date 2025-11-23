@@ -1,23 +1,7 @@
-@font-face {
-  font-family: "InterVar";
-  src: url("/static/fonts/Inter-VariableItalic.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "InterVar";
-  src: url("/static/fonts/Inter-VariableItalic.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-
 :root {
   --primary-font:
-    "InterVar", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   --accent-color: #0b5b7a;
   --deep-blue: #0b5b7a;
   --pink-flamingo-lightest: #fff5f7;

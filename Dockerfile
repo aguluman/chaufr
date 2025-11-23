@@ -70,6 +70,9 @@ WORKDIR /home/appuser
 COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/main.exe ./chaufr
 COPY --from=builder --chown=appuser:appuser /app/_build/default/bin/migrate.exe ./migrate
 
+# Copy compiled static assets from builder into runtime image so Dream can serve them
+COPY --from=builder --chown=appuser:appuser /app/static ./static
+
 # Strip debug symbols and set executable permissions
 RUN strip ./chaufr ./migrate && \
     chmod +x ./chaufr ./migrate
@@ -81,6 +84,8 @@ RUN chmod +x ./entrypoint.sh
 
 # Azure App Service configuration
 ENV PORT=8080
+# Use an absolute path to avoid depending on the working directory
+ENV STATIC_DIR=/home/appuser/static
 EXPOSE 8080 2222
 
 # Use entrypoint script to start SSH and application

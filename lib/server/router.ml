@@ -1,9 +1,16 @@
 (* Router - Connects frontend pages to backend handlers *)
 
+(* Allow overriding static directory at runtime via STATIC_DIR env var.
+   If not set, fall back to the source-tree path used in development. *)
+let static_dir =
+  match Sys.getenv_opt "STATIC_DIR" with
+  | Some p -> p
+  | None -> "static"
+
 let routes =
   [
     (* Static assets *)
-    Dream.get "/static/**" (Dream.static "static");
+    Dream.get "/static/**" (Dream.static static_dir);
     (* Public pages *)
     Dream.get "/" (fun _ -> Dream.html (Pages.Home.render ()));
     (* Auth pages - GET requests show the forms *)

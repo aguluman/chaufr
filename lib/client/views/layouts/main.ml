@@ -31,7 +31,5 @@ let render ~title ~content =
               ];
           ];
         main [ class_ "main-content" ] content;
-        footer
-          [ class_ "site-footer" ]
-          [ p [] [ txt "© 2025 Chaufr - Campus Ridesharing" ] ];
+        footer [ class_ "site-footer" ] [ p [] [ txt "© 2025 Chaufr" ] ];
       ]

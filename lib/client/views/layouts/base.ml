@@ -12,6 +12,7 @@ let layout_with_auth ~is_auth ~page_title ~page_content =
           meta
             [ name "viewport"; content "width=device-width, initial-scale=1.0" ];
           title [] "%s" page_title;
+          link [ rel "icon"; href "/static/favicon.svg" ];
           link [ rel "stylesheet"; href "/static/css/color.css" ];
           link [ rel "stylesheet"; href "/static/css/app.css" ];
         ];
