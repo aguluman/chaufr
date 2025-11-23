@@ -46,10 +46,10 @@ let routes =
     Dream.delete "/api/passkeys/:id" Handlers.Auth.delete_passkey_handler;
     (* Session status *)
     Dream.get "/api/session" Handlers.Auth.session_status_handler;
-    (* TODO: Protected pages - need session middleware *)
     Dream.get "/dashboard" (fun _ -> Dream.html "Dashboard coming soon");
     Dream.get "/request" (fun request ->
-        (* If user authenticated, render the request page; otherwise redirect to login with next param *)
+        (* If user authenticated, render the request page;
+         otherwise redirect to login with next param *)
         match Util.Session.get_session_info request with
         | Some _info -> Dream.html (Pages.Request.render ())
         | None ->
@@ -57,7 +57,7 @@ let routes =
             Dream.respond ~status:`Found
               ~headers:[ ("Location", "/auth/login?next=" ^ target) ]
               "");
-    Dream.get "/drivers" (fun _ -> Dream.html "Driver listing coming soon");
+    Dream.get "/drivers" (fun _ -> Dream.html (Pages.Drivers.render ()));
     (* TODO: API endpoints - implement handlers *)
     (* Dream.post "/api/rides" Handlers.Rides.create_handler; *)
     (* Dream.get "/api/rides" Handlers.Rides.list_handler; *)
