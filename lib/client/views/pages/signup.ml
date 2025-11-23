@@ -2,7 +2,7 @@
 open Dream_html
 open HTML
 
-let render ?error () =
+let render ?error ?next () =
   let content =
     [ h1 [ class_ "auth-title" ] [ txt "Create Your Account" ] ]
     @ (match error with
@@ -106,6 +106,10 @@ let render ?error () =
             button
               [ type_ "submit"; class_ "btn btn-primary btn-block" ]
               [ txt "Create Account" ];
+            (* Propagate post-signup redirect if present *)
+            (match next with
+            | Some n -> input [ type_ "hidden"; name "next"; value "%s" n ]
+            | None -> txt "");
           ];
         div
           [ class_ "auth-footer" ]

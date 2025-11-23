@@ -32,7 +32,7 @@ To get started with OCaml development:
 
 ## Quick Start (Dev)
 ```bash
-opam switch create . 5.3.0 --deps-only
+opam switch create . 5.4.0 --deps-only
 opam install . --deps-only
 dune build
 dune exec chaufr

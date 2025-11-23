@@ -84,7 +84,7 @@ Chaufr is a peer-to-peer luxury ride-hailing platform that allows car owners to 
 
 | Layer         | Technology                  |
 |---------------|-----------------------------|
-| Frontend      | TyXML (OCaml HTML)          |
+| Frontend      | Dream-Html (OCaml HTML)          |
 | Backend       | Dream (OCaml web framework) |
 | Database      | PostgreSQL via Caqti        |
 | Auth          | Session-based (real using webauthn)|

@@ -8,22 +8,15 @@ let render () =
       div
         [ class_ "hero" ]
         [
-          h1 [] [ txt "Welcome to Chaufr" ];
-          p []
+          h2 []
             [
               txt
-                "Book vetted drivers to drive your own vehicle—no parking \
+                "Book vetted drivers to drive your own vehicle - no parking \
                  hassle, no surge pricing";
             ];
           div
             [ class_ "cta-buttons" ]
             [
-              a
-                [ href "/auth/login"; class_ "btn btn-secondary" ]
-                [ txt "Login" ];
-              a
-                [ href "/auth/signup"; class_ "btn btn-secondary" ]
-                [ txt "Sign Up" ];
               a
                 [ href "/request"; class_ "btn btn-primary" ]
                 [ txt "Request a Driver" ];

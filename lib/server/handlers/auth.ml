@@ -80,16 +80,24 @@ let signup_handler request =
                     in
 
                     match session_result with
-                    | Ok _session_info ->
+                    | Ok _session_info -> (
                         Dream.info (fun log ->
                             log
-                              "[signup] User created successfully: user_id=%s \
-                               email=%s"
+                              "[signup] User created successfully: user_id=%s \n\
+                              \                               email=%s"
                               user_id e);
-                        Dream.json ~status:`Created
-                          (Printf.sprintf
-                             {|{"success":true,"message":"User created and logged in","user_id":"%s"}|}
-                             user_id)
+                        (* If the signup form included a `next` field, redirect there; otherwise return JSON. *)
+                        let next_opt = List.assoc_opt "next" fields in
+                        match next_opt with
+                        | Some next ->
+                            Dream.respond ~status:`Found
+                              ~headers:[ ("Location", next) ]
+                              ""
+                        | None ->
+                            Dream.json ~status:`Created
+                              (Printf.sprintf
+                                 {|{"success":true,"message":"User created and logged in","user_id":"%s"}|}
+                                 user_id))
                     | Error err ->
                         log_error
                           (Printf.sprintf
@@ -164,16 +172,23 @@ let login_handler request =
                         in
 
                         match session_result with
-                        | Ok _session_info ->
+                        | Ok _session_info -> (
                             Dream.info (fun log ->
                                 log
-                                  "[login] Successful login: user_id=%s \
-                                   email=%s"
+                                  "[login] Successful login: user_id=%s \n\
+                                  \                                   email=%s"
                                   user_id e);
-                            Dream.json ~status:`OK
-                              (Printf.sprintf
-                                 {|{"success":true,"message":"Logged in successfully","user_id":"%s"}|}
-                                 user_id)
+                            let next_opt = List.assoc_opt "next" fields in
+                            match next_opt with
+                            | Some next ->
+                                Dream.respond ~status:`Found
+                                  ~headers:[ ("Location", next) ]
+                                  ""
+                            | None ->
+                                Dream.json ~status:`OK
+                                  (Printf.sprintf
+                                     {|{"success":true,"message":"Logged in successfully","user_id":"%s"}|}
+                                     user_id))
                         | Error err ->
                             log_error
                               (Printf.sprintf

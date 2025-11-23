@@ -1,0 +1,357 @@
+/* Main app styles for Chaufr - lightweight responsive layout */
+/* Font-face examples and fallback stack */
+@font-face {
+  font-family: "InterVar";
+  src: url("/static/fonts/Inter-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterVar";
+  src: url("/static/fonts/Inter-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --primary-font:
+    "InterVar", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --accent-color: #0b5b7a;
+  --deep-blue: #0b5b7a;
+  --pink-flamingo-lightest: #fff5f7;
+}
+
+/* Basic reset */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  font-family: var(--primary-font);
+  margin: 0;
+  color: #111;
+  background: #fff;
+  line-height: 1.45;
+}
+
+main {
+  padding: 2rem;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Hero */
+.hero {
+  padding: 2rem 1rem;
+}
+.hero h1 {
+  font-size: 2.25rem;
+  margin: 0 0 0.5rem;
+}
+.hero p {
+  margin: 0 0 1rem;
+  color: var(--gray-dark, #666);
+}
+
+/* Header / Navbar */
+.site-header {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.55)
+  );
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(6px);
+}
+.header-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand a {
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--deep-blue);
+}
+.header-nav {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.header-nav .btn {
+  font-size: 0.95rem;
+}
+
+/* Compact header nav links to avoid duplicating hero CTAs */
+.header-nav .nav-link {
+  font-size: 0.95rem;
+  color: var(--deep-blue);
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.header-nav .nav-link:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+.header-nav .nav-request {
+  font-weight: 600;
+}
+.header-nav .nav-become {
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+.nav-spacer {
+  flex: 1 1 auto;
+}
+
+/* Mobile menu toggle */
+.mobile-nav-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  padding: 0.35rem 0.6rem;
+}
+
+@media (max-width: 699px) {
+  .mobile-nav-toggle {
+    display: block;
+  }
+  .header-inner {
+    padding: 0.5rem 0.75rem;
+  }
+  .header-nav {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    background: white;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    padding: 1rem;
+    transform: translateX(110%);
+    transition: transform 0.25s ease;
+    z-index: 9999;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .header-nav.open {
+    transform: translateX(0);
+  }
+}
+
+/* Bigger hero look */
+.hero {
+  padding: 3rem 1rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--pink-flamingo-lightest), #fff);
+  box-shadow: 0 8px 30px rgba(16, 24, 40, 0.04);
+}
+.hero .cta-buttons {
+  margin-top: 1.25rem;
+}
+.hero h1 {
+  font-size: 2.75rem;
+}
+.hero p {
+  font-size: 1.05rem;
+}
+
+/* Emphasize primary action */
+.btn-primary {
+  background: var(--deep-blue);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--deep-blue);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+}
+
+/* Small screens tweak */
+@media (max-width: 699px) {
+  .header-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hero h1 {
+    font-size: 1.75rem;
+  }
+  .hero p {
+    font-size: 0.95rem;
+  }
+}
+
+/* CTA groups */
+.cta-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.cta-auth-links {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.cta-main-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+.btn-primary {
+  background: var(--deep-blue);
+  color: #fff;
+  border-color: rgba(0, 0, 0, 0.04);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--deep-blue);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.btn-link {
+  background: transparent;
+  color: var(--deep-blue);
+  border: none;
+  padding: 0;
+  font-weight: 500;
+}
+.btn-block {
+  display: block;
+  width: 100%;
+}
+
+/* Features */
+.features {
+  margin-top: 2rem;
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.feature {
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--pink-flamingo-lightest, #fff3f7);
+}
+
+/* Auth layout */
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+.auth-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem;
+}
+.auth-box {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+.auth-title {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+.auth-form .form-group {
+  margin-bottom: 1rem;
+}
+.form-row {
+  display: flex;
+  gap: 0.75rem;
+}
+.form-row .form-group {
+  flex: 1;
+}
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"] {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+small.form-text {
+  color: var(--gray-dark);
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.auth-footer {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* Misc */
+.page-title {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.request-placeholder {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px dashed rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+}
+
+@media (min-width: 700px) {
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+  .cta-buttons {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Accessibility focus */
+.btn:focus,
+input:focus,
+a:focus {
+  outline: 3px solid rgba(0, 122, 255, 0.15);
+  outline-offset: 2px;
+}

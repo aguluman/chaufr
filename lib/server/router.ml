@@ -9,10 +9,12 @@ let routes =
     (* Auth pages - GET requests show the forms *)
     Dream.get "/auth/login" (fun request ->
         let error_msg = Dream.query request "error" in
-        Dream.html (Pages.Login.render ?error:error_msg ()));
+        let next_q = Dream.query request "next" in
+        Dream.html (Pages.Login.render ?error:error_msg ?next:next_q ()));
     Dream.get "/auth/signup" (fun request ->
         let error_msg = Dream.query request "error" in
-        Dream.html (Pages.Signup.render ?error:error_msg ()));
+        let next_q = Dream.query request "next" in
+        Dream.html (Pages.Signup.render ?error:error_msg ?next:next_q ()));
     (* Passkey test page *)
     Dream.get "/auth/passkey-test" (fun request ->
         let error_msg = Dream.query request "error" in
@@ -39,7 +41,15 @@ let routes =
     Dream.get "/api/session" Handlers.Auth.session_status_handler;
     (* TODO: Protected pages - need session middleware *)
     Dream.get "/dashboard" (fun _ -> Dream.html "Dashboard coming soon");
-    Dream.get "/request" (fun _ -> Dream.html "Request ride form coming soon");
+    Dream.get "/request" (fun request ->
+        (* If user authenticated, render the request page; otherwise redirect to login with next param *)
+        match Util.Session.get_session_info request with
+        | Some _info -> Dream.html (Pages.Request.render ())
+        | None ->
+            let target = Dream.target request in
+            Dream.respond ~status:`Found
+              ~headers:[ ("Location", "/auth/login?next=" ^ target) ]
+              "");
     Dream.get "/drivers" (fun _ -> Dream.html "Driver listing coming soon");
     (* TODO: API endpoints - implement handlers *)
     (* Dream.post "/api/rides" Handlers.Rides.create_handler; *)
