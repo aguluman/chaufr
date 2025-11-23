@@ -118,7 +118,7 @@ let create_app_with_db () =
   Dream.logger
   @@ Dream.set_secret (get_session_secret ())
   @@ Dream.cookie_sessions @@ Telemetry_middleware.telemetry_middleware
-  @@ Dream.router (health_routes @ Server.Router.routes)
+  @@ Dream.router (Server.Router.routes @ health_routes)
 
 let () =
   let open Lwt.Syntax in
