@@ -1,4 +1,9 @@
 :root {
+  --primary-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --accent-color: #0b5b7a;
+
   /* PINK */
   --pink-fuschia: #ff63b7;
   --pink-fuschia-light: #ff9dcf;
@@ -372,7 +377,7 @@
   --teal-darkest: #0a1818;
 
   /* DEEP BLUE */
-  --deep-blue: #004e7c;
+  --deep-blue: #0b5b7a;
   --deep-blue-light: #35759f;
   --deep-blue-lighter: #8fb6d1;
   --deep-blue-lightest: #e3f1fa;
