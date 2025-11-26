@@ -25,9 +25,11 @@ let layout_with_auth ~is_auth ~page_title ~page_content =
                 [ class_ "header-inner" ]
                 [
                   div [ class_ "brand" ] [ a [ href "/" ] [ txt "Chaufr" ] ];
-                  button [ class_ "mobile-nav-toggle" ] [ txt "☰" ];
+                  button
+                    [ type_ "button"; class_ "mobile-nav-toggle" ]
+                    [ txt "☰" ];
                   nav
-                    [ class_ "header-nav" ]
+                    [ id "header-nav"; class_ "header-nav" ]
                     (if is_auth then
                        [
                          a
