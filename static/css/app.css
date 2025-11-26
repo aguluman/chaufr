@@ -4,6 +4,7 @@
 html,
 body {
   height: 100%;
+  overflow-x: hidden;
 }
 body {
   font-family: var(--primary-font);
@@ -99,15 +100,26 @@ main {
     background: white;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
     padding: 0.35rem 0.4rem;
-    transform: translateX(110%);
-    transition: transform 0.25s ease;
+    transition:
+      transform 0.25s ease,
+      opacity 0.2s ease;
     z-index: 9999;
     flex-direction: column;
     flex-wrap: wrap;
     gap: 0.35rem;
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
   }
   .header-nav.open {
     transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .header-nav.close {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
   }
   .hero h1 {
     font-size: 1.75rem;
