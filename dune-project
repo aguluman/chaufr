@@ -25,6 +25,9 @@
   dune
   dream
   dream-html
+  dream_middleware_ext
+  redis-lwt
+  uri
   mirage-crypto-rng
   argon2
   logs
