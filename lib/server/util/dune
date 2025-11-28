@@ -4,6 +4,9 @@
  (libraries
   lwt
   dream
+  dream_middleware_ext
+  redis-lwt
+  uri
   argon2
   mirage-crypto-rng
   mirage-crypto
@@ -14,4 +17,4 @@
   unix)
  (preprocess
   (pps lwt_ppx))
- (modules constants password_hash time session))
+ (modules constants password_hash time session rate_limit rate_limit_redis))
