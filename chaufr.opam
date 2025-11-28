@@ -8,7 +8,7 @@ license: "Proprietary"
 tags: [
   "driver-hailing"
   "personal-driver"
-  "luxury-transportation"
+  "transportation"
   "ocaml-web"
   "azure-deployment"
   "chauffeur"
@@ -19,6 +19,7 @@ doc: "https://aguluman.github.io/chaufr/"
 bug-reports: "https://github.com/aguluman/chaufr/issues"
 depends: [
   "ocaml"
+(*"bisect_ppx" {dev & >= "2.5.0"}*)
   "dune" {>= "3.20"}
   "dream"
   "dream-html"

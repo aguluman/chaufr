@@ -13,4 +13,7 @@
   tyxml
   yojson
   simple_dotenv)
- (modules router))
+ (modules router)
+ ;(instrumentation
+ ;(backend bisect_ppx))
+ )

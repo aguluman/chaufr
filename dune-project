@@ -17,10 +17,11 @@
 
 (package
  (name chaufr)
- (synopsis "Peer-to-peer luxury ride-hailing platform")
+ (synopsis "Peer-to-peer ride-hailing platform")
  (description "MVP for connecting car owners with vetted drivers")
  (depends
   ocaml
+ ;bisect_ppx
   dune
   dream
   dream-html
@@ -48,7 +49,7 @@
  (tags
   ("driver-hailing"
    "personal-driver"
-   "luxury-transportation"
+   "transportation"
    "ocaml-web"
    "azure-deployment"
    "chauffeur"
