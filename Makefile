@@ -168,7 +168,7 @@ help:
 	@echo ""
 	@echo "Code Coverage (bisect_ppx):"
 	@echo "  make bisect-clean           - Remove bisect coverage files"
-	@echo "  make bisect-test            - Run tests with bisect_ppx instrumentation
+	@echo "  make bisect-test            - Run tests with bisect_ppx instrumentation"
 	@echo "  make bisect-report-html     - Generate HTML coverage report"
 	@echo "  make bisect-report-summary  - Show coverage summary"
 	@echo "  make bisect                 - Runs clean, instrumented tests, and generates HTML coverage report"
