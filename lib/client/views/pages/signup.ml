@@ -43,6 +43,43 @@ let render ?error ?next () =
                       ];
                   ];
               ];
+            (* Role toggle: Car-owner (user) or Driver (subset of a user) *)
+            div
+              [ class_ "form-row" ]
+              [
+                div
+                  [ class_ "form-group role-toggle" ]
+                  [
+                    label [] [ txt "Account Type:" ];
+                    div
+                      [ class_ "role-controls" ]
+                      [
+                        label []
+                          [
+                            input
+                              [
+                                type_ "radio";
+                                name "role";
+                                value "user";
+                                id "role_user";
+                                checked;
+                              ];
+                            txt " Car-owner";
+                          ];
+                        label []
+                          [
+                            input
+                              [
+                                type_ "radio";
+                                name "role";
+                                value "driver";
+                                id "role_driver";
+                              ];
+                            txt " Driver";
+                          ];
+                      ];
+                  ];
+              ];
             div
               [ class_ "form-group" ]
               [
@@ -75,14 +112,14 @@ let render ?error ?next () =
             div
               [ class_ "form-group" ]
               [
-                label [ for_ "phone" ] [ txt "Phone Number (Optional)" ];
+                label [ for_ "phone" ] [ txt "Phone Number" ];
                 input
                   [
                     type_ "tel";
                     id "phone";
                     name "phone";
-                    (* Auth.signup_handler expects "phone" (optional) *)
-                    placeholder "+1 (555) 000-0000";
+                    (* Auth.signup_handler expects "phone" *)
+                    placeholder "+234 091 234 5678";
                   ];
               ];
             div
@@ -90,26 +127,73 @@ let render ?error ?next () =
               [
                 label
                   [ for_ "vehicle_description" ]
-                  [ txt "Vehicle Description (Optional)" ];
+                  [ txt "Vehicle Description" ];
                 input
                   [
                     type_ "text";
                     id "vehicle_description";
                     name "vehicle_description";
-                    (* Auth.signup_handler expects this (optional) *)
+                    (* Auth.signup_handler expects this *)
                     placeholder "e.g., Blue Honda Civic";
                   ];
                 small
                   [ class_ "form-text" ]
                   [ txt "Only if you are a car-owner" ];
               ];
+            (* Driver-specific fields (hidden unless role=driver) *)
+            div
+              [ id "driver_fields"; class_ "driver-fields" ]
+              [
+                div
+                  [ class_ "form-group" ]
+                  [
+                    label
+                      [ for_ "drivers_license_number" ]
+                      [ txt "Drivers License Number" ];
+                    input
+                      [
+                        type_ "text";
+                        id "drivers_license_number";
+                        name "drivers_license_number";
+                        placeholder "ABC123456";
+                      ];
+                  ];
+                div
+                  [ class_ "form-group" ]
+                  [
+                    label [ for_ "experience_years" ] [ txt "Years Driving" ];
+                    input
+                      [
+                        type_ "number";
+                        id "experience_years";
+                        name "experience_years";
+                        min "0";
+                      ];
+                  ];
+                div
+                  [ class_ "form-group" ]
+                  [
+                    label [ for_ "location" ] [ txt "Primary Location (City)" ];
+                    input
+                      [
+                        type_ "text";
+                        id "location";
+                        name "location";
+                        placeholder "e.g., Surulere, Lagos";
+                      ];
+                  ];
+              ];
             button
               [ type_ "submit"; class_ "btn btn-primary btn-block" ]
               [ txt "Create Account" ];
-            (* Propagate post-signup redirect if present *)
+            (* Propagate post-signup redirect if present - always include hidden 
+              `next` input so JS can modify it *)
             (match next with
-            | Some n -> input [ type_ "hidden"; name "next"; value "%s" n ]
-            | None -> txt "");
+            | Some n ->
+                input
+                  [ type_ "hidden"; id "next_input"; name "next"; value "%s" n ]
+            | None ->
+                input [ type_ "hidden"; id "next_input"; name "next"; value "" ]);
           ];
         div
           [ class_ "auth-footer" ]
