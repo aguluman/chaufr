@@ -140,49 +140,6 @@ let render ?error ?next () =
                   [ class_ "form-text" ]
                   [ txt "Only if you are a car-owner" ];
               ];
-            (* Driver-specific fields (hidden unless role=driver) *)
-            div
-              [ id "driver_fields"; class_ "driver-fields" ]
-              [
-                div
-                  [ class_ "form-group" ]
-                  [
-                    label
-                      [ for_ "drivers_license_number" ]
-                      [ txt "Drivers License Number" ];
-                    input
-                      [
-                        type_ "text";
-                        id "drivers_license_number";
-                        name "drivers_license_number";
-                        placeholder "ABC123456";
-                      ];
-                  ];
-                div
-                  [ class_ "form-group" ]
-                  [
-                    label [ for_ "experience_years" ] [ txt "Years Driving" ];
-                    input
-                      [
-                        type_ "number";
-                        id "experience_years";
-                        name "experience_years";
-                        min "0";
-                      ];
-                  ];
-                div
-                  [ class_ "form-group" ]
-                  [
-                    label [ for_ "location" ] [ txt "Primary Location (City)" ];
-                    input
-                      [
-                        type_ "text";
-                        id "location";
-                        name "location";
-                        placeholder "e.g., Surulere, Lagos";
-                      ];
-                  ];
-              ];
             button
               [ type_ "submit"; class_ "btn btn-primary btn-block" ]
               [ txt "Create Account" ];

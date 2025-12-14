@@ -62,9 +62,17 @@ let routes =
             Dream.respond ~status:`Found
               ~headers:[ ("Location", "/auth/login?next=" ^ target) ]
               "");
+    (* Driver onboarding flow *)
     Dream.get "/drivers" (fun _ -> Dream.html (Pages.Drivers.render ()));
+    Dream.get "/signup/driver"
+      (strict_rate_limit Handlers.Driver_profile.get_handler);
+    Dream.post "/signup/driver"
+      (strict_rate_limit Handlers.Driver_profile.post_handler);
+    (* Drivers API *)
+    Dream.get "/api/drivers" (strict_rate_limit Handlers.Drivers.list_handler);
+    Dream.get "/api/drivers/search"
+      (strict_rate_limit Handlers.Drivers.search_handler);
     (* TODO: API endpoints - implement handlers *)
     (* Dream.post "/api/rides" Handlers.Rides.create_handler; *)
     (* Dream.get "/api/rides" Handlers.Rides.list_handler; *)
-    (* Dream.get "/api/drivers" Handlers.Drivers.list_handler; *)
   ]
