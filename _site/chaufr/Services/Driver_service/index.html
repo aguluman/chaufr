@@ -74,6 +74,10 @@
             ><span
               ><span class="keyword">val</span> create_driver :
               <span
+                ><span class="label">user_id</span>:<span>string option</span>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
                 ><span class="label">first_name</span>:string
                 <span class="arrow">&#45;&gt;</span></span
               >
@@ -187,6 +191,46 @@
         </div>
       </div>
       <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-list_available_drivers_by_location"
+        >
+          <a href="#val-list_available_drivers_by_location" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              list_available_drivers_by_location :
+              <span
+                ><span class="label">location</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span
+                      ><a href="../../Models/Driver/index.html#type-t"
+                        >Models.Driver.t</a
+                      >
+                      list</span
+                    >,
+                    <span
+                      >[&gt;
+                      <a
+                        href="../../Database/Queries/index.html#type-query_error"
+                        >Database.Queries.query_error</a
+                      >
+                      ]</span
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
         <div class="spec value anchored" id="val-update_driver">
           <a href="#val-update_driver" class="anchor"></a
           ><code
@@ -194,6 +238,10 @@
               ><span class="keyword">val</span> update_driver :
               <span
                 ><span class="label">id</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">user_id</span>:<span>string option</span>
                 <span class="arrow">&#45;&gt;</span></span
               >
               <span
