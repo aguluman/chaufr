@@ -1,5 +1,5 @@
 # --- Build stage ---
-FROM ocaml/opam:debian-12-ocaml-5.3 AS builder
+FROM ocaml/opam:debian-13-ocaml-5.4 AS builder
 WORKDIR /app
 
 # System dependencies - Build tools for Azure Container Registry
@@ -39,7 +39,7 @@ RUN eval $(opam env) && dune build --profile=release ./bin/main.exe ./bin/migrat
 
 
 # --- Runtime stage ---
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 # Runtime dependencies - Includes OpenSSH for Azure Portal SSH
 RUN apt-get update && apt-get install -y --no-install-recommends \

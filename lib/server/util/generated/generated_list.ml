@@ -4,6 +4,9 @@ open Generated_1_initial_schema
 open Generated_2_passwords
 open Generated_3_passkeys
 open Generated_4_add_missing_columns
+open Generated_5_add_driver_user_id
+open Generated_6_split_drivers_name
+open Generated_7_driver_indexes
 
 let all_migrations =
   List.concat
@@ -12,4 +15,7 @@ let all_migrations =
       Generated_2_passwords.get_initial_migrations ();
       Generated_3_passkeys.get_initial_migrations ();
       Generated_4_add_missing_columns.get_initial_migrations ();
+      Generated_5_add_driver_user_id.get_initial_migrations ();
+      Generated_6_split_drivers_name.get_initial_migrations ();
+      Generated_7_driver_indexes.get_initial_migrations ();
     ]

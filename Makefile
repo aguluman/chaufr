@@ -33,7 +33,6 @@ docs-build:
 	@dune build @doc
 
 copy-odoc: docs-build
-	@echo "Copying documentation to $(SITE_DIR)/"
 	@rm -rf $(SITE_DIR)/
 	@mkdir -p $(SITE_DIR)/
 	@cp -r --preserve=all _build/default/_doc/_html/* $(SITE_DIR)/
@@ -117,29 +116,61 @@ telemetry-test:
 		curl -s http://localhost:8080/diagnostic > /dev/null; \
 	done && echo "Generated 260 requests (65 iterations × 4 endpoints)"
 
+.PHONY: bisect-clean
+bisect-clean:
+	@echo "Removing bisect coverage files..."
+	@find . -name '*.coverage' | xargs -r rm -f || true
+
+.PHONY: bisect-test
+bisect-test:
+	@echo "Running tests with bisect_ppx instrumentation..."
+	@find . -name '*.coverage' | xargs -r rm -f || true
+	@dune runtest --instrument-with bisect_ppx --force
+
+.PHONY: bisect-report-html
+bisect-report-html:
+	@echo "Generating HTML coverage report in _coverage/ (bisect-ppx-report)"
+	@bisect-ppx-report html --coverage-dir _coverage || bisect-ppx-report html || true
+
+.PHONY: bisect-report-summary
+bisect-report-summary:
+	@echo "Coverage summary:"
+	@bisect-ppx-report summary || true
+
+.PHONY: bisect
+bisect: bisect-clean bisect-test bisect-report-html
+
+
 .PHONY: help
 help:
 	@echo "Chaufr - Makefile Commands"
 	@echo ""
 	@echo "Development:"
-	@echo "  make build              - Build the project"
-	@echo "  make run                - Run the application with watch mode"
-	@echo "  make test               - Run tests"
-	@echo "  make clean              - Clean build artifacts"
-	@echo "  make fmt                - Format code (OCaml, CSS, JS, HTML)"
+	@echo "  make build                  - Build the project"
+	@echo "  make run                    - Run the application with watch mode"
+	@echo "  make test                   - Run tests"
+	@echo "  make clean                  - Clean build artifacts"
+	@echo "  make fmt                    - Format code (OCaml, CSS, JS, HTML)"
 	@echo ""
 	@echo "Documentation:"
-	@echo "  make docs-build         - Build OCaml documentation"
-	@echo "  make copy-odoc          - Copy docs to _site/ directory"
+	@echo "  make docs-build             - Build OCaml documentation"
+	@echo "  make copy-odoc              - Copy docs to _site/ directory"
 	@echo ""
 	@echo "Database Migrations:"
-	@echo "  make migrate-init       - Initialize migrations"
-	@echo "  make migrate-status     - Check migration status"
-	@echo "  make migrate-up         - Run migrations (up)"
-	@echo "  make migrate-down       - Rollback migrations (down)"
-	@echo "  make migrate-reset      - Reset all migrations"
-	@echo "  make migrate-version    - Show current migration version"
-	@echo "  make new-sql            - Create new migration files"
-	@echo "  make gen-all-migrations - Generate OCaml from SQL migrations"
+	@echo "  make migrate-init           - Initialize migrations"
+	@echo "  make migrate-status         - Check migration status"
+	@echo "  make migrate-up             - Run migrations (up)"
+	@echo "  make migrate-down           - Rollback migrations (down)"
+	@echo "  make migrate-reset          - Reset all migrations"
+	@echo "  make migrate-version        - Show current migration version"
+	@echo "  make new-sql                - Create new *_up/*_down.sql files for migration and must conform to ../models directory"
+	@echo "  make gen-all-migrations     - Generate OCaml from SQL migrations"
+	@echo ""
+	@echo "Code Coverage (bisect_ppx):"
+	@echo "  make bisect-clean           - Remove bisect coverage files"
+	@echo "  make bisect-test            - Run tests with bisect_ppx instrumentation"
+	@echo "  make bisect-report-html     - Generate HTML coverage report"
+	@echo "  make bisect-report-summary  - Show coverage summary"
+	@echo "  make bisect                 - Runs clean, instrumented tests, and generates HTML coverage report"
 	@echo ""
 
