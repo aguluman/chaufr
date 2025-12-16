@@ -25,60 +25,6 @@
     </header>
     <div class="odoc-content">
       <div class="odoc-spec">
-        <div class="spec value anchored" id="val-get_rp_origin">
-          <a href="#val-get_rp_origin" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> get_rp_origin :
-              <span>unit <span class="arrow">&#45;&gt;</span></span>
-              <span>string option</span></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-create_webauthn">
-          <a href="#val-create_webauthn" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> create_webauthn :
-              <span>string <span class="arrow">&#45;&gt;</span></span>
-              <span
-                ><span class="xref-unresolved">Webauthn</span>.t option</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-webauthn_instance">
-          <a href="#val-webauthn_instance" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> webauthn_instance :
-              <span
-                ><span
-                  ><span class="xref-unresolved">Webauthn</span>.t option</span
-                >
-                lazy_t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-get_webauthn">
-          <a href="#val-get_webauthn" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> get_webauthn :
-              <span>unit <span class="arrow">&#45;&gt;</span></span>
-              <span class="xref-unresolved">Webauthn</span>.t</span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
         <div class="spec value anchored" id="val-signup_handler">
           <a href="#val-signup_handler" class="anchor"></a
           ><code
@@ -96,7 +42,10 @@
           >
         </div>
         <div class="spec-doc">
-          <p>Signup handler - creates new user with password</p>
+          <p>
+            Signup handler - create user, password, session; branch to driver
+            flow if selected
+          </p>
         </div>
       </div>
       <div class="odoc-spec">
@@ -119,147 +68,6 @@
         <div class="spec-doc">
           <p>Login handler - password authentication</p>
         </div>
-      </div>
-      <div class="odoc-spec">
-        <div
-          class="spec value anchored"
-          id="val-webauthn_register_start_handler"
-        >
-          <a href="#val-webauthn_register_start_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> webauthn_register_start_handler
-              :
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc">
-          <p>Step 1: Start WebAuthn registration - generates challenge</p>
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div
-          class="spec value anchored"
-          id="val-webauthn_register_finish_handler"
-        >
-          <a href="#val-webauthn_register_finish_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> webauthn_register_finish_handler
-              :
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc">
-          <p>Step 2: Finish WebAuthn registration - validates attestation</p>
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div
-          class="spec value anchored"
-          id="val-webauthn_authenticate_start_handler"
-        >
-          <a href="#val-webauthn_authenticate_start_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span>
-              webauthn_authenticate_start_handler :
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc">
-          <p>Step 1: Start WebAuthn authentication - generates challenge</p>
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div
-          class="spec value anchored"
-          id="val-webauthn_authenticate_finish_handler"
-        >
-          <a href="#val-webauthn_authenticate_finish_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span>
-              webauthn_authenticate_finish_handler :
-              <span
-                ><span
-                  ><span class="xref-unresolved">Dream</span>.client
-                  <span class="xref-unresolved">Dream</span>.message</span
-                >
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc">
-          <p>Step 2: Finish WebAuthn authentication - validates signature</p>
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-list_passkeys_handler">
-          <a href="#val-list_passkeys_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> list_passkeys_handler :
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc"><p>List user's registered passkeys</p></div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-delete_passkey_handler">
-          <a href="#val-delete_passkey_handler" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> delete_passkey_handler :
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Dream</span>.promise</span
-              ></span
-            ></code
-          >
-        </div>
-        <div class="spec-doc"><p>Delete a specific passkey</p></div>
       </div>
       <div class="odoc-spec">
         <div class="spec value anchored" id="val-logout_handler">

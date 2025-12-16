@@ -32,9 +32,13 @@
               ><span class="keyword">val</span> insert_driver_q :
               <span
                 ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
-                  string * string * <span>int option</span> *
-                  <span>string option</span> * bool,
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
+                  <span>string option</span>
+                  * bool,
                   <span class="xref-unresolved">Uuidm</span>.t,
                   <span>[ `One ]</span>)</span
                 >
@@ -53,8 +57,11 @@
               <span
                 ><span
                   >(<span class="xref-unresolved">Uuidm</span>.t,
-                  <span class="xref-unresolved">Uuidm</span>.t * string * string
-                  * string * <span>int option</span> *
+                  <span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
                   <span>string option</span>
                   * bool * bool * string,
                   <span>[ `One ]</span>)</span
@@ -73,8 +80,39 @@
               ><span class="keyword">val</span> list_drivers_q :
               <span
                 ><span
-                  >(unit, <span class="xref-unresolved">Uuidm</span>.t * string
-                  * string * string * <span>int option</span> *
+                  >(unit, <span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
+                  <span>string option</span>
+                  * bool * bool * string,
+                  <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span
+                  >)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div
+          class="spec value anchored"
+          id="val-list_available_drivers_by_location_q"
+        >
+          <a href="#val-list_available_drivers_by_location_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span>
+              list_available_drivers_by_location_q :
+              <span
+                ><span
+                  >(string, <span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
                   <span>string option</span>
                   * bool * bool * string,
                   <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span
@@ -94,8 +132,11 @@
               ><span class="keyword">val</span> update_driver_q :
               <span
                 ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
-                  string * string * <span>int option</span> *
+                  >(<span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
                   <span>string option</span>
                   * bool * bool,
                   <span class="xref-unresolved">Uuidm</span>.t,
@@ -135,6 +176,47 @@
                 ><span
                   >(<span class="xref-unresolved">Uuidm</span>.t,
                   <span class="xref-unresolved">Uuidm</span>.t,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-count_drivers_by_user_id_q">
+          <a href="#val-count_drivers_by_user_id_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> count_drivers_by_user_id_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t, int,
+                  <span>[ `One ]</span>)</span
+                >
+                <span class="xref-unresolved">Caqti_request</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-select_driver_by_user_id_q">
+          <a href="#val-select_driver_by_user_id_q" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> select_driver_by_user_id_q :
+              <span
+                ><span
+                  >(<span class="xref-unresolved">Uuidm</span>.t,
+                  <span class="xref-unresolved">Uuidm</span>.t *
+                  <span
+                    ><span class="xref-unresolved">Uuidm</span>.t option</span
+                  >
+                  * string * string * string * <span>int option</span> *
+                  <span>string option</span>
+                  * bool * bool * string,
                   <span>[ `One ]</span>)</span
                 >
                 <span class="xref-unresolved">Caqti_request</span>.t</span

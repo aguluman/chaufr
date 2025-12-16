@@ -23,7 +23,8 @@ let routes =
     Dream.get "/auth/signup" (fun request ->
         let error_msg = Dream.query request "error" in
         let next_q = Dream.query request "next" in
-        Dream.html (Pages.Signup.render request ?error:error_msg ?next:next_q ()));
+        Dream.html
+          (Pages.Signup.render request ?error:error_msg ?next:next_q ()));
     (* Auth API - POST requests go to your handlers/auth.ml *)
     Dream.post "/auth/login" (strict_rate_limit Handlers.Auth.login_handler);
     Dream.post "/auth/signup" (strict_rate_limit Handlers.Auth.signup_handler);
