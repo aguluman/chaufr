@@ -156,7 +156,7 @@ let login_finish webauthn = Dream_html.post Path.login (fun req ->
     |> Webauthn.challenge_of_string
     |> or_invalid_arg "Invalid challenge"
   in
-  match%lwt Dream.form ~csrf:false req with
+  match%lwt Dream.form req with
   | `Ok ["credential-id", credential_id; "response", response] ->
     let { Simple.pub_key; user_id; _ } = lookup_passkey credential_id in
     let user_credentials = lookup_user user_id

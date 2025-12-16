@@ -19,35 +19,17 @@ let routes =
     Dream.get "/auth/login" (fun request ->
         let error_msg = Dream.query request "error" in
         let next_q = Dream.query request "next" in
-        Dream.html (Pages.Login.render ?error:error_msg ?next:next_q ()));
+        Dream.html (Pages.Login.render request ?error:error_msg ?next:next_q ()));
     Dream.get "/auth/signup" (fun request ->
         let error_msg = Dream.query request "error" in
         let next_q = Dream.query request "next" in
-        Dream.html (Pages.Signup.render ?error:error_msg ?next:next_q ()));
-    (* Passkey test page *)
-    Dream.get "/auth/passkey-test" (fun request ->
-        let error_msg = Dream.query request "error" in
-        Dream.html (Pages.Passkey_test.render ?error:error_msg ()));
+        Dream.html (Pages.Signup.render request ?error:error_msg ?next:next_q ()));
     (* Auth API - POST requests go to your handlers/auth.ml *)
     Dream.post "/auth/login" (strict_rate_limit Handlers.Auth.login_handler);
     Dream.post "/auth/signup" (strict_rate_limit Handlers.Auth.signup_handler);
     (* Logout - accept both GET and POST for convenience *)
     Dream.get "/auth/logout" (strict_rate_limit Handlers.Auth.logout_handler);
     Dream.post "/auth/logout" (strict_rate_limit Handlers.Auth.logout_handler);
-    (* WebAuthn API - Your existing handlers *)
-    Dream.post "/auth/webauthn/register/start"
-      (strict_rate_limit Handlers.Auth.webauthn_register_start_handler);
-    Dream.post "/auth/webauthn/register/finish"
-      (strict_rate_limit Handlers.Auth.webauthn_register_finish_handler);
-    Dream.get "/auth/webauthn/authenticate/start"
-      (strict_rate_limit Handlers.Auth.webauthn_authenticate_start_handler);
-    Dream.post "/auth/webauthn/authenticate/finish"
-      (strict_rate_limit Handlers.Auth.webauthn_authenticate_finish_handler);
-    (* Passkey management *)
-    Dream.get "/api/passkeys"
-      (strict_rate_limit Handlers.Auth.list_passkeys_handler);
-    Dream.delete "/api/passkeys/:id"
-      (strict_rate_limit Handlers.Auth.delete_passkey_handler);
     (* Session status *)
     Dream.get "/api/session"
       (strict_rate_limit Handlers.Auth.session_status_handler);
