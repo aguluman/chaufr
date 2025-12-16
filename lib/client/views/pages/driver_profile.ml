@@ -2,7 +2,8 @@
 open Dream_html
 open HTML
 
-let render ?error ?(first_name = "") ?(last_name = "") () =
+(* CHANGE 1: Add 'request' as the first argument *)
+let render request ?error ?(first_name = "") ?(last_name = "") () =
   let header = h1 [ class_ "auth-title" ] [ txt "Become a Driver" ] in
 
   let error_block =
@@ -30,6 +31,12 @@ let render ?error ?(first_name = "") ?(last_name = "") () =
     form
       [ method_ `POST; action "/signup/driver"; class_ "auth-form" ]
       [
+        input
+          [
+            type_ "hidden";
+            name "dream.csrf";
+            value "%s" (Dream.csrf_token request);
+          ];
         div
           [ class_ "form-group" ]
           [

@@ -2,7 +2,7 @@
 open Dream_html
 open HTML
 
-let render ?error ?next () =
+let render request ?error ?next () =
   let content =
     [ h1 [ class_ "auth-title" ] [ txt "Create Your Account" ] ]
     @ (match error with
@@ -13,6 +13,12 @@ let render ?error ?next () =
         form
           [ method_ `POST; action "/auth/signup"; class_ "auth-form" ]
           [
+            input
+              [
+                type_ "hidden";
+                name "dream.csrf";
+                value "%s" (Dream.csrf_token request);
+              ];
             div
               [ class_ "form-row" ]
               [

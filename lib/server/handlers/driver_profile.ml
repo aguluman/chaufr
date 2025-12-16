@@ -11,7 +11,8 @@ let get_handler request =
       match%lwt Services.User_service.get_user_by_id uid with
       | Ok (Some user) ->
           Dream.html
-            (Pages.Driver_profile.render ~first_name:user.Models.User.first_name
+            (Pages.Driver_profile.render request
+               ~first_name:user.Models.User.first_name
                ~last_name:user.Models.User.last_name ())
       | Ok None ->
           Dream.respond ~status:`Found
@@ -31,7 +32,7 @@ let post_handler request =
         ~headers:[ ("Location", "/auth/login?next=" ^ target) ]
         ""
   | Some uid -> (
-      match%lwt Dream.form ~csrf:false request with
+      match%lwt Dream.form request with
       | `Ok fields -> (
           let license = List.assoc_opt "drivers_license_number" fields in
           let exp = List.assoc_opt "experience_years" fields in
@@ -47,7 +48,7 @@ let post_handler request =
               match experience_years_parsed with
               | None ->
                   Dream.html
-                    (Pages.Driver_profile.render
+                    (Pages.Driver_profile.render request
                        ?error:(Some "Invalid experience years") ())
               | Some years -> (
                   (* Get user names to pass to create_driver *)
@@ -69,7 +70,7 @@ let post_handler request =
                             ""
                       | Error e ->
                           Dream.html
-                            (Pages.Driver_profile.render
+                            (Pages.Driver_profile.render request
                                ?error:
                                  (Some
                                     (Database.Queries.string_of_query_error e))
@@ -81,12 +82,14 @@ let post_handler request =
                         ""
                   | Error _e ->
                       Dream.html
-                        (Pages.Driver_profile.render
+                        (* FIX 3: Passed request here *)
+                        (Pages.Driver_profile.render request
                            ?error:(Some "User lookup failed") ())))
           | _ ->
               Dream.html
-                (Pages.Driver_profile.render
+                (Pages.Driver_profile.render request
                    ?error:(Some "Please complete all required fields") ()))
       | _ ->
           Dream.html
-            (Pages.Driver_profile.render ?error:(Some "Invalid form data") ()))
+            (Pages.Driver_profile.render request
+               ?error:(Some "Invalid form data") ()))
