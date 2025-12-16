@@ -16,6 +16,7 @@ type driver_row = {
   id : Uuidm.t;
   first_name : string;
   last_name : string;
+  user_id : Uuidm.t option;
   license_number : string;
   experience_years : int option;
   location : string option;
@@ -109,6 +110,7 @@ let user_row_to_model
 let driver_row_to_model
     {
       id;
+      user_id;
       first_name;
       last_name;
       license_number;
@@ -116,10 +118,11 @@ let driver_row_to_model
       location;
       is_available;
       verified;
-      created_at;
+      created_at = _created_at;
     } : Driver.t =
   {
     id = Some (Uuidm.to_string id);
+    user_id = Option.map Uuidm.to_string user_id;
     first_name;
     last_name;
     drivers_license_number = license_number;
@@ -127,7 +130,6 @@ let driver_row_to_model
     location;
     is_available;
     verified;
-    created_at;
   }
 
 let ride_row_to_model (r : ride_row) : Ride.t =
@@ -197,7 +199,14 @@ let user_model_to_insert_params (u : User.t) :
   | Error errs -> Error errs
 
 let driver_model_to_insert_params (d : Driver.t) :
-    ( Uuidm.t * string * string * string * int option * string option * bool,
+    ( Uuidm.t
+      * Uuidm.t option
+      * string
+      * string
+      * string
+      * int option
+      * string option
+      * bool,
       conversion_error )
     result =
   match Driver.validate d with
@@ -209,6 +218,9 @@ let driver_model_to_insert_params (d : Driver.t) :
       in
       Ok
         ( id,
+          (match d.user_id with
+          | None -> None
+          | Some s -> Uuidm.of_string s),
           d.first_name,
           d.last_name,
           d.drivers_license_number,
@@ -284,6 +296,7 @@ let user_model_to_update_params (u : User.t) :
 
 let driver_model_to_update_params (d : Driver.t) :
     ( Uuidm.t
+      * Uuidm.t option
       * string
       * string
       * string
@@ -300,6 +313,9 @@ let driver_model_to_update_params (d : Driver.t) :
           let id = Option.get (Uuidm.of_string id_str) in
           Ok
             ( id,
+              (match d.user_id with
+              | None -> None
+              | Some s -> Uuidm.of_string s),
               d.first_name,
               d.last_name,
               d.drivers_license_number,

@@ -1,5 +1,6 @@
 type t = {
   id : string option;
+  user_id : string option;
   first_name : string;
   last_name : string;
   drivers_license_number : string;
@@ -7,7 +8,6 @@ type t = {
   location : string option;
   is_available : bool;
   verified : bool;
-  created_at : string;
 }
 [@@deriving show, yojson]
 
@@ -44,12 +44,22 @@ let validate (d : t) =
     match d.experience_years with
     | Some years when years < 0 ->
         "Experience years cannot be negative" :: errors
-    | _ -> errors
+    | Some _ -> errors
+    | None -> "Experience years required for driver registration" :: errors
   in
   let errors =
     match d.location with
     | Some loc when String.trim loc = "" ->
-        "Location cannot be empty if provided" :: errors
-    | _ -> errors
+        "Location cannot be empty for driver registration" :: errors
+    | Some loc when String.length (String.trim loc) > 200 ->
+        "Location too long (max 200 chars)" :: errors
+    | Some _ -> errors
+    | None -> "Location required for driver registration" :: errors
+  in
+  (* Limit license length to reasonable value *)
+  let errors =
+    if String.length d.drivers_license_number > 50 then
+      "License number too long (max 50 chars)" :: errors
+    else errors
   in
   if errors = [] then Ok () else Error errors

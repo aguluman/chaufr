@@ -2,4 +2,12 @@
  (public_name chaufr.views.pages)
  (name pages)
  (libraries dream dream-html lwt layouts)
- (modules home login signup dashboard drivers request passkey_test))
+ (modules
+  home
+  login
+  signup
+  dashboard
+  drivers
+  request
+  passkey_test
+  driver_profile))

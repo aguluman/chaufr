@@ -7,4 +7,7 @@
   generated_2_passwords
   generated_3_passkeys
   generated_4_add_missing_columns
+  generated_5_add_driver_user_id
+  generated_6_split_drivers_name
+  generated_7_driver_indexes
   generated_list))
