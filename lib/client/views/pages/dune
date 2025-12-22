@@ -6,8 +6,7 @@
   home
   login
   signup
-  dashboard
   drivers
-  request
-  passkey_test
-  driver_profile))
+  ride_request
+  driver_profile
+  driver_dashboard))

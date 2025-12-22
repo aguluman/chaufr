@@ -15,4 +15,12 @@
   chaufr.server.repository)
  (preprocess
   (pps lwt_ppx))
- (modules auth driver_profile drivers rides request))
+ (modules
+  auth
+  driver_profile
+  drivers
+  drivers_api
+  rides
+  ride_request
+  driver_dashboard
+  home))
