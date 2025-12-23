@@ -13,7 +13,7 @@ let insert_driver_q =
 let select_driver_by_id_q =
   Caqti_type.(
     uuid
-    ->! t10 uuid (option uuid) string string string (option int) (option string)
+    ->? t10 uuid (option uuid) string string string (option int) (option string)
           bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
@@ -66,7 +66,7 @@ let count_drivers_by_user_id_q =
 let select_driver_by_user_id_q =
   Caqti_type.(
     uuid
-    ->! t10 uuid (option uuid) string string string (option int) (option string)
+    ->? t10 uuid (option uuid) string string string (option int) (option string)
           bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
