@@ -2,7 +2,6 @@
 open Dream_html
 open HTML
 
-(* CHANGE 1: Add 'request' as the first argument *)
 let render request ?error ?(first_name = "") ?(last_name = "") () =
   let header = h1 [ class_ "auth-title" ] [ txt "Become a Driver" ] in
 

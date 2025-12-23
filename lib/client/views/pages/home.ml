@@ -2,7 +2,7 @@
 open Dream_html
 open HTML
 
-let render () =
+let render ?(is_auth = false) ?(is_driver = false) () =
   let content =
     [
       div
@@ -64,5 +64,6 @@ let render () =
     ]
   in
 
-  Layouts.Base.render ~title:"Chaufr - Peer-to-Peer Chauffeur Marketplace"
-    ~content
+  Layouts.Base.render_with_auth
+    ~title:"Chaufr - Peer-to-Peer Chauffeur Marketplace" ~content ~is_auth
+    ~is_driver ()
