@@ -1,7 +1,7 @@
 (library
  (public_name chaufr.views.pages)
  (name pages)
- (libraries dream dream-html lwt layouts)
+ (libraries dream dream-html layouts)
  (modules
   home
   login
