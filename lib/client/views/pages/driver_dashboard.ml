@@ -15,10 +15,9 @@ let render request ~driver_name () =
       div
         [ id "pending-rides"; class_ "rides-list" ]
         [ p [ class_ "loading-text" ] [ txt "Loading ride requests..." ] ];
-      (* Hidden CSRF token for accept requests *)
       input
         [
-          type_ "hidden"; id "csrf-token"; value "%s" (Dream.csrf_token request);
+          type_ "hidden"; id "dream.csrf"; value "%s" (Dream.csrf_token request);
         ];
     ]
   in

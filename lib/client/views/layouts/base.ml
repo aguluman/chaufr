@@ -2,7 +2,8 @@
 open Dream_html
 open HTML
 
-let layout_with_auth ~is_auth ~page_title ~page_content =
+let layout_with_auth ~is_auth ~page_title ~page_content ?(is_driver = false) ()
+    =
   html
     [ lang "en" ]
     [
@@ -31,26 +32,49 @@ let layout_with_auth ~is_auth ~page_title ~page_content =
                   nav
                     [ id "header-nav"; class_ "header-nav" ]
                     (if is_auth then
-                       [
-                         a
-                           [ href "/request"; class_ "nav-link nav-request" ]
-                           [ txt "Request" ];
-                         a
-                           [ href "/drivers"; class_ "nav-link nav-become" ]
-                           [ txt "Become" ];
-                         span [ class_ "nav-spacer" ] [];
-                         form
+                       List.concat
+                         [
+                           (* Only show Request link if user has a vehicle *)
+                           (if is_driver = false then
+                              [
+                                a
+                                  [
+                                    href "/request";
+                                    class_ "nav-link nav-request";
+                                  ]
+                                  [ txt "Request" ];
+                              ]
+                            else []);
+                           (* Only show Drive link if user is a driver *)
+                           (if is_driver then
+                              [
+                                a
+                                  [
+                                    href "/driver/dashboard"; class_ "nav-link";
+                                  ]
+                                  [ txt "Drive" ];
+                              ]
+                            else []);
                            [
-                             method_ `POST;
-                             action "/auth/logout";
-                             class_ "logout-form";
-                           ]
-                           [
-                             button
-                               [ type_ "submit"; class_ "nav-link btn-link" ]
-                               [ txt "Logout" ];
+                             a
+                               [ href "/drivers"; class_ "nav-link nav-become" ]
+                               [ txt "Become" ];
+                             span [ class_ "nav-spacer" ] [];
+                             form
+                               [
+                                 method_ `POST;
+                                 action "/auth/logout";
+                                 class_ "logout-form";
+                               ]
+                               [
+                                 button
+                                   [
+                                     type_ "submit"; class_ "nav-link btn-link";
+                                   ]
+                                   [ txt "Logout" ];
+                               ];
                            ];
-                       ]
+                         ]
                      else
                        [
                          a
@@ -75,10 +99,12 @@ let layout_with_auth ~is_auth ~page_title ~page_content =
     ]
 
 let layout ~page_title ~page_content =
-  layout_with_auth ~is_auth:false ~page_title ~page_content
+  layout_with_auth ~is_auth:false ~page_title ~page_content ()
 
 let render ~title ~content =
   to_string (layout ~page_title:title ~page_content:content)
 
-let render_with_auth ~title ~content ~is_auth =
-  to_string (layout_with_auth ~is_auth ~page_title:title ~page_content:content)
+let render_with_auth ~title ~content ~is_auth ?(is_driver = false) () =
+  to_string
+    (layout_with_auth ~is_auth ~page_title:title ~page_content:content
+       ~is_driver ())
