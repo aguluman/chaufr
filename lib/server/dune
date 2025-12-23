@@ -10,7 +10,6 @@
   caqti
   caqti-lwt
   caqti-driver-postgresql
-  tyxml
   yojson
   simple_dotenv)
  (modules router)
