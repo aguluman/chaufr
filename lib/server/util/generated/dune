@@ -10,4 +10,5 @@
   generated_5_add_driver_user_id
   generated_6_split_drivers_name
   generated_7_driver_indexes
+  generated_8_remove_salt_column_in_password_table
   generated_list))
