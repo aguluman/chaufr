@@ -33,9 +33,8 @@
               <span
                 ><span
                   >(<span class="xref-unresolved">Uuidm</span>.t *
-                  <span class="xref-unresolved">Uuidm</span>.t * string * string
-                  * <span>string option</span>,
-                  <span class="xref-unresolved">Uuidm</span>.t,
+                  <span class="xref-unresolved">Uuidm</span>.t * string *
+                  string, <span class="xref-unresolved">Uuidm</span>.t,
                   <span>[ `One ]</span>)</span
                 >
                 <span class="xref-unresolved">Caqti_request</span>.t</span
@@ -55,8 +54,7 @@
                   >(<span class="xref-unresolved">Uuidm</span>.t * string,
                   <span class="xref-unresolved">Uuidm</span>.t *
                   <span class="xref-unresolved">Uuidm</span>.t * string * string
-                  * <span>string option</span> * <span>string option</span>
-                  * string,
+                  * <span>string option</span> * string,
                   <span>[ `One ]</span>)</span
                 >
                 <span class="xref-unresolved">Caqti_request</span>.t</span
@@ -75,8 +73,7 @@
                 ><span
                   >(unit, <span class="xref-unresolved">Uuidm</span>.t *
                   <span class="xref-unresolved">Uuidm</span>.t * string * string
-                  * <span>string option</span> * <span>string option</span>
-                  * string,
+                  * <span>string option</span> * string,
                   <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span
                   >)</span
                 >
@@ -96,8 +93,7 @@
                 ><span
                   >(<span class="xref-unresolved">Uuidm</span>.t *
                   <span class="xref-unresolved">Uuidm</span>.t * string *
-                  <span>string option</span> * <span>string option</span>,
-                  <span class="xref-unresolved">Uuidm</span>.t,
+                  string, <span class="xref-unresolved">Uuidm</span>.t,
                   <span>[ `One ]</span>)</span
                 >
                 <span class="xref-unresolved">Caqti_request</span>.t</span
@@ -169,10 +165,6 @@
                 <span class="arrow">&#45;&gt;</span></span
               >
               <span
-                ><span class="label">salt</span>:<span>string option</span>
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
                 ><span
                   ><span
                     >(<span class="xref-unresolved">Uuidm</span>.t,
@@ -209,8 +201,7 @@
                   ><span
                     >(<span class="xref-unresolved">Uuidm</span>.t *
                     <span class="xref-unresolved">Uuidm</span>.t * string *
-                    string * <span>string option</span> *
-                    <span>string option</span> * string,
+                    string * <span>string option</span> * string,
                     <a href="../../Database/Queries/index.html#type-query_error"
                       >Database.Queries.query_error</a
                     >)</span
@@ -236,6 +227,103 @@
               >
               <span
                 ><span class="label">last_used</span>:<span>string option</span>
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-list">
+          <a href="#val-list" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> list :
+              <span>unit <span class="arrow">&#45;&gt;</span></span>
+              <span
+                ><span
+                  ><span
+                    >(<span
+                      ><span
+                        >(<span class="xref-unresolved">Uuidm</span>.t *
+                        <span class="xref-unresolved">Uuidm</span>.t * string *
+                        string * <span>string option</span> * string)</span
+                      >
+                      list</span
+                    >,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-update">
+          <a href="#val-update" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> update :
+              <span
+                ><span class="label">id</span>:<span class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_id</span>:<span
+                  class="xref-unresolved"
+                  >Uuidm</span
+                >.t <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">owner_type</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span class="label">password_hash</span>:string
+                <span class="arrow">&#45;&gt;</span></span
+              >
+              <span
+                ><span
+                  ><span
+                    >(<span class="xref-unresolved">Uuidm</span>.t,
+                    <a href="../../Database/Queries/index.html#type-query_error"
+                      >Database.Queries.query_error</a
+                    >)</span
+                  >
+                  <span class="xref-unresolved">Stdlib</span>.result</span
+                >
+                <span class="xref-unresolved">Lwt</span>.t</span
+              ></span
+            ></code
+          >
+        </div>
+      </div>
+      <div class="odoc-spec">
+        <div class="spec value anchored" id="val-delete">
+          <a href="#val-delete" class="anchor"></a
+          ><code
+            ><span
+              ><span class="keyword">val</span> delete :
+              <span
+                ><span class="xref-unresolved">Uuidm</span>.t
                 <span class="arrow">&#45;&gt;</span></span
               >
               <span
