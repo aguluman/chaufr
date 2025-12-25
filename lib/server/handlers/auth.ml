@@ -1,3 +1,15 @@
+(** Login page handler - renders the login form *)
+let login_page_handler request =
+  let error_msg = Dream.query request "error" in
+  let next_q = Dream.query request "next" in
+  Dream.html (Pages.Login.render request ?error:error_msg ?next:next_q ())
+
+(** Signup page handler - renders the signup form *)
+let signup_page_handler request =
+  let error_msg = Dream.query request "error" in
+  let next_q = Dream.query request "next" in
+  Dream.html (Pages.Signup.render request ?error:error_msg ?next:next_q ())
+
 (** Signup handler - create user, password, session; branch to driver flow if
     selected *)
 let signup_handler request =

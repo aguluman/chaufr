@@ -94,23 +94,26 @@ document.addEventListener("DOMContentLoaded", function () {
           ).forEach(function (el) {
             el.remove();
           });
-          // add logout form
-          var spacer = header.querySelector(".nav-spacer");
-          if (!spacer) {
-            spacer = document.createElement("span");
-            spacer.className = "nav-spacer";
-            header.appendChild(spacer);
+          // Only add logout form if one doesn't already exist (server may have rendered it)
+          if (!header.querySelector(".logout-form")) {
+            // add logout form
+            var spacer = header.querySelector(".nav-spacer");
+            if (!spacer) {
+              spacer = document.createElement("span");
+              spacer.className = "nav-spacer";
+              header.appendChild(spacer);
+            }
+            var form = document.createElement("form");
+            form.method = "post";
+            form.action = "/auth/logout";
+            form.className = "logout-form";
+            var btn = document.createElement("button");
+            btn.type = "submit";
+            btn.className = "nav-link btn-link";
+            btn.textContent = "Logout";
+            form.appendChild(btn);
+            header.appendChild(form);
           }
-          var form = document.createElement("form");
-          form.method = "post";
-          form.action = "/auth/logout";
-          form.className = "logout-form";
-          var btn = document.createElement("button");
-          btn.type = "submit";
-          btn.className = "nav-link btn-link";
-          btn.textContent = "Logout";
-          form.appendChild(btn);
-          header.appendChild(form);
         }
       }
     })
@@ -195,5 +198,354 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // initial check
     updateNextForDriver();
+  }
+
+  // Ride request form handling
+  var rideRequestForm = document.getElementById("ride-request-form");
+  if (rideRequestForm) {
+    rideRequestForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var form = e.target;
+      var formData = new FormData(form);
+      var body = new URLSearchParams(formData);
+      var messageDiv = document.getElementById("form-message");
+      var submitBtn = form.querySelector('button[type="submit"]');
+
+      submitBtn.disabled = true;
+      var originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = "Submitting...";
+      messageDiv.style.display = "none";
+
+      fetch(form.action, {
+        method: "POST",
+        body: body,
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (data.success) {
+            messageDiv.textContent = "Ride request created successfully!";
+            messageDiv.className = "alert alert-success";
+            messageDiv.style.display = "block";
+            form.reset();
+          } else {
+            messageDiv.textContent = "Error: " + data.message;
+            messageDiv.className = "alert alert-error";
+            messageDiv.style.display = "block";
+          }
+        })
+        .catch(function (error) {
+          console.error("Error:", error);
+          messageDiv.textContent =
+            "An unexpected error occurred. Please try again.";
+          messageDiv.className = "alert alert-error";
+          messageDiv.style.display = "block";
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        });
+    });
+  }
+
+  // Driver Dashboard - load and display pending rides
+  var pendingRidesContainer = document.getElementById("pending-rides");
+  var csrfTokenInput = document.getElementById("csrf-token");
+
+  // Pagination state
+  var currentPage = 1;
+  var pageLimit = 10;
+  var hasMoreRides = false;
+  var totalRides = 0;
+
+  if (pendingRidesContainer) {
+    loadPendingRides(1);
+  }
+
+  function loadPendingRides(page) {
+    // Show loading state
+    if (page === 1) {
+      pendingRidesContainer.innerHTML =
+        '<p class="loading-text">Loading ride requests...</p>';
+    }
+
+    fetch("/api/rides/pending?page=" + page + "&limit=" + pageLimit, {
+      credentials: "same-origin",
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data.success) {
+          pendingRidesContainer.innerHTML =
+            '<p class="alert alert-error">Error loading rides: ' +
+            data.message +
+            "</p>";
+          return;
+        }
+
+        // Update pagination state
+        currentPage = data.page;
+        hasMoreRides = data.has_more;
+        totalRides = data.total;
+
+        if (data.rides.length === 0 && page === 1) {
+          pendingRidesContainer.innerHTML =
+            '<p class="no-rides-message">No pending ride requests at the moment. Check back later!</p>';
+          return;
+        }
+
+        // Build rides HTML
+        var ridesHtml = "";
+        data.rides.forEach(function (ride) {
+          ridesHtml += renderRideCard(ride);
+        });
+
+        if (page === 1) {
+          // First page - replace content
+          pendingRidesContainer.innerHTML =
+            '<div class="pagination-info">' +
+            "<span>Showing " +
+            data.count +
+            " of " +
+            data.total +
+            " pending requests</span>" +
+            "</div>" +
+            '<div class="rides-grid" id="rides-grid">' +
+            ridesHtml +
+            "</div>" +
+            renderPaginationControls(data);
+        } else {
+          // Subsequent pages - append to grid
+          var ridesGrid = document.getElementById("rides-grid");
+          if (ridesGrid) {
+            ridesGrid.insertAdjacentHTML("beforeend", ridesHtml);
+          }
+          // Update pagination info and controls
+          var paginationInfo =
+            pendingRidesContainer.querySelector(".pagination-info");
+          if (paginationInfo) {
+            var shownCount =
+              pendingRidesContainer.querySelectorAll(".ride-card").length;
+            paginationInfo.innerHTML =
+              "<span>Showing " +
+              shownCount +
+              " of " +
+              data.total +
+              " pending requests</span>";
+          }
+          // Update load more button
+          var paginationControls = pendingRidesContainer.querySelector(
+            ".pagination-controls",
+          );
+          if (paginationControls) {
+            paginationControls.outerHTML = renderPaginationControls(data);
+          }
+        }
+
+        // Attach event listeners to new accept buttons
+        pendingRidesContainer
+          .querySelectorAll(".accept-ride-btn:not([data-listener])")
+          .forEach(function (btn) {
+            btn.setAttribute("data-listener", "true");
+            btn.addEventListener("click", function () {
+              var rideId = btn.getAttribute("data-ride-id");
+              acceptRide(rideId, btn);
+            });
+          });
+
+        // Attach load more button listener
+        var loadMoreBtn = document.getElementById("load-more-btn");
+        if (loadMoreBtn) {
+          loadMoreBtn.addEventListener("click", function () {
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = "Loading...";
+            loadPendingRides(currentPage + 1);
+          });
+        }
+      })
+      .catch(function (err) {
+        console.error("Error loading pending rides:", err);
+        pendingRidesContainer.innerHTML =
+          '<p class="alert alert-error">Failed to load ride requests. Please refresh the page.</p>';
+      });
+  }
+
+  function renderPaginationControls(data) {
+    if (!data.has_more) {
+      return '<div class="pagination-controls"></div>';
+    }
+    return (
+      '<div class="pagination-controls">' +
+      '<button id="load-more-btn" class="btn btn-secondary">' +
+      "Load More (" +
+      (data.total - data.page * data.limit) +
+      " remaining)" +
+      "</button>" +
+      "</div>"
+    );
+  }
+
+  function renderRideCard(ride) {
+    var requestedTime = new Date(ride.requested_time).toLocaleString();
+    var vehicleNotes = ride.vehicle_notes || "No additional notes";
+    var userPhone = ride.user_phone || "Not provided";
+    // Handle status being an array
+    var statusStr = Array.isArray(ride.status) ? ride.status[0] : ride.status;
+
+    return (
+      '<div class="ride-card" data-ride-id="' +
+      ride.id +
+      '">' +
+      '<div class="ride-card-header">' +
+      '<span class="ride-status status-' +
+      statusStr.toLowerCase().replace("_", "-") +
+      '">' +
+      formatStatus(ride.status) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-card-body">' +
+      '<div class="ride-location">' +
+      "<strong>Pickup:</strong> <span>" +
+      escapeHtml(ride.pickup_location) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-location">' +
+      "<strong>Dropoff:</strong> <span>" +
+      escapeHtml(ride.dropoff_location) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-time">' +
+      "<strong>Requested Time:</strong> <span>" +
+      requestedTime +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-phone">' +
+      "<strong>Owner Phone:</strong> <span>" +
+      escapeHtml(userPhone) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-notes">' +
+      "<strong>Vehicle Notes:</strong> <span>" +
+      escapeHtml(vehicleNotes) +
+      "</span>" +
+      "</div>" +
+      "</div>" +
+      '<div class="ride-card-footer">' +
+      '<button class="btn btn-primary accept-ride-btn" data-ride-id="' +
+      ride.id +
+      '">Accept Ride</button>' +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function formatStatus(status) {
+    // Handle status being an array (from OCaml variant serialization)
+    var statusStr = Array.isArray(status) ? status[0] : status;
+
+    switch (statusStr) {
+      case "Not_Started":
+        return "Pending";
+      case "Requested":
+        return "Requested";
+      case "Accepted":
+        return "Accepted";
+      case "In_Progress":
+        return "In Progress";
+      case "Completed":
+        return "Completed";
+      case "Cancelled":
+        return "Cancelled";
+      default:
+        return statusStr;
+    }
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function acceptRide(rideId, btn) {
+    var originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Accepting...";
+
+    var csrfToken = csrfTokenInput ? csrfTokenInput.value : "";
+
+    fetch("/api/rides/" + rideId + "/accept", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+      },
+      body: "dream.csrf=" + encodeURIComponent(csrfToken),
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          // Update total count
+          totalRides = Math.max(0, totalRides - 1);
+
+          // Remove the card from the UI
+          var card = btn.closest(".ride-card");
+          if (card) {
+            card.style.transition = "opacity 0.3s";
+            card.style.opacity = "0";
+            setTimeout(function () {
+              card.remove();
+
+              // Update pagination info
+              var paginationInfo =
+                pendingRidesContainer.querySelector(".pagination-info");
+              if (paginationInfo) {
+                var shownCount =
+                  pendingRidesContainer.querySelectorAll(".ride-card").length;
+                if (shownCount > 0) {
+                  paginationInfo.innerHTML =
+                    "<span>Showing " +
+                    shownCount +
+                    " of " +
+                    totalRides +
+                    " pending requests</span>";
+                }
+              }
+
+              // Check if there are any rides left
+              var remainingCards =
+                pendingRidesContainer.querySelectorAll(".ride-card");
+              if (remainingCards.length === 0) {
+                if (hasMoreRides) {
+                  // Load more if available
+                  loadPendingRides(currentPage);
+                } else {
+                  pendingRidesContainer.innerHTML =
+                    '<p class="no-rides-message">No pending ride requests at the moment. Check back later!</p>';
+                }
+              }
+            }, 300);
+          }
+        } else {
+          alert("Failed to accept ride: " + data.message);
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      })
+      .catch(function (err) {
+        console.error("Error accepting ride:", err);
+        alert("An error occurred while accepting the ride. Please try again.");
+        btn.disabled = false;
+        btn.textContent = originalText;
+      });
   }
 });

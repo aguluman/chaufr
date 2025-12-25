@@ -60,9 +60,7 @@ let create_password ~owner_id ~owner_type ~plain_password =
             (* util returns encoded Argon2 string; store as password_hash.
                        Argon2 embeds salt; keep separate salt NULL. *)
             let password_hash = encoded in
-            let salt = None in
             PasswordQ.create ~id ~owner_id:owner_uuid ~owner_type ~password_hash
-              ~salt
             >>= function
             | Ok id -> Lwt.return (Ok (Uuidm.to_string id))
             | Error e -> Lwt.return (Error e))
@@ -81,14 +79,8 @@ let authenticate_by_owner ~owner_id ~owner_type ~plain_password =
   | None -> Lwt.return (Error `Not_found)
   | Some owner_uuid -> (
       PasswordQ.find_by_owner ~owner_id:owner_uuid ~owner_type >>= function
-      | Ok
-          ( id,
-            _owner_id,
-            _owner_type,
-            password_hash,
-            _salt,
-            _last_used,
-            _created_at ) -> (
+      | Ok (id, _owner_id, _owner_type, password_hash, _last_used, _created_at)
+        -> (
           verify_password ~plain:plain_password ~hash:password_hash >>= function
           | Ok true ->
               (* Update last_used; repository should set NOW() when None *)

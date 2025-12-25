@@ -17,6 +17,7 @@ type t = {
   status : status;
   reason : string option;
   vehicle_notes : string option;
+  user_phone : string option;
 }
 [@@deriving show, yojson]
 

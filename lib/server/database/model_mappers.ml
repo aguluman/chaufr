@@ -36,6 +36,7 @@ type ride_row = {
   reason : string option;
   vehicle_notes : string option;
   created_at : string;
+  user_phone : string option;
 }
 
 type password_row = {
@@ -43,7 +44,6 @@ type password_row = {
   owner_id : Uuidm.t;
   owner_type : string;
   password_hash : string;
-  salt : string option;
   last_used : string option;
   created_at : string;
 }
@@ -143,17 +143,16 @@ let ride_row_to_model (r : ride_row) : Ride.t =
     status = status_of_string r.status;
     reason = r.reason;
     vehicle_notes = r.vehicle_notes;
+    user_phone = r.user_phone;
   }
 
 let password_row_to_model
-    { id; owner_id; owner_type; password_hash; salt; last_used; _ } : Password.t
-    =
+    { id; owner_id; owner_type; password_hash; last_used; _ } : Password.t =
   {
     id = Some (Uuidm.to_string id);
     owner_id = Uuidm.to_string owner_id;
     owner_type;
     password_hash;
-    salt;
     last_used;
   }
 
@@ -261,9 +260,7 @@ let ride_model_to_insert_params (r : Ride.t) :
   | Error errs -> Error errs
 
 let password_model_to_insert_params (p : Password.t) :
-    ( Uuidm.t * Uuidm.t * string * string * string option,
-      conversion_error )
-    result =
+    (Uuidm.t * Uuidm.t * string * string, conversion_error) result =
   match Password.validate p with
   | Ok () ->
       let id =
@@ -272,7 +269,7 @@ let password_model_to_insert_params (p : Password.t) :
         | None -> gen_uuid ()
       in
       let owner_id = Option.get (Uuidm.of_string p.owner_id) in
-      Ok (id, owner_id, p.owner_type, p.password_hash, p.salt)
+      Ok (id, owner_id, p.owner_type, p.password_hash)
   | Error errs -> Error errs
 
 let user_model_to_update_params (u : User.t) :
@@ -352,7 +349,7 @@ let ride_model_to_assign_driver_params (r : Ride.t) :
   | None -> Error [ "ID required" ]
 
 let password_model_to_update_params (p : Password.t) :
-    ( Uuidm.t * Uuidm.t * string * string * string option * string option,
+    ( Uuidm.t * Uuidm.t * string * string * string option,
       conversion_error )
     result =
   match p.id with
@@ -361,7 +358,7 @@ let password_model_to_update_params (p : Password.t) :
       | Ok () ->
           let id = Option.get (Uuidm.of_string id_str) in
           let owner_id = Option.get (Uuidm.of_string p.owner_id) in
-          Ok (id, owner_id, p.owner_type, p.password_hash, p.salt, p.last_used)
+          Ok (id, owner_id, p.owner_type, p.password_hash, p.last_used)
       | Error errs -> Error errs)
   | None -> Error [ "ID required for update" ]
 

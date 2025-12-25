@@ -59,9 +59,21 @@ let run_collect_list query param =
          | Ok lst -> Lwt.return lst
          | Error err -> Lwt.fail (Caqti_error.Exn err)))
 
+let run_find_opt query param =
+  Connection.or_fail_lwt
+    (Connection.with_connection (fun connection ->
+         let module Conn = (val connection : Caqti_lwt.CONNECTION) in
+         let* res = Conn.find_opt query param in
+         match res with
+         | Ok v -> Lwt.return v
+         | Error err -> Lwt.fail (Caqti_error.Exn err)))
+
 (* Updated runners that return Result types *)
 let run_find_one_safe ~query_name query param =
   run_query_safe ~query_name (fun () -> run_find_one query param)
+
+let run_find_opt_safe ~query_name query param =
+  run_query_safe ~query_name (fun () -> run_find_opt query param)
 
 let run_exec_safe ~query_name query param =
   run_query_safe ~query_name (fun () -> run_exec query param)

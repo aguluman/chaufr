@@ -41,3 +41,31 @@ let assign_driver_q =
 let cancel_ride_q =
   (uuid ->! uuid)
   @@ "UPDATE rides SET status = 'Cancelled' WHERE id = $1 RETURNING id"
+
+(* List pending ride requests with user contact info *)
+(* Using nested tuple: (t10, option string) since Caqti doesn't have t11 *)
+let list_pending_rides_q =
+  Caqti_type.(
+    t2 int int
+    ->* t2
+          (t10 uuid uuid (option uuid) string string string string
+             (option string) (option string) string)
+          (option string))
+  @@ "SELECT r.id, r.user_id, r.driver_id, r.pickup_location, \
+      r.dropoff_location, r.requested_time, r.status, r.reason, \
+      r.vehicle_notes, to_char(r.created_at,'YYYY-MM-DD HH24:MI:SS'), u.phone \
+      FROM rides r JOIN users u ON r.user_id = u.id WHERE r.status = \
+      'Not_Started' AND r.driver_id IS NULL ORDER BY r.requested_time ASC \
+      LIMIT $1 OFFSET $2"
+
+(* Count total pending rides for pagination *)
+let count_pending_rides_q =
+  Caqti_type.(unit ->! int)
+  @@ "SELECT COUNT(*) FROM rides WHERE status = 'Not_Started' AND driver_id IS \
+      NULL"
+
+(* Accept a ride - assign driver and change status to Accepted *)
+let accept_ride_q =
+  Caqti_type.(t2 uuid uuid ->! uuid)
+  @@ "UPDATE rides SET driver_id = $2, status = 'Accepted' WHERE id = $1 AND \
+      driver_id IS NULL AND status = 'Not_Started' RETURNING id"

@@ -262,21 +262,23 @@ let get_driver_by_user_id user_id_str :
            (`Query_error ("Invalid UUID format for user_id: " ^ user_id_str)))
   | Some user_id -> (
       let* result =
-        run_find_one_safe ~query_name:"GET_DRIVER_BY_USER_ID"
+        run_find_opt_safe ~query_name:"GET_DRIVER_BY_USER_ID"
           select_driver_by_user_id_q user_id
       in
       match result with
+      | Ok None -> Lwt.return (Ok None)
       | Ok
-          ( id',
-            user_id_opt,
-            first_name,
-            last_name,
-            license_number,
-            experience_years,
-            location,
-            is_available,
-            verified,
-            created_at ) ->
+          (Some
+             ( id',
+               user_id_opt,
+               first_name,
+               last_name,
+               license_number,
+               experience_years,
+               location,
+               is_available,
+               verified,
+               created_at )) ->
           let row =
             {
               id = id';
