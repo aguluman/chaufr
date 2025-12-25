@@ -252,3 +252,46 @@ let delete_driver id_str : (string, [> query_error ]) result Lwt.t =
       match result with
       | Ok id' -> Lwt.return (Ok (Uuidm.to_string id'))
       | Error (`Query_error _) as err -> Lwt.return err)
+
+let get_driver_by_user_id user_id_str :
+    (Models.Driver.t option, [> query_error ]) result Lwt.t =
+  match string_to_uuid_opt user_id_str with
+  | None ->
+      Lwt.return
+        (Error
+           (`Query_error ("Invalid UUID format for user_id: " ^ user_id_str)))
+  | Some user_id -> (
+      let* result =
+        run_find_opt_safe ~query_name:"GET_DRIVER_BY_USER_ID"
+          select_driver_by_user_id_q user_id
+      in
+      match result with
+      | Ok None -> Lwt.return (Ok None)
+      | Ok
+          (Some
+             ( id',
+               user_id_opt,
+               first_name,
+               last_name,
+               license_number,
+               experience_years,
+               location,
+               is_available,
+               verified,
+               created_at )) ->
+          let row =
+            {
+              id = id';
+              user_id = user_id_opt;
+              first_name;
+              last_name;
+              license_number;
+              experience_years;
+              location;
+              is_available;
+              verified;
+              created_at;
+            }
+          in
+          Lwt.return (Ok (Some (driver_row_to_model row)))
+      | Error (`Query_error _) as err -> Lwt.return err)

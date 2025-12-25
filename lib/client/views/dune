@@ -1,5 +1,0 @@
-(library
- (public_name chaufr.server.views)
- (name views)
- (libraries dream tyxml lwt)
- (modules))

@@ -1,4 +1,3 @@
-(* Main module for layouts - re-exports all layout modules *)
+(* Main module for layouts - re-exports all as layout modules *)
 module Base = Base
 module Auth = Auth
-module Main = Main

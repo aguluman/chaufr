@@ -1,61 +1,49 @@
 (* Router - Connects frontend pages to backend handlers *)
 
-(* Allow overriding static directory at runtime via STATIC_DIR env var.
-   If not set, fall back to the source-tree path used in development. *)
 let static_dir =
   match Sys.getenv_opt "STATIC_DIR" with
   | Some p -> p
   | None -> "static"
 
+(* Rate limit: 20 req/window for sensitive endpoints *)
 let strict_rate_limit = Util.Rate_limit.create_middleware ~max_requests:20 ()
 
 let routes =
   [
-    (* Static assets *)
+    (* ── Static ─────────────────────────────────────────── *)
     Dream.get "/static/**" (Dream.static static_dir);
-    (* Public pages *)
-    Dream.get "/" (fun _ -> Dream.html (Pages.Home.render ()));
-    (* Auth pages - GET requests show the forms *)
-    Dream.get "/auth/login" (fun request ->
-        let error_msg = Dream.query request "error" in
-        let next_q = Dream.query request "next" in
-        Dream.html (Pages.Login.render request ?error:error_msg ?next:next_q ()));
-    Dream.get "/auth/signup" (fun request ->
-        let error_msg = Dream.query request "error" in
-        let next_q = Dream.query request "next" in
-        Dream.html
-          (Pages.Signup.render request ?error:error_msg ?next:next_q ()));
-    (* Auth API - POST requests go to your handlers/auth.ml *)
-    Dream.post "/auth/login" (strict_rate_limit Handlers.Auth.login_handler);
+
+    (* ── Public Pages ───────────────────────────────────── *)
+    Dream.get "/" Handlers.Home.get_handler;
+    Dream.get "/drivers" Handlers.Drivers.get_handler;
+    Dream.get "/request" (strict_rate_limit Handlers.Ride_request.get_handler);
+
+    (* ── Auth (pages + API) ─────────────────────────────── *)
+    Dream.get  "/auth/login"  Handlers.Auth.login_page_handler;
+    Dream.get  "/auth/signup" Handlers.Auth.signup_page_handler;
+    Dream.post "/auth/login"  (strict_rate_limit Handlers.Auth.login_handler);
     Dream.post "/auth/signup" (strict_rate_limit Handlers.Auth.signup_handler);
-    (* Logout - accept both GET and POST for convenience *)
-    Dream.get "/auth/logout" (strict_rate_limit Handlers.Auth.logout_handler);
+    Dream.get  "/auth/logout" (strict_rate_limit Handlers.Auth.logout_handler);
     Dream.post "/auth/logout" (strict_rate_limit Handlers.Auth.logout_handler);
-    (* Session status *)
-    Dream.get "/api/session"
-      (strict_rate_limit Handlers.Auth.session_status_handler);
-    Dream.get "/dashboard" (fun _ -> Dream.html "Dashboard coming soon");
-    Dream.get "/request" (fun request ->
-        (* If user authenticated, render the request page;
-         otherwise redirect to login with next param *)
-        match Util.Session.get_session_info request with
-        | Some _info -> Dream.html (Pages.Request.render ())
-        | None ->
-            let target = Dream.target request in
-            Dream.respond ~status:`Found
-              ~headers:[ ("Location", "/auth/login?next=" ^ target) ]
-              "");
-    (* Driver onboarding flow *)
-    Dream.get "/drivers" (fun _ -> Dream.html (Pages.Drivers.render ()));
-    Dream.get "/signup/driver"
-      (strict_rate_limit Handlers.Driver_profile.get_handler);
-    Dream.post "/signup/driver"
-      (strict_rate_limit Handlers.Driver_profile.post_handler);
-    (* Drivers API *)
-    Dream.get "/api/drivers" (strict_rate_limit Handlers.Drivers.list_handler);
-    Dream.get "/api/drivers/search"
-      (strict_rate_limit Handlers.Drivers.search_handler);
-    (* TODO: API endpoints - implement handlers *)
-    (* Dream.post "/api/rides" Handlers.Rides.create_handler; *)
-    (* Dream.get "/api/rides" Handlers.Rides.list_handler; *)
+
+    (* ── Session API ────────────────────────────────────── *)
+    Dream.get "/api/session" (strict_rate_limit Handlers.Auth.session_status_handler);
+
+    (* ── Driver Onboarding ──────────────────────────────── *)
+    Dream.get  "/signup/driver" (strict_rate_limit Handlers.Driver_profile.get_handler);
+    Dream.post "/signup/driver" (strict_rate_limit Handlers.Driver_profile.post_handler);
+    Dream.get  "/driver/dashboard" (strict_rate_limit Handlers.Driver_dashboard.get_handler);
+
+    (* ── Drivers API ────────────────────────────────────── *)
+    Dream.get "/api/drivers" (strict_rate_limit Handlers.Drivers_api.list_handler);
+    Dream.get "/api/drivers/search" (strict_rate_limit Handlers.Drivers_api.search_handler);
+
+    (* ── Rides API ──────────────────────────────────────── *)
+    (* Order matters: /pending before /:id to avoid param capture *)
+    Dream.post "/api/rides" (strict_rate_limit Handlers.Rides.create_handler);
+    Dream.get  "/api/rides" (strict_rate_limit Handlers.Rides.list_handler);
+    Dream.get  "/api/rides/pending" (strict_rate_limit Handlers.Rides.list_pending_handler);
+    Dream.get  "/api/rides/:id" (strict_rate_limit Handlers.Rides.get_handler);
+    Dream.post "/api/rides/:id/cancel" (strict_rate_limit Handlers.Rides.cancel_handler);
+    Dream.post "/api/rides/:id/accept" (strict_rate_limit Handlers.Rides.accept_handler);
   ]

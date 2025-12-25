@@ -3,7 +3,6 @@ type t = {
   owner_id : string;
   owner_type : string; (* "user" or "driver" *)
   password_hash : string;
-  salt : string option;
   last_used : string option;
 }
 [@@deriving show, yojson]
@@ -36,12 +35,6 @@ let validate (p : t) =
     match validate_password_hash p.password_hash with
     | Ok () -> errors
     | Error e -> e :: errors
-  in
-  let errors =
-    match p.salt with
-    | Some s when String.trim s = "" ->
-        "Salt cannot be empty if provided" :: errors
-    | _ -> errors
   in
   (* last_used is optional timestamp, no validation needed *)
   if errors = [] then Ok () else Error errors

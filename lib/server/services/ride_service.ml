@@ -71,6 +71,7 @@ let get_ride_by_id id_str :
               reason;
               vehicle_notes;
               created_at;
+              user_phone = None;
             }
           in
           Lwt.return (Ok (Some (ride_row_to_model row)))
@@ -114,6 +115,7 @@ let list_rides_by_user user_id_str :
                     reason;
                     vehicle_notes;
                     created_at;
+                    user_phone = None;
                   })
               rows
           in
@@ -166,6 +168,71 @@ let cancel_ride id_str : (string, [> query_error ]) result Lwt.t =
   | Some id -> (
       let* result =
         run_find_one_safe ~query_name:"CANCEL_RIDE" cancel_ride_q id
+      in
+      match result with
+      | Ok id' -> Lwt.return (Ok (Uuidm.to_string id'))
+      | Error (`Query_error _) as err -> Lwt.return err)
+
+let list_pending_rides ?(limit = 10) ?(offset = 0) () :
+    (Models.Ride.t list * int, [> query_error ]) result Lwt.t =
+  (* First get the total count *)
+  let* count_result =
+    run_find_one_safe ~query_name:"COUNT_PENDING_RIDES" count_pending_rides_q ()
+  in
+  match count_result with
+  | Error (`Query_error _) as err -> Lwt.return err
+  | Ok total -> (
+      let* result =
+        run_collect_list_safe ~query_name:"LIST_PENDING_RIDES"
+          list_pending_rides_q (limit, offset)
+      in
+      match result with
+      | Ok rows ->
+          let mapped =
+            List.map
+              (fun ( ( id,
+                       user_id,
+                       driver_id,
+                       pickup_location,
+                       dropoff_location,
+                       requested_time,
+                       status,
+                       reason,
+                       vehicle_notes,
+                       created_at ),
+                     user_phone ) ->
+                ride_row_to_model
+                  {
+                    id;
+                    user_id;
+                    driver_id;
+                    pickup_location;
+                    dropoff_location;
+                    requested_time;
+                    status;
+                    reason;
+                    vehicle_notes;
+                    created_at;
+                    user_phone;
+                  })
+              rows
+          in
+          Lwt.return (Ok (mapped, total))
+      | Error (`Query_error _) as err -> Lwt.return err)
+
+let accept_ride ~ride_id ~driver_id : (string, [> query_error ]) result Lwt.t =
+  match (string_to_uuid_opt ride_id, string_to_uuid_opt driver_id) with
+  | None, _ ->
+      Lwt.return
+        (Error (`Query_error ("Invalid UUID format for ride_id: " ^ ride_id)))
+  | _, None ->
+      Lwt.return
+        (Error
+           (`Query_error ("Invalid UUID format for driver_id: " ^ driver_id)))
+  | Some ride_uuid, Some driver_uuid -> (
+      let* result =
+        run_find_one_safe ~query_name:"ACCEPT_RIDE" accept_ride_q
+          (ride_uuid, driver_uuid)
       in
       match result with
       | Ok id' -> Lwt.return (Ok (Uuidm.to_string id'))

@@ -1,7 +1,7 @@
 (library
  (public_name chaufr)
  (name chaufr)
- (libraries server client)
+ (libraries server)
  ;(instrumentation
  ;(backend bisect_ppx))
  )

@@ -68,5 +68,4 @@ let render request ?error ?next () =
       ]
   in
 
-  (* Wrap in auth layout *)
   Layouts.Auth.render ~title:"Login - Chaufr" ~content

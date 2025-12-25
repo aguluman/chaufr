@@ -230,30 +230,70 @@ main {
   margin: 0 0 1rem;
   font-size: 1.5rem;
 }
-.auth-form .form-group {
+.auth-form .form-group,
+.request-form .form-group {
   margin-bottom: 1rem;
 }
+
 .form-row {
   display: flex;
   gap: 0.75rem;
 }
+
 .form-row .form-group {
   flex: 1;
 }
+
 label {
   display: block;
   margin-bottom: 0.25rem;
   font-weight: 600;
 }
+
 input[type="text"],
 input[type="email"],
 input[type="password"],
-input[type="tel"] {
+input[type="tel"],
+input[type="datetime-local"],
+textarea {
   width: 100%;
   padding: 0.5rem 0.6rem;
   border-radius: 6px;
   border: 1px solid rgba(0, 0, 0, 0.12);
+  font-family: inherit;
+  font-size: 1rem;
 }
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.alert-error {
+  background-color: var(--red-sangria-lightest);
+  color: var(--red-sangria-dark);
+  border: 1px solid var(--red-sangria-lighter);
+}
+
+.alert-success {
+  background-color: var(--green-nut-lightest);
+  color: var(--green-nut-dark);
+  border: 1px solid var(--green-nut-lighter);
+}
+
+.alert-warning {
+  background-color: var(--yellow-sun-lightest);
+  color: var(--yellow-sun-dark);
+  border: 1px solid var(--yellow-sun-lighter);
+}
+
 small.form-text {
   color: var(--gray-dark);
   display: block;
@@ -328,5 +368,170 @@ a:focus {
     margin: 0 0 0.4rem 0;
     padding: 0 0.25rem;
     text-align: center;
+  }
+}
+
+/* Driver Dashboard Styles */
+.rides-list {
+  margin-top: 1.5rem;
+}
+
+.rides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.ride-card {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.ride-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.ride-card-header {
+  padding: 0.75rem 1rem;
+  background: var(--pink-flamingo-lightest, #fff3f7);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.ride-status {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.ride-status.status-not-started {
+  background: var(--yellow-sun-lightest);
+  color: var(--yellow-sun-dark);
+}
+
+.ride-status.status-accepted {
+  background: var(--green-nut-lightest);
+  color: var(--green-nut-dark);
+}
+
+.ride-status.status-cancelled {
+  background: var(--red-sangria-lightest);
+  color: var(--red-sangria-dark);
+}
+
+.ride-card-body {
+  padding: 1rem;
+}
+
+.ride-location,
+.ride-time,
+.ride-phone,
+.ride-notes {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.ride-location strong,
+.ride-time strong,
+.ride-phone strong,
+.ride-notes strong {
+  color: var(--deep-blue);
+}
+
+.ride-phone {
+  background: rgba(78, 125, 130, 0.1);
+  padding: 0.5rem;
+  border-radius: 4px;
+  border-left: 3px solid var(--deep-teal);
+}
+
+.ride-card-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+  background: rgba(0, 0, 0, 0.01);
+}
+
+.ride-card-footer .btn {
+  width: 100%;
+}
+
+.no-rides-message {
+  text-align: center;
+  padding: 2rem;
+  color: var(--gray-dark);
+  background: var(--pink-flamingo-lightest, #fff3f7);
+  border-radius: 10px;
+}
+
+.loading-text {
+  text-align: center;
+  padding: 2rem;
+  color: var(--gray-dark);
+}
+
+/* Toast notifications */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 500;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+  max-width: 400px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-success {
+  background: var(--green-nut-dark);
+  color: #fff;
+}
+
+.toast-error {
+  background: var(--red-sangria-dark);
+  color: #fff;
+}
+
+/* Pagination controls */
+.pagination-info {
+  margin-bottom: 1rem;
+  color: var(--deep-blue);
+  font-size: 0.95rem;
+}
+
+.pagination-controls {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.pagination-controls .btn {
+  min-width: 200px;
+}
+
+@media (max-width: 480px) {
+  .rides-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toast {
+    left: 20px;
+    right: 20px;
+    max-width: none;
   }
 }

@@ -34,7 +34,6 @@
   caqti-lwt
   ptime
   caqti-driver-postgresql
-  tyxml
   uuidm
   lwt
   lwt_ppx

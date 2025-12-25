@@ -1,5 +1,0 @@
-(library
- (public_name chaufr.views.components)
- (name components)
- (libraries dream dream-html)
- (modules navbar button form_field ride_card components))
