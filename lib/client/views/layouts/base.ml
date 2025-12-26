@@ -29,12 +29,13 @@ let layout_with_auth ~is_auth ~page_title ~page_content ?(is_driver = false) ()
                   button
                     [ type_ "button"; class_ "mobile-nav-toggle" ]
                     [ txt "☰" ];
+                  (* Inside base.ml -> nav section *)
                   nav
                     [ id "header-nav"; class_ "header-nav" ]
                     (if is_auth then
                        List.concat
                          [
-                           (* Only show Request link if user has a vehicle *)
+                           (* 1. Only show Request link if user is NOT a driver (Car Owner) *)
                            (if is_driver = false then
                               [
                                 a
@@ -45,7 +46,7 @@ let layout_with_auth ~is_auth ~page_title ~page_content ?(is_driver = false) ()
                                   [ txt "Request" ];
                               ]
                             else []);
-                           (* Only show Drive link if user is a driver *)
+                           (* 2. Only show Drive link if user IS a driver *)
                            (if is_driver then
                               [
                                 a
@@ -55,10 +56,8 @@ let layout_with_auth ~is_auth ~page_title ~page_content ?(is_driver = false) ()
                                   [ txt "Drive" ];
                               ]
                             else []);
+                           (* 3. General Auth Actions (Spacer + Logout) - "Become" removed from here *)
                            [
-                             a
-                               [ href "/drivers"; class_ "nav-link nav-become" ]
-                               [ txt "Become" ];
                              span [ class_ "nav-spacer" ] [];
                              form
                                [
@@ -76,6 +75,7 @@ let layout_with_auth ~is_auth ~page_title ~page_content ?(is_driver = false) ()
                            ];
                          ]
                      else
+                       (* 4. Public View - Both Request and Become are visible to guests *)
                        [
                          a
                            [ href "/request"; class_ "nav-link nav-request" ]

@@ -16,14 +16,31 @@ let render ?(is_auth = false) ?(is_driver = false) () =
             ];
           div
             [ class_ "cta-buttons" ]
-            [
-              a
-                [ href "/request"; class_ "btn btn-primary" ]
-                [ txt "Request a Driver" ];
-              a
-                [ href "/drivers"; class_ "btn btn-secondary" ]
-                [ txt "Become a Driver" ];
-            ];
+            (match (is_auth, is_driver) with
+            | true, true ->
+                (* Case 1: Logged in as Driver *)
+                [
+                  a
+                    [ href "/driver/dashboard"; class_ "btn btn-primary" ]
+                    [ txt "Go to Dashboard" ];
+                ]
+            | true, false ->
+                (* Case 2: Logged in as Car Owner *)
+                [
+                  a
+                    [ href "/request"; class_ "btn btn-primary" ]
+                    [ txt "Request a Driver" ];
+                ]
+            | false, _ ->
+                (* Case 3: Guest / Not Logged In *)
+                [
+                  a
+                    [ href "/request"; class_ "btn btn-primary" ]
+                    [ txt "Request a Driver" ];
+                  a
+                    [ href "/drivers"; class_ "btn btn-secondary" ]
+                    [ txt "Become a Driver" ];
+                ]);
         ];
       div
         [ class_ "features" ]
