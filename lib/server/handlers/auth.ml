@@ -182,15 +182,9 @@ let login_handler request =
                                   user_id e);
                             let next_opt = List.assoc_opt "next" fields in
                             match next_opt with
-                            | Some next ->
-                                Dream.respond ~status:`Found
-                                  ~headers:[ ("Location", next) ]
-                                  ""
-                            | None ->
-                                Dream.json ~status:`OK
-                                  (Printf.sprintf
-                                     {|{"success":true,"message":"Logged in successfully","user_id":"%s"}|}
-                                     user_id))
+                            | Some next when next <> "" ->
+                                Dream.redirect request next
+                            | _ -> Dream.redirect request "/request")
                         | Error err ->
                             log_error
                               (Printf.sprintf
@@ -236,7 +230,7 @@ let login_handler request =
     Dream.json ~status:`Internal_Server_Error
       {|{"success":false,"message":"Internal server error"}|}
 
-(** Logout handler - invalidates session *)
+(** Logout handler - invalidates session and redirects to home *)
 let logout_handler request =
   let user_id =
     match Util.Session.get_session_info request with
@@ -249,9 +243,12 @@ let logout_handler request =
   (match user_id with
   | Some id ->
       Dream.info (fun log -> log "[logout] User logged out: user_id=%s" id)
-  | None -> Dream.info (fun log -> log "[logout] Logout without active session"));
+  | None ->
+      Dream.info (fun log ->
+          log "[logout] Logout attempt without active session"));
 
-  Dream.json {|{"success":true,"message":"Logged out successfully"}|}
+  (* Redirect to home page *)
+  Dream.redirect request "/"
 
 (** Session status handler - checks if user is authenticated *)
 let session_status_handler request =
