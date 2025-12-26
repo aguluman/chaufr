@@ -6,7 +6,7 @@ let static_dir =
   | None -> "static"
 
 (* Rate limit: 20 req/window for sensitive endpoints *)
-let strict_rate_limit = Util.Rate_limit.create_middleware ~max_requests:20 ()
+let strict_rate_limit = Util.Rate_limit.create_middleware ~max_requests:100 ()
 
 let routes =
   [
