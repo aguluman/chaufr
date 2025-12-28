@@ -19,7 +19,7 @@ COPY dune-project chaufr.opam ./
 
 # Ensure opam environment is active before pin/install
 RUN eval $(opam env) && \
-    opam update && \
+    opam update && opam upgrade -y\
     opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
 
 # Install the transition package explicitly
