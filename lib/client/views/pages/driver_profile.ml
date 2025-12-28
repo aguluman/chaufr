@@ -50,6 +50,7 @@ let render request ?error ?(first_name = "") ?(last_name = "") () =
                 required;
                 placeholder "ABC123456";
               ];
+            small [ class_ "form-text" ] [ txt "This field is required" ];
           ];
         div
           [ class_ "form-group" ]
@@ -63,6 +64,7 @@ let render request ?error ?(first_name = "") ?(last_name = "") () =
                 required;
                 min "0";
               ];
+            small [ class_ "form-text" ] [ txt "This field is required" ];
           ];
         div
           [ class_ "form-group" ]
@@ -76,6 +78,7 @@ let render request ?error ?(first_name = "") ?(last_name = "") () =
                 required;
                 placeholder "e.g., Surulere, Lagos";
               ];
+            small [ class_ "form-text" ] [ txt "This field is required" ];
           ];
         button
           [ type_ "submit"; class_ "btn btn-primary btn-block" ]

@@ -38,8 +38,7 @@ let signup_handler request =
 
             let%lwt user_result =
               Services.User_service.create_user ~first_name:fn ~last_name:ln
-                ~email:e ~phone:phn
-                ~vehicle_description:vehicle_description_opt
+                ~email:e ~phone:phn ~vehicle_description:vehicle_description_opt
             in
             match user_result with
             | Ok user_id -> (

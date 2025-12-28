@@ -49,9 +49,9 @@ let validate (u : t) =
     | Error e -> e :: errors
   in
   let errors =
-        match validate_phone u.phone with
-        | Ok () -> errors
-        | Error e -> e :: errors
+    match validate_phone u.phone with
+    | Ok () -> errors
+    | Error e -> e :: errors
   in
   (* vehicle_description is optional, no validation *)
   if errors = [] then Ok () else Error errors

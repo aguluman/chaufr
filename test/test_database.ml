@@ -310,7 +310,8 @@ let test_query_performance_benchmarks _ _ () =
   (* First, create a test user for benchmarking *)
   let* user_result =
     Services.User_service.create_user ~first_name:"Benchmark" ~last_name:"User"
-      ~email:"benchmark@example.com" ~phone:"09012345678" ~vehicle_description:None
+      ~email:"benchmark@example.com" ~phone:"09012345678"
+      ~vehicle_description:None
   in
 
   match user_result with
