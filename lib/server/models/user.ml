@@ -1,7 +1,7 @@
 type t = {
   id : string option;
   first_name : string;
-  last_name : string; (* Changed from second_name *)
+  last_name : string;
   email : string;
   phone : string option;
   vehicle_description : string option;
@@ -26,7 +26,6 @@ let validate_phone phone =
       (String.for_all
          (fun c ->
            (c >= '0' && c <= '9') || c = ' ' || c = '-' || c = '(' || c = ')')
-           (* Fixed: Replaced Char.is_digit with manual check *)
          phone)
   then
     Error
@@ -41,8 +40,7 @@ let validate (u : t) =
     else errors
   in
   let errors =
-    if String.trim u.last_name = "" then (* Updated here too *)
-      "Last name cannot be empty" :: errors
+    if String.trim u.last_name = "" then "Last name cannot be empty" :: errors
     else errors
   in
   let errors =
