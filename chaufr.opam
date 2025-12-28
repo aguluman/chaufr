@@ -42,7 +42,6 @@ depends: [
   "opentelemetry"
   "opentelemetry-client-ocurl"
   "opentelemetry-lwt"
-  "opentelemetry-cohttp-lwt"
   "alcotest"
   "alcotest-lwt"
   "odoc" {with-doc}
