@@ -19,11 +19,11 @@ COPY dune-project chaufr.opam ./
 
 # Ensure opam environment is active before pin/install
 RUN eval $(opam env) && \
-    opam update && opam upgrade\
+    opam update && \
     opam pin add -y simple_dotenv.1.0.0 git+https://github.com/Lomig/simple_dotenv.git#05ef4a35eff29784abc3f454ee36163f3ae48747
 
 # Install the transition package explicitly
-RUN eval $(opam env) && opam install -y curl ocurl.transition
+RUN eval $(opam env) && opam install -y curl
 
 # Install dependencies (cached when dune-project unchanged)
 RUN sudo apt-get update && \
