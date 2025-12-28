@@ -18,8 +18,8 @@ type driver_row = {
   last_name : string;
   user_id : Uuidm.t option;
   license_number : string;
-  experience_years : int option;
-  location : string option;
+  experience_years : int;
+  location : string;
   is_available : bool;
   verified : bool;
   created_at : string;
@@ -198,14 +198,7 @@ let user_model_to_insert_params (u : User.t) :
   | Error errs -> Error errs
 
 let driver_model_to_insert_params (d : Driver.t) :
-    ( Uuidm.t
-      * Uuidm.t option
-      * string
-      * string
-      * string
-      * int option
-      * string option
-      * bool,
+    ( Uuidm.t * Uuidm.t option * string * string * string * int * string * bool,
       conversion_error )
     result =
   match Driver.validate d with
@@ -297,8 +290,8 @@ let driver_model_to_update_params (d : Driver.t) :
       * string
       * string
       * string
-      * int option
-      * string option
+      * int
+      * string
       * bool
       * bool,
       conversion_error )

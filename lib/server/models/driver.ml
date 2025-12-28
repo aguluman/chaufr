@@ -4,8 +4,8 @@ type t = {
   first_name : string;
   last_name : string;
   drivers_license_number : string;
-  experience_years : int option;
-  location : string option;
+  experience_years : int;
+  location : string;
   is_available : bool;
   verified : bool;
 }
@@ -41,22 +41,18 @@ let validate (d : t) =
     | Error e -> e :: errors
   in
   let errors =
-    match d.experience_years with
-    | Some years when years < 0 ->
-        "Experience years cannot be negative" :: errors
-    | Some _ -> errors
-    | None -> "Experience years required for driver registration" :: errors
+    if d.experience_years < 0 then
+      "Experience years cannot be negative" :: errors
+    else errors
   in
   let errors =
-    match d.location with
-    | Some loc when String.trim loc = "" ->
-        "Location cannot be empty for driver registration" :: errors
-    | Some loc when String.length (String.trim loc) > 200 ->
-        "Location too long (max 200 chars)" :: errors
-    | Some _ -> errors
-    | None -> "Location required for driver registration" :: errors
+    let loc = String.trim d.location in
+    if loc = "" then
+      "Location cannot be empty for driver registration" :: errors
+    else if String.length loc > 200 then
+      "Location too long (max 200 chars)" :: errors
+    else errors
   in
-  (* Limit license length to reasonable value *)
   let errors =
     if String.length d.drivers_license_number > 50 then
       "License number too long (max 50 chars)" :: errors

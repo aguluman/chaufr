@@ -4,8 +4,7 @@ open Caqti_request.Infix
 (* Drivers queries *)
 let insert_driver_q =
   Caqti_type.(
-    t8 uuid (option uuid) string string string (option int) (option string) bool
-    ->! uuid)
+    t8 uuid (option uuid) string string string int string bool ->! uuid)
   @@ "INSERT INTO drivers (id, user_id, first_name, last_name, license_number, \
       experience_years, location, verified) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) \
       RETURNING id"
@@ -13,8 +12,7 @@ let insert_driver_q =
 let select_driver_by_id_q =
   Caqti_type.(
     uuid
-    ->! t10 uuid (option uuid) string string string (option int) (option string)
-          bool bool string)
+    ->! t10 uuid (option uuid) string string string int string bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
       to_char(created_at,'YYYY-MM-DD HH24:MI:SS') FROM drivers WHERE id = $1"
@@ -22,8 +20,7 @@ let select_driver_by_id_q =
 let list_drivers_q =
   Caqti_type.(
     unit
-    ->* t10 uuid (option uuid) string string string (option int) (option string)
-          bool bool string)
+    ->* t10 uuid (option uuid) string string string int string bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
       to_char(created_at,'YYYY-MM-DD HH24:MI:SS') FROM drivers ORDER BY \
@@ -32,8 +29,7 @@ let list_drivers_q =
 let list_available_drivers_by_location_q =
   Caqti_type.(
     string
-    ->* t10 uuid (option uuid) string string string (option int) (option string)
-          bool bool string)
+    ->* t10 uuid (option uuid) string string string int string bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
       to_char(created_at,'YYYY-MM-DD HH24:MI:SS') FROM drivers WHERE location \
@@ -66,8 +62,7 @@ let count_drivers_by_user_id_q =
 let select_driver_by_user_id_q =
   Caqti_type.(
     uuid
-    ->? t10 uuid (option uuid) string string string (option int) (option string)
-          bool bool string)
+    ->? t10 uuid (option uuid) string string string int string bool bool string)
   @@ "SELECT id, user_id, first_name, last_name, license_number, \
       experience_years, location, is_available, verified, \
       to_char(created_at,'YYYY-MM-DD HH24:MI:SS') FROM drivers WHERE user_id = \

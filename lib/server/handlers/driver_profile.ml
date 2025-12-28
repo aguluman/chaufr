@@ -61,8 +61,8 @@ let post_handler request =
                           ~user_id:(Some uid)
                           ~first_name:user.Models.User.first_name
                           ~last_name:user.Models.User.last_name
-                          ~license_number:lic ~experience_years:(Some years)
-                          ~location:(Some loc) ~verified:false
+                          ~license_number:lic ~experience_years:years
+                          ~location:loc ~verified:false
                       with
                       | Ok _driver_id ->
                           Dream.respond ~status:`Found
