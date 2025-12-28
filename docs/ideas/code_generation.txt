@@ -1,4 +1,4 @@
-code generation that
+Code generation that
 
 1] Calls from the front end not matching up with calls from the back-end
 2] Write some code generation to generate you some api bindings for the front end(ocaml obviously) this could be workable

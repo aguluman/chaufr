@@ -7,7 +7,7 @@ type user_row = {
   first_name : string;
   last_name : string;
   email : string;
-  phone : string option;
+  phone : string;
   vehicle_description : string option;
   created_at : string;
 }
@@ -18,8 +18,8 @@ type driver_row = {
   last_name : string;
   user_id : Uuidm.t option;
   license_number : string;
-  experience_years : int option;
-  location : string option;
+  experience_years : int;
+  location : string;
   is_available : bool;
   verified : bool;
   created_at : string;
@@ -184,7 +184,7 @@ let base64_encode_binary (data : string) : (string, string) result =
   | Error (`Msg msg) -> Error msg
 
 let user_model_to_insert_params (u : User.t) :
-    ( Uuidm.t * string * string * string * string option * string option,
+    ( Uuidm.t * string * string * string * string * string option,
       conversion_error )
     result =
   match User.validate u with
@@ -198,14 +198,7 @@ let user_model_to_insert_params (u : User.t) :
   | Error errs -> Error errs
 
 let driver_model_to_insert_params (d : Driver.t) :
-    ( Uuidm.t
-      * Uuidm.t option
-      * string
-      * string
-      * string
-      * int option
-      * string option
-      * bool,
+    ( Uuidm.t * Uuidm.t option * string * string * string * int * string * bool,
       conversion_error )
     result =
   match Driver.validate d with
@@ -273,7 +266,7 @@ let password_model_to_insert_params (p : Password.t) :
   | Error errs -> Error errs
 
 let user_model_to_update_params (u : User.t) :
-    ( Uuidm.t * string * string * string * string option * string option,
+    ( Uuidm.t * string * string * string * string * string option,
       conversion_error )
     result =
   match u.id with
@@ -297,8 +290,8 @@ let driver_model_to_update_params (d : Driver.t) :
       * string
       * string
       * string
-      * int option
-      * string option
+      * int
+      * string
       * bool
       * bool,
       conversion_error )

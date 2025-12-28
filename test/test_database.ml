@@ -67,7 +67,7 @@ let test_user_crud _ _ () =
   let first_name = "John" in
   let last_name = "Doe" in
   let email = "john.doe." ^ Uuidm.to_string (uid_gen ()) ^ "@example.com" in
-  let phone = Some "555-0100" in
+  let phone = "555-0100" in
   let vehicle_description = Some "A grey Mercedes Benz GL450" in
   let* created =
     UserService.create_user ~first_name ~last_name ~email ~phone
@@ -86,7 +86,7 @@ let test_user_crud _ _ () =
       Alcotest.(check string) "first_name matches" first_name user.first_name;
       Alcotest.(check string) "last_name matches" last_name user.last_name;
       Alcotest.(check string) "email matches" email user.email;
-      Alcotest.(check (option string)) "phone matches" phone user.phone;
+      Alcotest.(check string) "phone matches" phone user.phone;
       Alcotest.(check (option string))
         "vehicle_description matches" vehicle_description
         user.vehicle_description
@@ -103,13 +103,14 @@ let test_transactions _ _ () =
   let uid_gen = generate_uuid () in
   let name = "Txn User " ^ Uuidm.to_string (uid_gen ()) in
   let email = "txn." ^ Uuidm.to_string (uid_gen ()) ^ "@example.com" in
+  let phone = "09012345678" in
   let* txn_commit =
     Connection.with_connection (fun conn ->
         let module Conn = (val conn : Caqti_lwt.CONNECTION) in
         Conn.with_transaction (fun () ->
             let* created =
               UserService.create_user ~first_name:name ~last_name:"" ~email
-                ~phone:None ~vehicle_description:None
+                ~phone ~vehicle_description:None
             in
             match created with
             | Error err ->
@@ -131,6 +132,7 @@ let test_transactions _ _ () =
         (Connection.error_to_string err));
   (* Rollback path *)
   let rb_email = "rollback." ^ Uuidm.to_string (uid_gen ()) ^ "@example.com" in
+  let phone = "09012345678" in
   let* txn_rb =
     Lwt.catch
       (fun () ->
@@ -139,7 +141,7 @@ let test_transactions _ _ () =
             Conn.with_transaction (fun () ->
                 let* _ =
                   UserService.create_user ~first_name:"Rollback User"
-                    ~last_name:"" ~email:rb_email ~phone:None
+                    ~last_name:"" ~email:rb_email ~phone
                     ~vehicle_description:None
                 in
                 Lwt.fail_with "force rollback")))
@@ -308,7 +310,8 @@ let test_query_performance_benchmarks _ _ () =
   (* First, create a test user for benchmarking *)
   let* user_result =
     Services.User_service.create_user ~first_name:"Benchmark" ~last_name:"User"
-      ~email:"benchmark@example.com" ~phone:None ~vehicle_description:None
+      ~email:"benchmark@example.com" ~phone:"09012345678"
+      ~vehicle_description:None
   in
 
   match user_result with
