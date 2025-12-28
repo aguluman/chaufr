@@ -28,13 +28,8 @@ let signup_handler request =
         let role = List.assoc_opt "role" fields in
         let is_driver = List.assoc_opt "is_driver" fields in
 
-        match (first_name, last_name, email, password) with
-        | Some fn, Some ln, Some e, Some p -> (
-            let phone_opt =
-              match phone with
-              | Some s when String.trim s = "" -> None
-              | v -> v
-            in
+        match (first_name, last_name, email, password, phone) with
+        | Some fn, Some ln, Some e, Some p, Some phn -> (
             let vehicle_description_opt =
               match vehicle_description with
               | Some s when String.trim s = "" -> None
@@ -43,7 +38,7 @@ let signup_handler request =
 
             let%lwt user_result =
               Services.User_service.create_user ~first_name:fn ~last_name:ln
-                ~email:e ~phone:phone_opt
+                ~email:e ~phone:phn
                 ~vehicle_description:vehicle_description_opt
             in
             match user_result with

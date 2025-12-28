@@ -3,7 +3,7 @@ type t = {
   first_name : string;
   last_name : string;
   email : string;
-  phone : string option;
+  phone : string;
   vehicle_description : string option;
 }
 [@@deriving show, yojson]
@@ -49,12 +49,9 @@ let validate (u : t) =
     | Error e -> e :: errors
   in
   let errors =
-    match u.phone with
-    | Some p when String.trim p <> "" -> (
-        match validate_phone p with
+        match validate_phone u.phone with
         | Ok () -> errors
-        | Error e -> e :: errors)
-    | _ -> errors
+        | Error e -> e :: errors
   in
   (* vehicle_description is optional, no validation *)
   if errors = [] then Ok () else Error errors

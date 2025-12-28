@@ -7,7 +7,7 @@ type user_row = {
   first_name : string;
   last_name : string;
   email : string;
-  phone : string option;
+  phone : string;
   vehicle_description : string option;
   created_at : string;
 }
@@ -184,7 +184,7 @@ let base64_encode_binary (data : string) : (string, string) result =
   | Error (`Msg msg) -> Error msg
 
 let user_model_to_insert_params (u : User.t) :
-    ( Uuidm.t * string * string * string * string option * string option,
+    ( Uuidm.t * string * string * string * string * string option,
       conversion_error )
     result =
   match User.validate u with
@@ -273,7 +273,7 @@ let password_model_to_insert_params (p : Password.t) :
   | Error errs -> Error errs
 
 let user_model_to_update_params (u : User.t) :
-    ( Uuidm.t * string * string * string * string option * string option,
+    ( Uuidm.t * string * string * string * string * string option,
       conversion_error )
     result =
   match u.id with
