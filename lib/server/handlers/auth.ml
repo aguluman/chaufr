@@ -174,11 +174,23 @@ let login_handler request =
                                   "[login] Successful login: user_id=%s \n\
                                   \                                   email=%s"
                                   user_id e);
+                            let%lwt driver_result =
+                              Services.Driver_service.get_driver_by_user_id
+                                user_id
+                            in
+                            let is_driver =
+                              match driver_result with
+                              | Ok (Some _) -> true
+                              | _ -> false
+                            in
                             let next_opt = List.assoc_opt "next" fields in
                             match next_opt with
                             | Some next when next <> "" ->
                                 Dream.redirect request next
-                            | _ -> Dream.redirect request "/request")
+                            | _ ->
+                                if is_driver then
+                                  Dream.redirect request "/driver/dashboard"
+                                else Dream.redirect request "/request")
                         | Error err ->
                             log_error
                               (Printf.sprintf
@@ -254,7 +266,7 @@ let session_status_handler request =
       let idle =
         Util.Session.get_session_idle_time request |> Option.value ~default:0.0
       in
-      Dream.json
+      Dream.html
         (Printf.sprintf
            {|{"authenticated":true,"user_id":"%s","session_age":%.0f,"idle_time":%.0f}|}
            info.user_id age idle)
