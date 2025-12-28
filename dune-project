@@ -45,7 +45,6 @@
   opentelemetry
   opentelemetry-client-ocurl
   opentelemetry-lwt
-  opentelemetry-cohttp-lwt
   alcotest
   alcotest-lwt)
  (tags
