@@ -646,7 +646,8 @@ document.addEventListener("DOMContentLoaded", function () {
             ".pagination-controls",
           );
           if (paginationControls) {
-            paginationControls.outerHTML = renderAcceptedPaginationControls(data);
+            paginationControls.outerHTML =
+              renderAcceptedPaginationControls(data);
           }
         }
 
