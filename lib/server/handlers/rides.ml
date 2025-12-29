@@ -210,10 +210,87 @@ let accept_handler request =
             match result with
             | Ok _ ->
                 Dream.json
-                  {|{"success":true,"message":"Ride accepted successfully"}|}
+                  (Printf.sprintf {|{"success":true,"redirect":"%s"}|}
+                     "/driver/accepted")
             | Error err ->
                 let err_msg = Database.Queries.string_of_query_error err in
                 Dream.error (fun log -> log "[rides.accept] %s" err_msg);
+                Dream.html ~status:`Internal_Server_Error
+                  (Printf.sprintf {|{"success":false,"message":"%s"}|} err_msg))
+      )
+
+let list_accepted_handler request =
+  match Util.Session.get_session_info request with
+  | None ->
+      Dream.json ~status:`Unauthorized
+        {|{"success":false,"message":"Authentication required"}|}
+  | Some info -> (
+      let user_id = info.user_id in
+      let* driver_result =
+        Services.Driver_service.get_driver_by_user_id user_id
+      in
+      match driver_result with
+      | Error err ->
+          let err_msg = Database.Queries.string_of_query_error err in
+          Dream.error (fun log -> log "[rides.list_accepted] %s" err_msg);
+          Dream.json ~status:`Internal_Server_Error
+            (Printf.sprintf {|{"success":false,"message":"%s"}|} err_msg)
+      | Ok None ->
+          Dream.json ~status:`Forbidden
+            {|{"success":false,"message":"Only registered drivers can view accepted rides"}|}
+      | Ok (Some driver) -> (
+          let driver_id =
+            match driver.id with
+            | Some id -> id
+            | None -> ""
+          in
+          if driver_id = "" then
+            Dream.json ~status:`Internal_Server_Error
+              {|{"success":false,"message":"Driver ID not found"}|}
+          else
+            (* Parse pagination params *)
+            let page =
+              match Dream.query request "page" with
+              | Some p -> (
+                  match int_of_string_opt p with
+                  | Some n when n > 0 -> n
+                  | _ -> 1)
+              | None -> 1
+            in
+            let limit =
+              match Dream.query request "limit" with
+              | Some l -> (
+                  match int_of_string_opt l with
+                  | Some n when n > 0 && n <= 50 -> n
+                  | _ -> 10)
+              | None -> 10
+            in
+            let offset = (page - 1) * limit in
+            let* result =
+              Services.Ride_service.list_accepted_rides_by_driver driver_id
+                ~limit ~offset ()
+            in
+            match result with
+            | Ok (rides, total) ->
+                let total_pages = (total + limit - 1) / limit in
+                let has_more = page < total_pages in
+                let rides_json = `List (List.map Models.Ride.to_yojson rides) in
+                Dream.json
+                  (Yojson.Safe.to_string
+                     (`Assoc
+                        [
+                          ("success", `Bool true);
+                          ("count", `Int (List.length rides));
+                          ("total", `Int total);
+                          ("page", `Int page);
+                          ("limit", `Int limit);
+                          ("total_pages", `Int total_pages);
+                          ("has_more", `Bool has_more);
+                          ("rides", rides_json);
+                        ]))
+            | Error err ->
+                let err_msg = Database.Queries.string_of_query_error err in
+                Dream.error (fun log -> log "[rides.list_accepted] %s" err_msg);
                 Dream.json ~status:`Internal_Server_Error
                   (Printf.sprintf {|{"success":false,"message":"%s"}|} err_msg))
       )

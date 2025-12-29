@@ -29,4 +29,22 @@ let get_handler request =
           let driver_name =
             Printf.sprintf "%s %s" driver.first_name driver.last_name
           in
-          Dream.html (Pages.Driver_dashboard.render request ~driver_name ()))
+          let driver_id =
+            match driver.id with
+            | Some id -> id
+            | None -> ""
+          in
+          let* accepted_result =
+            if driver_id = "" then Lwt.return (Ok ([], 0))
+            else
+              Services.Ride_service.list_accepted_rides_by_driver driver_id
+                ~limit:1 ~offset:0 ()
+          in
+          let accepted_count =
+            match accepted_result with
+            | Ok (_rides, total) -> total
+            | Error _ -> 0
+          in
+          Dream.html
+            (Pages.Driver_dashboard.render request ~driver_name ~accepted_count
+               ()))
