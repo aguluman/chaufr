@@ -237,3 +237,57 @@ let accept_ride ~ride_id ~driver_id : (string, [> query_error ]) result Lwt.t =
       match result with
       | Ok id' -> Lwt.return (Ok (Uuidm.to_string id'))
       | Error (`Query_error _) as err -> Lwt.return err)
+
+let list_accepted_rides_by_driver driver_id_str ?(limit = 10) ?(offset = 0) () :
+    (Models.Ride.t list * int, [> query_error ]) result Lwt.t =
+  match string_to_uuid_opt driver_id_str with
+  | None ->
+      Lwt.return
+        (Error
+           (`Query_error ("Invalid UUID format for driver_id: " ^ driver_id_str)))
+  | Some driver_uuid -> (
+      let* count_result =
+        run_find_one_safe ~query_name:"COUNT_ACCEPTED_RIDES_BY_DRIVER"
+          count_accepted_rides_by_driver_q driver_uuid
+      in
+      match count_result with
+      | Error (`Query_error _) as err -> Lwt.return err
+      | Ok total -> (
+          let* result =
+            run_collect_list_safe ~query_name:"LIST_ACCEPTED_RIDES_BY_DRIVER"
+              list_accepted_rides_by_driver_q
+              (driver_uuid, limit, offset)
+          in
+          match result with
+          | Ok rows ->
+              let mapped =
+                List.map
+                  (fun ( ( id,
+                           user_id,
+                           driver_id,
+                           pickup_location,
+                           dropoff_location,
+                           requested_time,
+                           status,
+                           reason,
+                           vehicle_notes,
+                           created_at ),
+                         user_phone ) ->
+                    ride_row_to_model
+                      {
+                        id;
+                        user_id;
+                        driver_id;
+                        pickup_location;
+                        dropoff_location;
+                        requested_time;
+                        status;
+                        reason;
+                        vehicle_notes;
+                        created_at;
+                        user_phone;
+                      })
+                  rows
+              in
+              Lwt.return (Ok (mapped, total))
+          | Error (`Query_error _) as err -> Lwt.return err))

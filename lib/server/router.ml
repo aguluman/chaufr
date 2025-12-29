@@ -33,6 +33,7 @@ let routes =
     Dream.get  "/signup/driver" (strict_rate_limit Handlers.Driver_profile.get_handler);
     Dream.post "/signup/driver" (strict_rate_limit Handlers.Driver_profile.post_handler);
     Dream.get  "/driver/dashboard" (strict_rate_limit Handlers.Driver_dashboard.get_handler);
+    Dream.get "/driver/accepted" (strict_rate_limit Handlers.Driver_accepted.get_handler);
 
     (* ── Drivers API ────────────────────────────────────── *)
     Dream.get "/api/drivers" (strict_rate_limit Handlers.Drivers_api.list_handler);
@@ -43,6 +44,7 @@ let routes =
     Dream.post "/api/rides" (strict_rate_limit Handlers.Rides.create_handler);
     Dream.get  "/api/rides" (strict_rate_limit Handlers.Rides.list_handler);
     Dream.get  "/api/rides/pending" (strict_rate_limit Handlers.Rides.list_pending_handler);
+    Dream.get  "/api/rides/accepted" (strict_rate_limit Handlers.Rides.list_accepted_handler);
     Dream.get  "/api/rides/:id" (strict_rate_limit Handlers.Rides.get_handler);
     Dream.post "/api/rides/:id/cancel" (strict_rate_limit Handlers.Rides.cancel_handler);
     Dream.post "/api/rides/:id/accept" (strict_rate_limit Handlers.Rides.accept_handler);

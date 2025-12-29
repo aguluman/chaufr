@@ -494,7 +494,13 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .then(function (data) {
         if (data.success) {
-          // Update total count
+          // server asks client to navigate
+          if (data.redirect) {
+            window.location.href = data.redirect;
+            return;
+          }
+
+          // existing UI update when no redirect
           totalRides = Math.max(0, totalRides - 1);
 
           // Remove the card from the UI
@@ -547,5 +553,186 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.disabled = false;
         btn.textContent = originalText;
       });
+  }
+
+  // Driver Accepted Page - load and display accepted rides
+  var acceptedRidesContainer = document.getElementById("accepted-rides");
+  var csrfTokenInput = document.getElementById("csrf-token");
+
+  // Pagination state for accepted rides
+  var currentAcceptedPage = 1;
+  var acceptedPageLimit = 10;
+  var hasMoreAcceptedRides = false;
+  var totalAcceptedRides = 0;
+
+  if (acceptedRidesContainer) {
+    loadAcceptedRides(1);
+  }
+
+  function loadAcceptedRides(page) {
+    // Show loading state
+    if (page === 1) {
+      acceptedRidesContainer.innerHTML =
+        '<p class="loading-text">Loading accepted ride requests...</p>';
+    }
+
+    fetch("/api/rides/accepted?page=" + page + "&limit=" + acceptedPageLimit, {
+      credentials: "same-origin",
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data.success) {
+          acceptedRidesContainer.innerHTML =
+            '<p class="alert alert-error">Error loading rides: ' +
+            data.message +
+            "</p>";
+          return;
+        }
+
+        // Update pagination state
+        currentAcceptedPage = data.page;
+        hasMoreAcceptedRides = data.has_more;
+        totalAcceptedRides = data.total;
+
+        if (data.rides.length === 0 && page === 1) {
+          acceptedRidesContainer.innerHTML =
+            '<p class="no-rides-message">No accepted ride requests at the moment.</p>';
+          return;
+        }
+
+        // Build rides HTML
+        var ridesHtml = "";
+        data.rides.forEach(function (ride) {
+          ridesHtml += renderAcceptedRideCard(ride);
+        });
+
+        if (page === 1) {
+          // First page - replace content
+          acceptedRidesContainer.innerHTML =
+            '<div class="pagination-info">' +
+            "<span>Showing " +
+            data.count +
+            " of " +
+            data.total +
+            " accepted requests</span>" +
+            "</div>" +
+            '<div class="rides-grid" id="accepted-rides-grid">' +
+            ridesHtml +
+            "</div>" +
+            renderAcceptedPaginationControls(data);
+        } else {
+          // Subsequent pages - append to grid
+          var ridesGrid = document.getElementById("accepted-rides-grid");
+          if (ridesGrid) {
+            ridesGrid.insertAdjacentHTML("beforeend", ridesHtml);
+          }
+          // Update pagination info and controls
+          var paginationInfo =
+            acceptedRidesContainer.querySelector(".pagination-info");
+          if (paginationInfo) {
+            var shownCount =
+              acceptedRidesContainer.querySelectorAll(".ride-card").length;
+            paginationInfo.innerHTML =
+              "<span>Showing " +
+              shownCount +
+              " of " +
+              data.total +
+              " accepted requests</span>";
+          }
+          // Update load more button
+          var paginationControls = acceptedRidesContainer.querySelector(
+            ".pagination-controls",
+          );
+          if (paginationControls) {
+            paginationControls.outerHTML = renderAcceptedPaginationControls(data);
+          }
+        }
+
+        // Attach load more button listener
+        var loadMoreBtn = document.getElementById("load-more-accepted-btn");
+        if (loadMoreBtn) {
+          loadMoreBtn.addEventListener("click", function () {
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = "Loading...";
+            loadAcceptedRides(currentAcceptedPage + 1);
+          });
+        }
+      })
+      .catch(function (err) {
+        console.error("Error loading accepted rides:", err);
+        acceptedRidesContainer.innerHTML =
+          '<p class="alert alert-error">Failed to load accepted ride requests. Please refresh the page.</p>';
+      });
+  }
+
+  function renderAcceptedPaginationControls(data) {
+    if (!data.has_more) {
+      return '<div class="pagination-controls"></div>';
+    }
+    return (
+      '<div class="pagination-controls">' +
+      '<button id="load-more-accepted-btn" class="btn btn-secondary">' +
+      "Load More (" +
+      (data.total - data.page * data.limit) +
+      " remaining)" +
+      "</button>" +
+      "</div>"
+    );
+  }
+
+  function renderAcceptedRideCard(ride) {
+    var requestedTime = new Date(ride.requested_time).toLocaleString();
+    var vehicleNotes = ride.vehicle_notes || "No additional notes";
+    var userPhone = ride.user_phone || "Not provided";
+    // Handle status being an array
+    var statusStr = Array.isArray(ride.status) ? ride.status[0] : ride.status;
+
+    return (
+      '<div class="ride-card" data-ride-id="' +
+      ride.id +
+      '">' +
+      '<div class="ride-card-header">' +
+      '<span class="ride-status status-' +
+      statusStr.toLowerCase().replace("_", "-") +
+      '">' +
+      formatStatus(ride.status) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-card-body">' +
+      '<div class="ride-location">' +
+      "<strong>Pickup:</strong> <span>" +
+      escapeHtml(ride.pickup_location) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-location">' +
+      "<strong>Dropoff:</strong> <span>" +
+      escapeHtml(ride.dropoff_location) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-time">' +
+      "<strong>Requested Time:</strong> <span>" +
+      requestedTime +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-phone">' +
+      "<strong>Owner Phone:</strong> <span>" +
+      escapeHtml(userPhone) +
+      "</span>" +
+      "</div>" +
+      '<div class="ride-notes">' +
+      "<strong>Vehicle Notes:</strong> <span>" +
+      escapeHtml(vehicleNotes) +
+      "</span>" +
+      "</div>" +
+      "</div>" +
+      '<div class="ride-card-footer">' +
+      '<button class="btn btn-primary start-ride-btn" data-ride-id="' +
+      ride.id +
+      '">Start Ride</button>' +
+      "</div>" +
+      "</div>"
+    );
   }
 });

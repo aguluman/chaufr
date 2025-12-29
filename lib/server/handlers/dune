@@ -23,4 +23,5 @@
   rides
   ride_request
   driver_dashboard
+  driver_accepted
   home))

@@ -9,4 +9,5 @@
   drivers
   ride_request
   driver_profile
-  driver_dashboard))
+  driver_dashboard
+  driver_accepted))
