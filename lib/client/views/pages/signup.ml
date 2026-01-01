@@ -124,7 +124,7 @@ let render request ?error ?next () =
                   type_ "tel";
                   id "phone";
                   name "phone";
-                  (* Auth.signup_handler expects "phone" *)
+                  required;
                   placeholder "+234 091 234 5678";
                 ];
               small [ class_ "form-text" ] [ txt "This field is required" ];
@@ -138,7 +138,6 @@ let render request ?error ?next () =
                   type_ "text";
                   id "vehicle_description";
                   name "vehicle_description";
-                  (* Auth.signup_handler expects this *)
                   placeholder "e.g., Blue Honda Civic";
                 ];
               small
