@@ -138,7 +138,6 @@ let render request ?error ?next () =
                   type_ "text";
                   id "vehicle_description";
                   name "vehicle_description";
-                  required;
                   placeholder "e.g., Blue Honda Civic";
                 ];
               small
