@@ -66,7 +66,7 @@ let post_handler request =
                       with
                       | Ok _driver_id ->
                           Dream.respond ~status:`Found
-                            ~headers:[ ("Location", "/") ]
+                            ~headers:[ ("Location", "/driver/dashboard") ]
                             ""
                       | Error e ->
                           Dream.html
