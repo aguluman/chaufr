@@ -63,6 +63,7 @@ let render ?(is_auth = false) ?(is_driver = false) () =
           ];
         ul []
           [
+            li [] [ txt "Select the `Driver` Account Type." ];
             li [] [ txt "Create an account and complete your profile." ];
             li [] [ txt "Complete identity and driver background checks." ];
           ];
