@@ -1,144 +1,22 @@
-<!doctype html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <title>User_queries (chaufr.Repository.User_queries)</title>
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../../odoc.support/odoc.css" />
-    <meta name="generator" content="odoc 3.1.0" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <script src="../../../odoc.support/highlight.pack.js"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-  </head>
-  <body class="odoc">
-    <nav class="odoc-nav">
-      <a href="../index.html">Up</a> –
-      <a href="../../../index.html">Index</a> &#x00BB;
-      <a href="../../index.html">chaufr</a> &#x00BB;
-      <a href="../index.html">Repository</a> &#x00BB; User_queries
-    </nav>
-    <header class="odoc-preamble">
-      <h1>
-        Module <code><span>Repository.User_queries</span></code>
-      </h1>
-    </header>
-    <div class="odoc-content">
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-insert_user_q">
-          <a href="#val-insert_user_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> insert_user_q :
-              <span
-                ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
-                  string * string * string * <span>string option</span>,
-                  <span class="xref-unresolved">Uuidm</span>.t,
-                  <span>[ `One ]</span>)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-select_user_by_id_q">
-          <a href="#val-select_user_by_id_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> select_user_by_id_q :
-              <span
-                ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t,
-                  <span class="xref-unresolved">Uuidm</span>.t * string * string
-                  * string * string * <span>string option</span> * string,
-                  <span>[ `One ]</span>)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-select_user_by_email_q">
-          <a href="#val-select_user_by_email_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> select_user_by_email_q :
-              <span
-                ><span
-                  >(string, <span class="xref-unresolved">Uuidm</span>.t *
-                  string * string * string * string *
-                  <span>string option</span> * string,
-                  <span>[ `One ]</span>)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-list_users_q">
-          <a href="#val-list_users_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> list_users_q :
-              <span
-                ><span
-                  >(unit, <span class="xref-unresolved">Uuidm</span>.t * string
-                  * string * string * string * <span>string option</span> *
-                  string,
-                  <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span
-                  >)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-update_user_q">
-          <a href="#val-update_user_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> update_user_q :
-              <span
-                ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t * string *
-                  string * string * <span>string option</span> *
-                  <span>string option</span>,
-                  <span class="xref-unresolved">Uuidm</span>.t,
-                  <span>[ `One ]</span>)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-delete_user_q">
-          <a href="#val-delete_user_q" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> delete_user_q :
-              <span
-                ><span
-                  >(<span class="xref-unresolved">Uuidm</span>.t,
-                  <span class="xref-unresolved">Uuidm</span>.t,
-                  <span>[ `One ]</span>)</span
-                >
-                <span class="xref-unresolved">Caqti_request</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-    </div>
-  </body>
-</html>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>User_queries (chaufr.Repository.User_queries)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../index.html">Index</a> &#x00BB; <a href="../../index.html">chaufr</a> &#x00BB; <a href="../index.html">Repository</a> &#x00BB; User_queries</nav><header class="odoc-preamble"><h1>Module <code><span>Repository.User_queries</span></code></h1></header><div class="odoc-content"><div class="odoc-spec"><div class="spec value anchored" id="val-insert_user_q"><a href="#val-insert_user_q" class="anchor"></a><code><span><span class="keyword">val</span> insert_user_q : 
+  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string * string * string * string * <span>string option</span>,
+    <span class="xref-unresolved">Uuidm</span>.t,
+    <span>[ `One ]</span>)</span>
+    <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-select_user_by_id_q"><a href="#val-select_user_by_id_q" class="anchor"></a><code><span><span class="keyword">val</span> select_user_by_id_q : 
+  <span><span>(<span class="xref-unresolved">Uuidm</span>.t,
+    <span class="xref-unresolved">Uuidm</span>.t * string * string * string * string * <span>string option</span> * string,
+    <span>[ `One ]</span>)</span>
+    <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-select_user_by_email_q"><a href="#val-select_user_by_email_q" class="anchor"></a><code><span><span class="keyword">val</span> select_user_by_email_q : 
+  <span><span>(string,
+    <span class="xref-unresolved">Uuidm</span>.t * string * string * string * string * <span>string option</span> * string,
+    <span>[ `One ]</span>)</span>
+    <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-list_users_q"><a href="#val-list_users_q" class="anchor"></a><code><span><span class="keyword">val</span> list_users_q : 
+  <span><span>(unit,
+    <span class="xref-unresolved">Uuidm</span>.t * string * string * string * string * <span>string option</span> * string,
+    <span>[ `Many <span>| `One</span> <span>| `Zero</span> ]</span>)</span>
+    <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-update_user_q"><a href="#val-update_user_q" class="anchor"></a><code><span><span class="keyword">val</span> update_user_q : 
+  <span><span>(<span class="xref-unresolved">Uuidm</span>.t * string * string * string * <span>string option</span> * <span>string option</span>,
+    <span class="xref-unresolved">Uuidm</span>.t,
+    <span>[ `One ]</span>)</span>
+    <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-delete_user_q"><a href="#val-delete_user_q" class="anchor"></a><code><span><span class="keyword">val</span> delete_user_q : <span><span>(<span class="xref-unresolved">Uuidm</span>.t, <span class="xref-unresolved">Uuidm</span>.t, <span>[ `One ]</span>)</span> <span class="xref-unresolved">Caqti_request</span>.t</span></span></code></div></div></div></body></html>
