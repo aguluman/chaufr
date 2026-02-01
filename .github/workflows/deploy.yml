@@ -4,6 +4,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+  schedule:
+    - cron: '0 4 */6 * *'
 
 permissions:
   id-token: write
@@ -19,6 +21,8 @@ env:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    # Don't waste minutes generating docs during a cache-warming run
+    if: github.event_name != 'schedule'
     permissions:
       contents: read
       pages: write
@@ -50,7 +54,9 @@ jobs:
         id: vars
         run: echo "TAG=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
+      # --- AZURE LOGIN (Skipped on Schedule) ---
       - name: Azure Login (OIDC)
+        if: github.event_name != 'schedule'
         uses: azure/login@v1
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -58,19 +64,23 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Ensure system-assigned managed identity
+        if: github.event_name != 'schedule'
         run: |
           az webapp identity assign -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --output none
           echo "Managed identity assigned."
 
       - name: Ensure AcrPull role assignment
+        if: github.event_name != 'schedule'
         run: |
           PRINCIPAL_ID=$(az webapp identity show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query principalId -o tsv)
           ACR_ID=$(az acr show -n ${{ secrets.ACR_NAME }} --query id -o tsv)
           az role assignment.create --assignee $PRINCIPAL_ID --role "AcrPull" --scope $ACR_ID 2>/dev/null || echo "AcrPull already assigned"
 
       - name: ACR Login
+        if: github.event_name != 'schedule'
         run: az acr login -n ${{ secrets.ACR_NAME }}
         
+      # --- BUILD STEP (Runs always to refresh cache) ---
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -78,7 +88,9 @@ jobs:
         uses: docker/build-push-action@v4
         with:
           context: .
-          push: true
+          # CRITICAL: Only push if this is NOT a schedule run.
+          # If it IS a schedule, we just build to refresh the cache.
+          push: ${{ github.event_name != 'schedule' }}
           tags: ${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.TAG }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -87,13 +99,16 @@ jobs:
       - name: Set image environment variable
         run: echo "FULL_IMAGE=${{ secrets.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.TAG }}" >> $GITHUB_ENV
 
+      # --- DEPLOYMENT STEPS (Skipped on Schedule) ---
       - name: Get Postgres FQDN
+        if: github.event_name != 'schedule'
         id: pg
         run: |
           FQDN=$(az postgres flexible-server show -g ${{ secrets.RESOURCE_GROUP }} -n ${{ secrets.POSTGRES_SERVER }} --query fullyQualifiedDomainName -o tsv)
           echo "FQDN=$FQDN" >> $GITHUB_OUTPUT
 
       - name: Enable managed identity authentication for ACR
+        if: github.event_name != 'schedule'
         run: |
           echo "Setting acrUseManagedIdentityCreds on web config..."
           SUBSCRIPTION_ID="${{ secrets.AZURE_SUBSCRIPTION_ID }}"
@@ -104,6 +119,7 @@ jobs:
           echo "Requested acrUseManagedIdentityCreds=true"
 
       - name: Update Web App container image
+        if: github.event_name != 'schedule'
         run: |
           echo "Updating container image..."
           az webapp config container set \
@@ -114,6 +130,7 @@ jobs:
           echo "Container configuration updated."
 
       - name: Get App Service hostname
+        if: github.event_name != 'schedule'
         id: webapp
         run: |
           HOSTNAME=$(az webapp show -g ${{ secrets.RESOURCE_GROUP }} -n $WEBAPP_NAME --query defaultHostName -o tsv)
@@ -121,6 +138,7 @@ jobs:
           echo "App Service hostname: $HOSTNAME"
 
       - name: Warm & Health Check
+        if: github.event_name != 'schedule'
         run: |
           echo "Waiting 30s for container startup..."
           sleep 30
@@ -159,7 +177,7 @@ jobs:
           exit 1
 
       - name: Deployment Success - Migration Reminder
-        if: success()
+        if: success() && github.event_name != 'schedule'
         run: |
           echo "🎉 Deployment successful"
           echo ""
