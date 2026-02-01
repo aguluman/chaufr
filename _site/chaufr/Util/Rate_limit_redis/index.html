@@ -1,112 +1,13 @@
-<!doctype html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <title>Rate_limit_redis (chaufr.Util.Rate_limit_redis)</title>
-    <meta charset="utf-8" />
-    <link rel="stylesheet" href="../../../odoc.support/odoc.css" />
-    <meta name="generator" content="odoc 3.1.0" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <script src="../../../odoc.support/highlight.pack.js"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-  </head>
-  <body class="odoc">
-    <nav class="odoc-nav">
-      <a href="../index.html">Up</a> –
-      <a href="../../../index.html">Index</a> &#x00BB;
-      <a href="../../index.html">chaufr</a> &#x00BB;
-      <a href="../index.html">Util</a> &#x00BB; Rate_limit_redis
-    </nav>
-    <header class="odoc-preamble">
-      <h1>
-        Module <code><span>Util.Rate_limit_redis</span></code>
-      </h1>
-      <p>
-        Redis-backed rate limiter Exposes the same API as `rate_limit.ml` so it
-        can be used interchangeably.
-      </p>
-    </header>
-    <div class="odoc-content">
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-create_middleware">
-          <a href="#val-create_middleware" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> create_middleware :
-              <span
-                ><span class="optlabel">?max_requests</span>:int
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="optlabel">?window_seconds</span>:int
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span>unit <span class="arrow">&#45;&gt;</span></span>
-              <span
-                ><span
-                  >(<span
-                    ><span class="xref-unresolved">Dream</span>.request
-                    <span class="arrow">&#45;&gt;</span></span
-                  >
-                  <span
-                    ><span class="xref-unresolved">Dream</span>.response
-                    <span class="xref-unresolved">Lwt</span>.t</span
-                  >)</span
-                >
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Lwt</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-      <div class="odoc-spec">
-        <div class="spec value anchored" id="val-with_rate_limit">
-          <a href="#val-with_rate_limit" class="anchor"></a
-          ><code
-            ><span
-              ><span class="keyword">val</span> with_rate_limit :
-              <span
-                ><span class="optlabel">?max_requests</span>:int
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="optlabel">?window_seconds</span>:int
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span
-                  >(<span
-                    ><span class="xref-unresolved">Dream</span>.request
-                    <span class="arrow">&#45;&gt;</span></span
-                  >
-                  <span
-                    ><span class="xref-unresolved">Dream</span>.response
-                    <span class="xref-unresolved">Lwt</span>.t</span
-                  >)</span
-                >
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.request
-                <span class="arrow">&#45;&gt;</span></span
-              >
-              <span
-                ><span class="xref-unresolved">Dream</span>.response
-                <span class="xref-unresolved">Lwt</span>.t</span
-              ></span
-            ></code
-          >
-        </div>
-      </div>
-    </div>
-  </body>
-</html>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Rate_limit_redis (chaufr.Util.Rate_limit_redis)</title><meta charset="utf-8"/><link rel="stylesheet" href="../../../odoc.support/odoc.css"/><meta name="generator" content="odoc 3.1.0"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script src="../../../odoc.support/highlight.pack.js"></script><script>hljs.initHighlightingOnLoad();</script></head><body class="odoc"><nav class="odoc-nav"><a href="../index.html">Up</a> – <a href="../../../index.html">Index</a> &#x00BB; <a href="../../index.html">chaufr</a> &#x00BB; <a href="../index.html">Util</a> &#x00BB; Rate_limit_redis</nav><header class="odoc-preamble"><h1>Module <code><span>Util.Rate_limit_redis</span></code></h1><p>Redis-backed rate limiter Exposes the same API as `rate_limit.ml` so it can be used interchangeably.</p></header><div class="odoc-content"><div class="odoc-spec"><div class="spec value anchored" id="val-create_middleware"><a href="#val-create_middleware" class="anchor"></a><code><span><span class="keyword">val</span> create_middleware : 
+  <span><span class="optlabel">?max_requests</span>:int <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="optlabel">?window_seconds</span>:int <span class="arrow">&#45;&gt;</span></span>
+  <span>unit <span class="arrow">&#45;&gt;</span></span>
+  <span><span>(<span><span class="xref-unresolved">Dream</span>.request <span class="arrow">&#45;&gt;</span></span> <span><span class="xref-unresolved">Dream</span>.response <span class="xref-unresolved">Lwt</span>.t</span>)</span> <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="xref-unresolved">Dream</span>.request <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="xref-unresolved">Dream</span>.response <span class="xref-unresolved">Lwt</span>.t</span></span></code></div></div><div class="odoc-spec"><div class="spec value anchored" id="val-with_rate_limit"><a href="#val-with_rate_limit" class="anchor"></a><code><span><span class="keyword">val</span> with_rate_limit : 
+  <span><span class="optlabel">?max_requests</span>:int <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="optlabel">?window_seconds</span>:int <span class="arrow">&#45;&gt;</span></span>
+  <span><span>(<span><span class="xref-unresolved">Dream</span>.request <span class="arrow">&#45;&gt;</span></span> <span><span class="xref-unresolved">Dream</span>.response <span class="xref-unresolved">Lwt</span>.t</span>)</span> <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="xref-unresolved">Dream</span>.request <span class="arrow">&#45;&gt;</span></span>
+  <span><span class="xref-unresolved">Dream</span>.response <span class="xref-unresolved">Lwt</span>.t</span></span></code></div></div></div></body></html>

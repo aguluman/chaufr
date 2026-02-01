@@ -8,6 +8,7 @@ open Generated_5_add_driver_user_id
 open Generated_6_split_drivers_name
 open Generated_7_driver_indexes
 open Generated_8_remove_salt_column_in_password_table
+open Generated_9_add_driver_and_car_owner_phone_number_to_ride_table
 
 let all_migrations =
   List.concat
@@ -20,4 +21,6 @@ let all_migrations =
       Generated_6_split_drivers_name.get_initial_migrations ();
       Generated_7_driver_indexes.get_initial_migrations ();
       Generated_8_remove_salt_column_in_password_table.get_initial_migrations ();
+      Generated_9_add_driver_and_car_owner_phone_number_to_ride_table
+      .get_initial_migrations ();
     ]

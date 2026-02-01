@@ -11,4 +11,5 @@
   generated_6_split_drivers_name
   generated_7_driver_indexes
   generated_8_remove_salt_column_in_password_table
+  generated_9_add_driver_and_car_owner_phone_number_to_ride_table
   generated_list))

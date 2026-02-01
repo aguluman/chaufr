@@ -9,11 +9,28 @@ Ensure this flow is achieved this weekend and write a blog about it and my bisec
 Ensure the env example is setup on azure approprately but keep an eye on cost.
 Azure services could be expensive.
 
-## Todays task [ DONE ]
-How can car owners request a ride, so a driver can come to the location of the user and drive(transport) them to the desired location.
+## Todays task [ Not Started ]
 
-Using the existing data model in this codebase, how would the flow look like, from the request. I want zero notification for now.
-The user would have to call the driver with the driver registered phone number using the existing telecommunication channel by the user sim card in the user phone.
-Most communication happens outside the app, this mvp phase.
+> Do a db table upgrade where the ride table in #ride.ml has the driver_number and the car-owner_number so I will stop doing left-joins with the user table or driver table. After adding the records across all the mappers, repository, services and handler, ensure to do a databse migration.
 
-Now I can create a ride request by the #ride_request.ml page Now I need to show this request to signed drivers so they may accept the request and the ride table will be updated with the selected driver_id.
+> Do car-owner dashboard, so they may see when a driver has accepted their ride request, showing the drivers phone number too, and mark a trip as completed then display price for the trip.
+
+> A driver can not accept more than one ride at at time. 
+Once a ride is completed, they may then begin to accept pending rides.
+
+> Do a payment table design for completed rides so that car-owner may pay driver.
+
+### Create a staging-db-redesign-trunk branch then a db-redesign branch 
+
+> The former will always have the latest staging pull and commits then the latter, is where I will work on the db design and ensure no merge conflicts.
+
+> Database migrations
+user (id primary key, fname, lname, phone_num, email, passwd)
+car_owner (id references user(id), vehicle_desc)
+driver (id references user(id), years_of_xp, license_number, location)
+
+Then I will, 
+1] Eliminate all Dream.json object render in my application upon an Error path.
+
+
+This is mega.
