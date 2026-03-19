@@ -37,6 +37,7 @@ type ride_row = {
   vehicle_notes : string option;
   created_at : string;
   user_phone : string option;
+  driver_phone : string option;
 }
 
 type password_row = {
@@ -144,6 +145,7 @@ let ride_row_to_model (r : ride_row) : Ride.t =
     reason = r.reason;
     vehicle_notes = r.vehicle_notes;
     user_phone = r.user_phone;
+    driver_phone = r.driver_phone;
   }
 
 let password_row_to_model

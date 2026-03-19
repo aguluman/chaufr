@@ -43,20 +43,19 @@ let cancel_ride_q =
   @@ "UPDATE rides SET status = 'Cancelled' WHERE id = $1 RETURNING id"
 
 (* List pending ride requests with user contact info *)
-(* Using nested tuple: (t10, option string) since Caqti doesn't have t11 *)
+(* Using nested tuple: (t10, (option string, option string)) since Caqti doesn't have t12 *)
 let list_pending_rides_q =
   Caqti_type.(
     t2 int int
     ->* t2
           (t10 uuid uuid (option uuid) string string string string
              (option string) (option string) string)
-          (option string))
+          (t2 (option string) (option string)))
   @@ "SELECT r.id, r.user_id, r.driver_id, r.pickup_location, \
       r.dropoff_location, r.requested_time, r.status, r.reason, \
-      r.vehicle_notes, to_char(r.created_at,'YYYY-MM-DD HH24:MI:SS'), u.phone \
-      FROM rides r JOIN users u ON r.user_id = u.id WHERE r.status = \
-      'Not_Started' AND r.driver_id IS NULL ORDER BY r.requested_time ASC \
-      LIMIT $1 OFFSET $2"
+      r.vehicle_notes, to_char(r.created_at,'YYYY-MM-DD HH24:MI:SS'), \
+      r.user_phone, r.driver_phone FROM rides r WHERE r.status = 'Not_Started' \
+      AND r.driver_id IS NULL ORDER BY r.requested_time ASC LIMIT $1 OFFSET $2"
 
 (* Count total pending rides for pagination *)
 let count_pending_rides_q =
@@ -77,11 +76,11 @@ let list_accepted_rides_by_driver_q =
     ->* t2
           (t10 uuid uuid (option uuid) string string string string
              (option string) (option string) string)
-          (option string))
+          (t2 (option string) (option string)))
   @@ "SELECT r.id, r.user_id, r.driver_id, r.pickup_location, \
       r.dropoff_location, r.requested_time, r.status, r.reason, \
-      r.vehicle_notes, to_char(r.created_at,'YYYY-MM-DD HH24:MI:SS'), u.phone \
-      FROM rides r JOIN users u ON r.user_id = u.id WHERE r.driver_id = $1 AND \
+      r.vehicle_notes, to_char(r.created_at,'YYYY-MM-DD HH24:MI:SS'), \
+      r.user_phone, r.driver_phone FROM rides r WHERE r.driver_id = $1 AND \
       r.status = 'Accepted' ORDER BY r.requested_time DESC LIMIT $2 OFFSET $3"
 
 (* Count accepted rides by driver *)

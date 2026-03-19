@@ -4,7 +4,6 @@ type t = {
   last_name : string;
   email : string;
   phone : string;
-  vehicle_description : string option;
 }
 [@@deriving show, yojson]
 

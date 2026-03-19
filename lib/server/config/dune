@@ -9,6 +9,5 @@
   caqti-driver-postgresql
   simple_dotenv
   opentelemetry
-  opentelemetry-client-ocurl
   opentelemetry-lwt)
  (modules telemetry telemetry_middleware))

@@ -162,9 +162,6 @@ let initialize ?(config = None) () =
   (match export_endpoint with
   | Some url -> (
       try
-        let config = Opentelemetry_client_ocurl.Config.make ~url () in
-        (* _backend is Un-used*)
-        let _backend = Opentelemetry_client_ocurl.create_backend ~config () in
         telemetry_enabled := true;
         Printf.printf
           "[Telemetry] OpenTelemetry backend configured with endpoint: %s\n" url

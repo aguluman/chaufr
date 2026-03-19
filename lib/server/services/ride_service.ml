@@ -72,6 +72,7 @@ let get_ride_by_id id_str :
               vehicle_notes;
               created_at;
               user_phone = None;
+              driver_phone = None;
             }
           in
           Lwt.return (Ok (Some (ride_row_to_model row)))
@@ -116,6 +117,7 @@ let list_rides_by_user user_id_str :
                     vehicle_notes;
                     created_at;
                     user_phone = None;
+                    driver_phone = None;
                   })
               rows
           in
@@ -200,7 +202,7 @@ let list_pending_rides ?(limit = 10) ?(offset = 0) () :
                        reason,
                        vehicle_notes,
                        created_at ),
-                     user_phone ) ->
+                     (user_phone, driver_phone) ) ->
                 ride_row_to_model
                   {
                     id;
@@ -214,6 +216,7 @@ let list_pending_rides ?(limit = 10) ?(offset = 0) () :
                     vehicle_notes;
                     created_at;
                     user_phone;
+                    driver_phone;
                   })
               rows
           in
@@ -272,7 +275,7 @@ let list_accepted_rides_by_driver driver_id_str ?(limit = 10) ?(offset = 0) () :
                            reason,
                            vehicle_notes,
                            created_at ),
-                         user_phone ) ->
+                         (user_phone, driver_phone) ) ->
                     ride_row_to_model
                       {
                         id;
@@ -286,8 +289,13 @@ let list_accepted_rides_by_driver driver_id_str ?(limit = 10) ?(offset = 0) () :
                         vehicle_notes;
                         created_at;
                         user_phone;
+                        driver_phone;
                       })
                   rows
               in
               Lwt.return (Ok (mapped, total))
           | Error (`Query_error _) as err -> Lwt.return err))
+(*
+let list_accepted_rides_to_user_dashboard user_id_str : 
+  (Models.Ride.t list * int, [> query_error ]) result Lwt.t =
+*)

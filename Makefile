@@ -16,7 +16,7 @@ build:
 	@dune build
 
 .PHONY: run
-run: copy-odoc fmt
+run: fmt
 	@dune exec chaufr --watch
 
 .PHONY: clean

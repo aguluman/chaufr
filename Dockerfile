@@ -1,6 +1,9 @@
 # --- Build stage ---
 FROM ocaml/opam:debian-13-ocaml-5.4 AS builder
 WORKDIR /app
+ENV OPAMVAR_shell=bash
+# This ensures the opam binaries are always in the PATH for every following RUN
+ENV PATH="/home/opam/.opam/5.4/bin:$PATH"
 
 # System dependencies - Build tools for Azure Container Registry
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \

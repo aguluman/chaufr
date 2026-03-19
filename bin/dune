@@ -14,7 +14,6 @@
   caqti-driver-postgresql
   simple_dotenv
   opentelemetry
-  opentelemetry-client-ocurl
   argon2
   mirage-crypto-rng.unix)
  (flags
