@@ -43,7 +43,7 @@
   ppx_deriving_yojson
   webauthn
   opentelemetry
-  opentelemetry-client-ocurl
+  opentelemetry-client-cohttp-lwt
   opentelemetry-lwt
   alcotest
   alcotest-lwt)

@@ -10,5 +10,6 @@
   simple_dotenv
   opentelemetry
   opentelemetry-client-ocurl
+  opentelemetry-client-cohttp-lwt
   opentelemetry-lwt)
  (modules telemetry telemetry_middleware))
