@@ -104,7 +104,7 @@ let user_row_to_model
     last_name;
     email;
     phone;
-    vehicle_description;
+    (* vehicle_description;*)
   }
 
 let driver_row_to_model
@@ -194,7 +194,7 @@ let user_model_to_insert_params (u : User.t) :
         | Some s -> Option.get (Uuidm.of_string s)
         | None -> gen_uuid ()
       in
-      Ok (id, u.first_name, u.last_name, u.email, u.phone, u.vehicle_description)
+      Ok (id, u.first_name, u.last_name, u.email, u.phone,)
   | Error errs -> Error errs
 
 let driver_model_to_insert_params (d : Driver.t) :

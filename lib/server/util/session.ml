@@ -1,7 +1,7 @@
 (** Session Management Utilities for Chaufr
 
-    This module provides secure session management integrated with WebAuthn and
-    traditional password authentication. It handles:
+    This module provides secure session management and traditional password
+    authentication. It handles:
     - Session creation and validation
     - Session timeout and renewal
     - Session invalidation
@@ -13,8 +13,6 @@ open Lwt.Syntax
 (** Session field keys *)
 let user_id_field = Constants.session_user_id
 
-let challenge_field = Constants.challenge_field
-let user_id_webauthn_field = Constants.user_id_field
 let session_created_at = "session.created_at"
 let session_last_activity = "session.last_activity"
 let session_device_id = "session.device_id"
@@ -224,31 +222,6 @@ let touch_session request =
         (string_of_float now)
   | None -> Lwt.return_unit
 
-(** WebAuthn challenge management *)
-
-(** Set WebAuthn challenge in session *)
-let set_webauthn_challenge request challenge =
-  Dream.set_session_field request challenge_field challenge
-
-(** Get WebAuthn challenge from session *)
-let get_webauthn_challenge request = Dream.session_field request challenge_field
-
-(** Clear WebAuthn challenge from session *)
-let clear_webauthn_challenge request =
-  Dream.set_session_field request challenge_field ""
-
-(** Set WebAuthn user ID during registration *)
-let set_webauthn_user_id request user_id =
-  Dream.set_session_field request user_id_webauthn_field user_id
-
-(** Get WebAuthn user ID from session *)
-let get_webauthn_user_id request =
-  Dream.session_field request user_id_webauthn_field
-
-(** Clear WebAuthn user ID from session *)
-let clear_webauthn_user_id request =
-  Dream.set_session_field request user_id_webauthn_field ""
-
 (** Session middleware for automatic validation and renewal *)
 let session_middleware inner_handler request =
   (* Skip validation for public routes *)
@@ -267,8 +240,8 @@ let session_middleware inner_handler request =
   in
 
   if List.mem path public_paths then inner_handler request
-  else begin
-    match%lwt validate_session request with
+  else
+    begin match%lwt validate_session request with
     | Valid -> inner_handler request
     | Expired ->
         Dream.respond ~status:`Unauthorized
@@ -284,7 +257,7 @@ let session_middleware inner_handler request =
           (Printf.sprintf
              {|{"error":"Invalid session","code":"SESSION_INVALID","reason":"%s"}|}
              reason)
-  end
+    end
 
 (** Get session duration (age) in seconds *)
 let get_session_age request =

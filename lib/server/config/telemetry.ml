@@ -87,7 +87,6 @@ let initialize ?(config = None) () =
           telemetry_enabled := false)
     | None -> telemetry_enabled := false);
 
-
     Lwt.return_ok ()
   end
 
